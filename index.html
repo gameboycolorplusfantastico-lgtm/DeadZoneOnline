@@ -2645,6 +2645,9 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
           <label class="checkbox-label"><input type="checkbox" id="dbgSonic"><span>MODO SONIC (overlay 3ª pessoa · sem armas · pulo 2x homing · tiro boost · R spin dash · F stomp)</span></label>
         </div>
         <div class="setting-group">
+          <label class="checkbox-label"><input type="checkbox" id="dbgMario"><span>MODO MARIO (overlay 3ª pessoa · sem armas · pulo 1-2-3 · tiro bola de fogo · R giro · F pulo longo / ground pound)</span></label>
+        </div>
+        <div class="setting-group">
           <label class="checkbox-label"><input type="checkbox" id="dbgGodMode"><span data-i18n="dbgGodMode">Vida Infinita (God Mode)</span></label>
         </div>
         <div class="setting-group">
@@ -2919,6 +2922,7 @@ Object.values(MODE_ICONS).forEach(url => {
 
 const debugOptions = {
   sonic: false,       // debug: Modo Sonic (overlay em 3ª pessoa, sem armas)
+  mario: false,       // debug: Modo Mario (overlay em 3ª pessoa, sem armas) — não liga junto com o Sonic
   freeRoam: false,    // debug: mapa escolhido sem partida/bots
   freeBots: false,    // true = liga os bots/inimigos normais no mapa do debug
   godMode: false,
@@ -10896,7 +10900,7 @@ function shopUpdateBtn(){
   }
 }
 function shopOpenMenu(){
-  if(sonicOn()) return;
+  if(charOn()) return;
   if(!started || gameOver || !shopOn() || dmPlayerDead || countdownActive || settingsModal.style.display === 'flex') return;
   if(!shop.built){ shopBuild(); shop.built = true; }
   shopBuild();
@@ -11240,7 +11244,7 @@ function dmKillPlayer(){
 }
 
 function dmDamagePlayer(amount, attacker){
-  if(dmPlayerDead || debugOptions.godMode || sonicInvuln()) return;
+  if(dmPlayerDead || debugOptions.godMode || charInvuln()) return;
   player.health -= amount;
   if(player.health <= 0){ kfReport(attacker || null, 'host'); dmKillPlayer(); return; }
   triggerDamageFlash();
@@ -11755,6 +11759,7 @@ function socResetPositions(){
 // ---------- ações do jogador ----------
 function socPlayerKick(){
   if(sonicOn()){ sonicStomp(); return; }   // Modo Sonic: chute = stomp / slide
+  if(marioOn()){ marioKick(); return; }    // Modo Mario: chute = pulo longo / ground pound
   if(!soc || gameOver || dmPlayerDead || countdownActive || soc.phase !== 'play' || settingsModal.style.display === 'flex') return;
   if(soc.test && !socTestInPitch()) return;
   const now = performance.now();
@@ -11775,6 +11780,7 @@ function socPlayerKick(){
 }
 function socPlayerJump(){   // pulo: vale em todos os modos (inclusive multiplayer, a altura z já é sincronizada)
   if(sonicOn()){ sonicJump(); if(socJump.v > 3.5) SFX.footstep(); return; }
+  if(marioOn()){ marioJump(); return; }
   if(!started || gameOver || dmPlayerDead || countdownActive || settingsModal.style.display === 'flex') return;
   if(socJump.z > 0.001) return;
   socJump.v = 2.8;
@@ -11791,7 +11797,7 @@ function playerLand(impact){
   if(impact > FALL_SAFE_V) playerFallHurt(Math.round((impact - FALL_SAFE_V) * FALL_DMG_K));
 }
 function playerFallHurt(dmg){
-  if(dmg <= 0 || WATER.state > 0 || currentGameMode === 'fnaf' || gameOver || dmPlayerDead || debugOptions.godMode || sonicOn()) return;
+  if(dmg <= 0 || WATER.state > 0 || currentGameMode === 'fnaf' || gameOver || dmPlayerDead || debugOptions.godMode || charOn()) return;
   if(NET.mode === 'client' && isTeamMode && isTeamMode()) return;   // o host controla a vida em modos de equipe
   if(currentGameMode !== 'waves'){ dmDamagePlayer(dmg); return; }
   player.health -= dmg;
@@ -12331,7 +12337,7 @@ function socHideUi(){
 function socSyncTouch(){
   const live = started && !gameOver;
   document.body.classList.toggle('soc-ui', !!soc && live);
-  [['kickBtn', !!soc && live], ['jumpBtn', live]].forEach(([id, on]) => { const e = document.getElementById(id), v = on ? 'flex' : 'none'; if(e && e.style.display !== v) e.style.display = v; });
+  [['kickBtn', (!!soc || charOn()) && live], ['jumpBtn', live]].forEach(([id, on]) => { const e = document.getElementById(id), v = on ? 'flex' : 'none'; if(e && e.style.display !== v) e.style.display = v; });
 }
 
 // ---------- menu: escolha de clube ----------
@@ -13733,6 +13739,7 @@ function initWeaponUI(){
 
 function reloadWeapon(){
   if(sonicOn()){ sonicSpinTap(); return; }   // Modo Sonic: recarregar = spin dash
+  if(marioOn()){ marioSpinTap(); return; }   // Modo Mario: recarregar = giro
   if(AssetLoader.isHolding()) return;   // tela de loading: o jogo inteiro fica em pausa
   if(gameOver || countdownActive || settingsModal.style.display === 'flex') return;
   if(player.isReloading) return;
@@ -13911,7 +13918,7 @@ function bindPress(k, e){
   if(bm('scope', k) && play && menuOff) toggleScope();
   if(bm('recenter', k) && play && menuOff) recenterCam();
   if(bm('lookup', k) || bm('lookdown', k)){ if(e.cancelable) e.preventDefault(); }
-  if(play && menuOff){ if(soc && bm('kick', k)) socPlayerKick(); if(bm('jump', k)){ socPlayerJump(); if(e.cancelable) e.preventDefault(); } }
+  if(play && menuOff){ if((soc || charOn()) && bm('kick', k)) socPlayerKick(); if(bm('jump', k)){ socPlayerJump(); if(e.cancelable) e.preventDefault(); } }
   if(bm('help', k) && play && !shopOpen && !e.repeat){   // ajuda de controles: abre o menu de pausa na aba CONTROLES; de novo volta ao jogo
     if(e.cancelable) e.preventDefault();
     if(settingsModal.style.display === 'flex'){ resumeGame(); }
@@ -15504,6 +15511,7 @@ function dbgSyncUI(){
   document.getElementById('dbgZomMarkers').checked = !!zomMarkersOn;
   dbgGodMode.checked = !!debugOptions.godMode;
   document.getElementById('dbgSonic').checked = !!debugOptions.sonic;
+  document.getElementById('dbgMario').checked = !!debugOptions.mario;
   dbgNoClip.checked = !!debugOptions.noClip;
   dbgInfAmmo.checked = !!debugOptions.infAmmo;
   dbgPauseEnemies.checked = !!debugOptions.pauseEnemies;
@@ -15709,6 +15717,7 @@ document.getElementById('applySettingsBtn').addEventListener('click', ()=>{
   zomMarkersOn = document.getElementById('dbgZomMarkers').checked;
   debugOptions.godMode = dbgGodMode.checked;
   debugOptions.sonic = document.getElementById('dbgSonic').checked && !NET.mode;
+  debugOptions.mario = document.getElementById('dbgMario').checked && !NET.mode && !debugOptions.sonic;
   debugOptions.noClip = dbgNoClip.checked;
   debugOptions.infAmmo = dbgInfAmmo.checked;
   debugOptions.pauseEnemies = dbgPauseEnemies.checked;
@@ -17000,6 +17009,8 @@ function drawSprites(horizon){
   enemies.forEach(en=>{ if(en.health>-999) sprites.push({x:en.x,y:en.y,obj:en,kind:'enemy'}); });
   pickups.forEach(p=>{ if(!p.taken) sprites.push({x:p.x,y:p.y,obj:p,kind:'pickup'}); });
   if(SN && SN.spr) sprites.push({x:SN.spr.x,y:SN.spr.y,obj:SN,kind:'sonic'});   // Modo Sonic: o jogador aparece em 3ª pessoa
+  if(MR && MR.spr) sprites.push({x:MR.spr.x,y:MR.spr.y,obj:MR,kind:'mario'});   // Modo Mario: idem
+  if(MR && MR.fb.length && marioOn()) MR.fb.forEach(f=>sprites.push({x:f.x,y:f.y,obj:f,kind:'mfire'}));
   if(ctf){ ['T','CT'].forEach(t=>{ const f = ctf.flags[t]; if(f.state !== 'carried') sprites.push({x:f.x,y:f.y,obj:f,kind:'flag'}); }); }
   if(soc){ sprites.push({x:soc.ball.x,y:soc.ball.y,obj:soc.ball,kind:'socball'}); soc.props.forEach(p=>sprites.push({x:p.x,y:p.y,obj:p,kind:p.kind})); }
 
@@ -17033,7 +17044,7 @@ function drawSprites(horizon){
 
     // Desloca o sprite verticalmente conforme a diferença de altura entre o
     // jogador e o tile onde o alvo está (mesmo sistema usado nas paredes).
-    const floorZ = s.kind === 'sonic' ? SN.spr.z : ((s.kind === 'enemy' || s.kind === 'hostage' || s.kind === 'pickup') && s.obj.z !== undefined) ? s.obj.z : heightAt(s.x, s.y) * HEIGHT_UNIT;
+    const floorZ = s.kind === 'sonic' ? SN.spr.z : s.kind === 'mario' ? MR.spr.z : s.kind === 'mfire' ? s.obj.z : ((s.kind === 'enemy' || s.kind === 'hostage' || s.kind === 'pickup') && s.obj.z !== undefined) ? s.obj.z : heightAt(s.x, s.y) * HEIGHT_UNIT;
     const zShift = (player.z - floorZ) * size;
 
     // Visível se alguma coluna não está bloqueada por parede nem por degrau/teto mais perto.
@@ -17047,6 +17058,8 @@ function drawSprites(horizon){
     if(!visible) return;
 
     if(s.kind==='sonic'){ drawSonicSprite(screenX, horizon, size, dist, zShift); }
+    else if(s.kind==='mario'){ drawMarioSprite(screenX, horizon, size, dist, zShift); }
+    else if(s.kind==='mfire'){ drawMarioFireball(s.obj, screenX, horizon, size, dist, zShift); }
     else if(s.kind==='enemy'){ drawEnemySprite(s.obj, screenX, horizon, size, dist, zShift); }
     else if(s.kind==='flag'){ drawFlagSprite(s.obj, screenX, horizon, size, dist, zShift); }
     else if(s.kind==='hostage'){ drawHostageSprite(s.obj, screenX, horizon, size, dist, zShift); }
@@ -17572,6 +17585,7 @@ function updatePlayer(dt){
   const mag = Math.hypot(moveF,strafe);
   player.moving = mag>0.05;
   if(sonicOn()){ sonicMove(dt, moveF, strafe, mag); }
+  else if(marioOn()){ marioMove(dt, moveF, strafe, mag); }
   else if(mag>0){
     const nfF = moveF/Math.max(1,mag)*Math.min(1,mag);
     const nfS = strafe/Math.max(1,mag)*Math.min(1,mag);
@@ -17617,7 +17631,7 @@ function updatePlayer(dt){
     if(p.taken) return;
     if(p.gg && (p.gg.held || p.gg.fly)) return;   // Gravity Gun: item na mão / voando não é coletado
     if(p.type === 'zwall' || p.type === 'zbox') return;   // estações de compra do Zumbi: só com o botão de interagir
-    if((p.type === 'weapon' || p.type === 'ammo') && sonicOn()) return;   // Modo Sonic: não pega armas nem munição
+    if((p.type === 'weapon' || p.type === 'ammo') && charOn()) return;   // Modo Sonic/Mario: não pega armas nem munição
     if((p.x-player.x)**2+(p.y-player.y)**2 < 0.36){
       // Limite de 2 armas: com os slots cheios, a arma do chão só é pega pela troca manual (E / toque / A).
       if(p.type==='weapon' && !player.unlockedWeapons[p.weaponId] && ownedWeaponCount() >= MAX_WEAPON_SLOTS) return;
@@ -17742,7 +17756,7 @@ function zomRandomBoxWeapon(){
   return pool[Math.floor(Math.random() * pool.length)];
 }
 function zomFindCand(){
-  if(sonicOn()) return null;
+  if(charOn()) return null;
   if(!zomOn() || gameOver || countdownActive || settingsModal.style.display === 'flex') return null;
   let best = ZOM_USE_SQ, c = null;
   pickups.forEach(p => {
@@ -18089,7 +18103,7 @@ function updateSwapPrompt(){
 }
 
 function trySwapWeapon(){
-  if(sonicOn()) return;
+  if(charOn()) return;
   const p = swapCandidate;
   if(!p || p.taken || gameOver || countdownActive || dmPlayerDead || settingsModal.style.display === 'flex') return;
   const en = currentLang === 'en';
@@ -18124,7 +18138,7 @@ function addAmmoAll(pentes) {
 }
 
 function tryFire(fromBurst){
-  if(sonicOn()) return;   // Modo Sonic: sem armas (o tiro vira boost)
+  if(charOn()) return;   // Modo Sonic/Mario: sem armas (o tiro vira boost / bola de fogo)
   if(burstLeft > 0 && !fromBurst) return;   // rajada em andamento
   if(AssetLoader.isHolding()) return;   // tela de loading: o jogo inteiro fica em pausa
   if(shopOpen) return;
@@ -18478,7 +18492,7 @@ function updateEnemies(dt, now){
       if(now - en.lastAttack > 1000){
         en.lastAttack = now;
         SFX.zombieScream();
-        if(tg.ent){ netDamageRemote(tg.ent, en.dmg); } else if(!debugOptions.godMode && !sonicInvuln()){
+        if(tg.ent){ netDamageRemote(tg.ent, en.dmg); } else if(!debugOptions.godMode && !charInvuln()){
           player.health -= en.dmg;
           triggerDamageFlash();
           SFX.hurt();
@@ -18524,11 +18538,11 @@ let lastFrameAt = 0;
 // Liga em DEBUG > JOGADOR > "Modo Sonic". O jogo continua o mesmo (mapas, modos, bots, placar): só o jogador vira o Sonic, em 3ª pessoa.
 // A câmera fica atrás do personagem (mesma direção da 1ª pessoa, só que à distância) e o Sonic é desenhado como um sprite 3D animado por cima do mapa.
 // Sem armas: o tiro vira BOOST, recarregar vira SPIN DASH, pular duas vezes vira HOMING ATTACK e o botão de chute/F vira STOMP/SLIDE.
-// Modelo: "Xbox 360 - Sonic Unleashed - Sonic The Hedgehog" (SonicModelArchive, CC-BY-4.0) em assets/sonic/sonic.glb.
+// Modelo: "Xbox 360 - Sonic Unleashed - Sonic The Hedgehog" (SonicModelArchive, CC-BY-4.0), com esqueleto e animações originais (Sonic Dream Team) em assets/sonic/sonic_rig.glb, tocado pelo dzCharGfx.
 var SN = {
   on: false, vx: 0, vy: 0, run: 0, hd: 0, ph: 0, t: 0, spin: 0, boost: 100, boostLock: false, boostIdle: 0, boosting: false,
   dash: null, charge: 0, chargeT: 0, ball: false, airUsed: false, wasAir: false, stomping: false, camD: 1.7, camReal: 1.7, spr: null,
-  ix: 0, iy: 0, il: 0, shake: 0, ac: null, hudOk: false, gfxAsked: false, rel: 0, hudB: -1, ghostT: 0
+  ix: 0, iy: 0, il: 0, shake: 0, ac: null, hudOk: false, gfxAsked: false, rel: 0, hudB: -1, ghostT: 0, landT: 0, landK: 0, idleAt: -1
 };
 function sonicOn(){
   return !!(debugOptions.sonic && SN && started && !gameOver && !dmPlayerDead && !(typeof NET !== 'undefined' && NET.mode));
@@ -18661,9 +18675,11 @@ function sonicLand(){
     sonicTargets(en => { if(Math.hypot(en.x - player.x, en.y - player.y) <= 1.7){ en._snT = performance.now(); sonicHit(en, 70); } });
   }
   S.airUsed = false; if(!S.dash && S.chargeT <= 0) S.ball = false;
+  S.landT = 0.2; S.landK = 0;
 }
 function sonicMove(dt, moveF, strafe, mag){
   const S = SN; S.t += dt;
+  if(S.landT > 0){ S.landT -= dt; S.landK += dt; }
   const ang = player.angle, dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx;
   let ix = 0, iy = 0, il = 0;
   if(!countdownActive && mag > 0.05){ const k = Math.min(1, mag) / Math.max(1, mag); ix = (dx * moveF + px * strafe) * k; iy = (dy * moveF + py * strafe) * k; il = Math.hypot(ix, iy); }
@@ -18731,7 +18747,8 @@ function sonicMove(dt, moveF, strafe, mag){
 
 // ---------- câmera em 3ª pessoa: renderiza com a câmera deslocada para trás e desenha o Sonic como sprite ----------
 function sonicCast(){
-  if(!sonicOn()){ SN.spr = null; castAndDraw(); return; }
+  if(marioOn()){ SN.spr = null; marioCast(); return; }
+  if(!sonicOn()){ SN.spr = null; MR.spr = null; castAndDraw(); return; }
   const rx = player.x, ry = player.y, rz = player.z;
   const bx = Math.cos(player.angle), by = Math.sin(player.angle), hh = heightAt(rx, ry);
   let d = 0; const want = SN.camD, step = 0.07;
@@ -18751,24 +18768,28 @@ function sonicPose(){
   const S = SN, spd = Math.hypot(S.vx, S.vy), air = sonicAir();
   let st = 'idle';
   if(S.chargeT > 0) st = 'charge';
-  else if(S.dash || S.stomping) st = 'ball';
+  else if(S.dash && S.dash.kind === 'slide') st = 'slide';
+  else if(S.stomping) st = 'stomp';
+  else if(S.dash) st = 'ball';
   else if(air) st = S.ball ? 'ball' : 'fall';
+  else if(S.landT > 0 && spd < 3) st = 'land';
   else if(spd > 0.5) st = S.boosting ? 'boost' : 'run';
+  if(st === 'idle'){ if(S.idleAt < 0) S.idleAt = S.t; } else S.idleAt = -1;
   const rel = sonicAngDiff(S.hd, player.angle);
   S.rel += sonicAngDiff(rel, S.rel) * 0.5;
-  return { st: st, ph: S.ph, sp: Math.min(1, spd / 9), t: S.t, spin: (st === 'ball' || st === 'charge') ? S.spin : 0, yaw: -S.rel, yOff: st === 'charge' ? -0.04 : 0 };
+  return { st: st, spd: spd, idleT: S.idleAt < 0 ? 0 : S.t - S.idleAt, t: S.t, spin: (st === 'ball' || st === 'stomp') ? S.spin : 0, yaw: -S.rel, yOff: 0 };
 }
 function sonicEnsureGfx(){
   if(SN.gfxAsked) return; SN.gfxAsked = true;
-  try{ if(window.dzSonicGfx) window.dzSonicGfx.load('assets/sonic/sonic.glb'); }catch(e){}
+  try{ if(window.dzCharGfx) window.dzCharGfx.load('sonic', ['assets/sonic/sonic_rig.glb', 'assets/sonic_rig.glb', 'sonic_rig.glb']); }catch(e){}
 }
 function drawSonicSprite(sx, horizon, size, dist, zShift){
   const S = SN; if(S.camReal < 0.4) return;
   sonicEnsureGfx();
   const footY = horizon + size * 0.5 + zShift;
-  const H = size * 0.52, Sq = Math.max(24, Math.min(160, Math.round(H / 0.78 / 4) * 4));
+  const H = size * 0.52, Sq = Math.max(24, Math.min(170, Math.round(H / 0.71 / 4) * 4));
   const pose = sonicPose();
-  const gfx = window.dzSonicGfx && window.dzSonicGfx.ready() ? window.dzSonicGfx : null;
+  const gfx = window.dzCharGfx && window.dzCharGfx.ready('sonic') ? window.dzCharGfx : null;
   const cxm = sx, cym = footY - Sq * 0.4;
   drawGroundShadow(sx, footY, Sq * 0.16, 1);
   ctx.save();
@@ -18782,7 +18803,7 @@ function drawSonicSprite(sx, horizon, size, dist, zShift){
     ctx.fillStyle = 'rgba(210,190,150,0.6)';
     for(let i = 0; i < 5; i++){ const a = Math.random() * 6.28, r = Sq * (0.12 + Math.random() * 0.12); ctx.fillRect(sx + Math.cos(a) * r * 1.4 - 1, footY - Math.abs(Math.sin(a)) * r * 0.6 - 1, 2, 2); }
   }
-  const r = gfx ? gfx.render(Sq, pose) : null;
+  const r = gfx ? gfx.render('sonic', Sq, pose) : null;
   if(r){
     const dx = Math.round(sx - Sq / 2), dy = Math.round(footY - r.feet * Sq);
     ctx.imageSmoothingEnabled = false;
@@ -18838,6 +18859,349 @@ function sonicSync(){
   }
 }
 
+// ============ MODO MARIO (overlay · só no menu DEBUG) ============
+// Liga em DEBUG > JOGADOR > "Modo Mario". Igual ao Modo Sonic: o jogo continua o mesmo (mapas, modos, bots, placar), só o jogador vira o Super Mario em 3ª pessoa, sem armas.
+// Habilidades: pulo 1-2-3 (o 3º é um mortal mais alto), PULO LONGO (chute no chão), GROUND POUND (chute no ar), GIRO (recarregar), BOLA DE FOGO (tiro) e pisão na cabeça dos inimigos.
+// Modelo: Super Mario Odyssey (riggado, com as animações originais: Wait, Walk, Run, Dash, Jump 1-2-3, Fall, Land, Punch, Dive...) em assets/mario/mario_rig.glb, tocado pelo dzCharGfx.
+var MR = {
+  on: false, vx: 0, vy: 0, run: 0, hd: 0, ph: 0, t: 0, rel: 0, spin: 0, yawSpin: 0, ix: 0, iy: 0, il: 0,
+  idleAt: -1, jn: 0, lastLand: -9, jt: 0, jkind: 0, long: null, gp: 0, gpT: 0, gpLand: 0, spinT: 0, spinTick: 0, hover: 0,
+  throwT: 0, fire: 100, fireCd: 0, fireIdle: 0, fb: [], landT: 0, landK: 0, shake: 0, camD: 1.8, camReal: 1.8, spr: null,
+  ac: null, hudOk: false, gfxAsked: false, hudB: -1, wasAir: false, lock: false, puff: 0
+};
+function marioOn(){
+  return !!(debugOptions.mario && !debugOptions.sonic && MR && started && !gameOver && !dmPlayerDead && !(typeof NET !== 'undefined' && NET.mode));
+}
+function marioInvuln(){ return !!(MR && marioOn() && (MR.gp === 2 || MR.spinT > 0)); }
+function charOn(){ return sonicOn() || marioOn(); }
+function charInvuln(){ return sonicInvuln() || marioInvuln(); }
+
+function marioSfx(kind){
+  try{
+    if(!MR.ac) MR.ac = new (window.AudioContext || window.webkitAudioContext)();
+    const ac = MR.ac; if(ac.state === 'suspended') ac.resume();
+    const now = ac.currentTime;
+    const tone = (f0, f1, dur, type, vol, delay) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t0 = now + (delay || 0);
+      o.type = type; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t0 + dur);
+      g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+      o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+    };
+    if(kind === 'jump'){ tone(260, 700, 0.14, 'square', 0.05); }
+    else if(kind === 'jump2'){ tone(330, 900, 0.15, 'square', 0.05); }
+    else if(kind === 'jump3'){ tone(380, 1200, 0.2, 'square', 0.05); tone(760, 1500, 0.14, 'square', 0.03, 0.08); }
+    else if(kind === 'long'){ tone(200, 520, 0.22, 'square', 0.05); }
+    else if(kind === 'fire'){ tone(900, 300, 0.12, 'square', 0.05); tone(1300, 500, 0.08, 'triangle', 0.03, 0.03); }
+    else if(kind === 'hit'){ tone(500, 120, 0.12, 'sawtooth', 0.05); }
+    else if(kind === 'stomp'){ tone(420, 110, 0.12, 'square', 0.07); tone(840, 220, 0.1, 'triangle', 0.04, 0.02); }
+    else if(kind === 'gp'){ tone(900, 150, 0.2, 'sawtooth', 0.06); }
+    else if(kind === 'boom'){ tone(180, 40, 0.32, 'square', 0.09); tone(90, 30, 0.34, 'sawtooth', 0.06); }
+    else if(kind === 'spin'){ tone(300, 900, 0.1, 'triangle', 0.06); tone(300, 900, 0.1, 'triangle', 0.05, 0.1); tone(300, 900, 0.1, 'triangle', 0.04, 0.2); }
+    else if(kind === 'coin'){ tone(988, 988, 0.08, 'square', 0.04); tone(1319, 1319, 0.3, 'square', 0.04, 0.07); }
+    else if(kind === 'empty'){ tone(160, 110, 0.08, 'square', 0.04); }
+  }catch(e){}
+}
+
+// ---------- ações (entradas reaproveitadas: pular, tiro, recarregar, chute) ----------
+function marioJump(){
+  const M = MR; if(!sonicCanAct() || M.gp) return;
+  if(sonicAir()) return;
+  const moving = Math.hypot(M.vx, M.vy) > 2.0;
+  const n = (M.t - M.lastLand < 0.32 && moving) ? (M.jn >= 3 ? 1 : M.jn + 1) : 1;   // pulo 1-2-3: aterrissar e pular logo em seguida, andando
+  M.jn = n; M.jkind = n; M.long = null; M.jt = 0;
+  socJump.v = [0, 3.9, 4.5, 5.7][n];
+  marioSfx(n === 3 ? 'jump3' : (n === 2 ? 'jump2' : 'jump'));
+  if(socJump.v > 3.5) SFX.footstep();
+}
+function marioKick(){
+  const M = MR; if(!sonicCanAct()) return;
+  if(sonicAir()){   // ground pound: gira no ar e despenca
+    if(M.gp || M.long) return;
+    M.gp = 1; M.gpT = 0.34; M.vx *= 0.2; M.vy *= 0.2; M.spinT = 0; M.jkind = 5; socJump.v = 1.4; marioSfx('gp'); return;
+  }
+  if(M.long || M.spinT > 0) return;
+  const dx = M.il > 0.1 ? M.ix / M.il : Math.cos(M.hd), dy = M.il > 0.1 ? M.iy / M.il : Math.sin(M.hd);   // pulo longo (chute no chão)
+  M.long = { vx: dx * 8.6, vy: dy * 8.6 }; M.hd = Math.atan2(dy, dx); M.jkind = 4; M.jt = 0; socJump.v = 2.55; marioSfx('long');
+}
+function marioSpinTap(){
+  const M = MR; if(!sonicCanAct() || M.gp || M.spinT > 0 || M.long) return;
+  M.spinT = 0.62; M.spinTick = 0; M.hover = sonicAir() ? 0.62 : 0; marioSfx('spin');
+}
+function marioFire(){
+  const M = MR; if(!sonicCanAct() || M.gp) return;
+  if(M.fireCd > 0) return;
+  if(M.fire < 18){ marioSfx('empty'); M.fireCd = 0.25; return; }
+  M.fire -= 18; M.fireCd = 0.3; M.fireIdle = 0; M.throwT = 0.28;
+  const a = player.angle, dx = Math.cos(a), dy = Math.sin(a);
+  M.hd = a; M.rel = 0;
+  M.fb.push({ x: player.x + dx * 0.35, y: player.y + dy * 0.35, z: player.z + 0.26, vx: dx * 8 + M.vx * 0.35, vy: dy * 8 + M.vy * 0.35, vz: 0.8, life: 2.2, bn: 0, a: 0 });
+  marioSfx('fire');
+}
+
+// ---------- contato / pouso ----------
+function marioContact(){
+  const M = MR; let dmg = 0, stomp = false;
+  const air = sonicAir();
+  if(M.gp === 2) dmg = 150;
+  else if(M.spinT > 0) dmg = 0;   // o giro bate em área (marioSpinHit)
+  else if(M.long) dmg = 55;
+  else if(air && socJump.v < -0.2) { dmg = 100; stomp = true; }   // pisão na cabeça
+  if(!dmg) return;
+  const now = performance.now();
+  sonicTargets(en => {
+    if(en._snT && now - en._snT < 280) return;
+    if(Math.hypot(en.x - player.x, en.y - player.y) > 0.55) return;
+    const ez = en.z !== undefined ? en.z : heightAt(en.x, en.y) * HEIGHT_UNIT;
+    if(stomp && player.z < ez + 0.04) return;
+    if(Math.abs(player.z - ez) > 0.7) return;
+    en._snT = now; sonicHit(en, dmg); M.shake = 0.1;
+    if(stomp){ socJump.v = 4.1; M.jn = 1; M.jkind = 1; marioSfx('stomp'); }
+    else if(M.gp === 2){ marioSfx('hit'); }
+    else { marioSfx('hit'); }
+  });
+}
+function marioSpinHit(){
+  const now = performance.now();
+  sonicTargets(en => {
+    if(en._snT && now - en._snT < 220) return;
+    if(Math.hypot(en.x - player.x, en.y - player.y) > 1.2) return;
+    const ez = en.z !== undefined ? en.z : heightAt(en.x, en.y) * HEIGHT_UNIT;
+    if(Math.abs(player.z - ez) > 0.8) return;
+    en._snT = now; sonicHit(en, 55); MR.shake = 0.08; marioSfx('hit');
+  });
+}
+function marioLand(){
+  const M = MR;
+  if(M.gp === 2){
+    M.gp = 0; M.shake = 0.35; M.gpLand = 0.42; M.vx = M.vy = 0; marioSfx('boom');
+    sonicTargets(en => { if(Math.hypot(en.x - player.x, en.y - player.y) <= 2.0){ en._snT = performance.now(); sonicHit(en, 95); } });
+  } else if(M.gp === 1){ M.gp = 0; }
+  M.long = null; M.hover = 0;
+  M.lastLand = M.t; M.landT = 0.22; M.landK = 0; M.puff = 0.3;
+}
+
+// ---------- movimento (substitui o andar normal; passos curtos para não atravessar parede fina) ----------
+function marioMove(dt, moveF, strafe, mag){
+  const M = MR; M.t += dt;
+  const ang = player.angle, dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx;
+  let ix = 0, iy = 0, il = 0;
+  if(!countdownActive && mag > 0.05){ const k = Math.min(1, mag) / Math.max(1, mag); ix = (dx * moveF + px * strafe) * k; iy = (dy * moveF + py * strafe) * k; il = Math.hypot(ix, iy); }
+  const air = sonicAir();
+  if(air){ M.wasAir = true; M.jt += dt; } else if(M.wasAir){ M.wasAir = false; marioLand(); }
+  if(M.landT > 0){ M.landT -= dt; M.landK += dt; }
+  if(M.gpLand > 0) M.gpLand -= dt;
+  if(M.puff > 0) M.puff -= dt;
+  // bola de fogo (tiro): toca para lançar; segurando, lança em sequência. A barra recarrega sozinha.
+  M.fireCd = Math.max(0, M.fireCd - dt); M.throwT = Math.max(0, M.throwT - dt);
+  if(fireHeld && sonicCanAct()) marioFire();
+  else { M.fireIdle += dt; }
+  if(M.fireIdle > 0.45) M.fire = Math.min(100, M.fire + 34 * dt);
+  M.ix = ix; M.iy = iy; M.il = il;
+  if(!air && !M.long && !M.gpLand) M.run = Math.max(0, Math.min(1, M.run + (il > 0.1 ? dt / 1.1 : -dt / 0.35)));
+  let want = (3.0 + 2.7 * M.run) * debugOptions.speed;
+  if(M.spinT > 0) want *= 0.85;
+  if(M.gpLand > 0 || M.gp) want = 0;
+  if(M.landT > 0.1 && M.jn >= 3) want *= 0.5;
+  if(M.long){
+    M.vx = M.long.vx; M.vy = M.long.vy;
+  } else {
+    const tx = il > 0.05 ? ix / il * want : 0, ty = il > 0.05 ? iy / il * want : 0;
+    const acc = (air ? 12 : (il > 0.05 ? 22 : 18)) * dt;
+    M.vx = sonicApproach(M.vx, tx, acc); M.vy = sonicApproach(M.vy, ty, acc);
+  }
+  // ground pound: pairar girando e depois despencar
+  if(M.gp === 1){
+    M.gpT -= dt; if(socJump.v < 0) socJump.v = 0; else socJump.v *= 0.9;
+    M.vx = M.vy = 0;
+    if(M.gpT <= 0){ M.gp = 2; socJump.v = -11.5; marioSfx('boom'); }
+  } else if(M.gp === 2){ M.vx = M.vy = 0; if(socJump.v > -8) socJump.v = -11.5; }
+  // giro: bate em volta e, no ar, planeia um pouco
+  if(M.spinT > 0){
+    M.spinT -= dt; M.spinTick -= dt; M.yawSpin += dt * 19;
+    if(M.spinTick <= 0){ M.spinTick = 0.16; marioSpinHit(); }
+    if(M.hover > 0){ M.hover -= dt; if(socJump.v < -0.7) socJump.v = -0.7; }
+    if(M.spinT <= 0){ M.yawSpin = 0; }
+  }
+  if(countdownActive){ M.vx = M.vy = 0; }
+  const sp = Math.hypot(M.vx, M.vy), n = Math.max(1, Math.ceil(sp * dt / 0.08)), h = dt / n;
+  for(let i = 0; i < n && sp > 0.01; i++){
+    const vx = M.vx * h, vy = M.vy * h; let mx = false, my = false;
+    if(Math.abs(vx) > 1e-6 && canMove(player.x + vx, player.y)){ player.x += vx; mx = true; }
+    if(Math.abs(vy) > 1e-6 && canMove(player.x, player.y + vy)){ player.y += vy; my = true; }
+    if(!mx && !my){
+      M.vx *= 0.25; M.vy *= 0.25; M.run *= 0.4;
+      if(M.long) M.long = null;   // bateu na parede
+      break;
+    }
+    if(M.gp === 2 || M.long || air) marioContact();
+  }
+  if(air && !M.long && M.gp !== 2) marioContact();
+  // bolas de fogo
+  for(let i = M.fb.length - 1; i >= 0; i--){
+    const f = M.fb[i]; f.life -= dt; f.a += dt * 14;
+    f.vz -= GRAVITY * 0.9 * dt; f.z += f.vz * dt;
+    const fz = heightAt(f.x, f.y) * HEIGHT_UNIT;
+    if(f.z <= fz){ f.z = fz; f.vz = 2.2; if(++f.bn > 6) f.life = 0; }
+    const nx = f.x + f.vx * dt, ny = f.y + f.vy * dt;
+    if(boxHitsWall(nx, ny, 0.08) || heightAt(nx, ny) * HEIGHT_UNIT - f.z > 0.2){ f.life = 0; f.boom = true; }
+    else { f.x = nx; f.y = ny; }
+    if(f.life > 0){
+      sonicTargets(en => {
+        if(f.life <= 0) return;
+        if(Math.hypot(en.x - f.x, en.y - f.y) > 0.5) return;
+        const ez = en.z !== undefined ? en.z : heightAt(en.x, en.y) * HEIGHT_UNIT;
+        if(Math.abs(f.z - ez) > 0.8) return;
+        sonicHit(en, 60); f.life = 0; f.boom = true; marioSfx('hit');
+      });
+    }
+    if(f.life <= 0) M.fb.splice(i, 1);
+  }
+  const spd = Math.hypot(M.vx, M.vy);
+  player.moving = spd > 0.5;
+  // direção do corpo e fase da corrida
+  if(M.throwT > 0 || M.spinT > 0 || M.gp) M.hd += sonicAngDiff(M.throwT > 0 ? ang : M.hd, M.hd) * Math.min(1, dt * 12);
+  else if(spd > 0.6) M.hd += sonicAngDiff(Math.atan2(M.vy, M.vx), M.hd) * Math.min(1, dt * 15);
+  M.ph += dt * (4.5 + spd * 1.45);
+  M.spin += dt * 9.5;
+  M.shake = Math.max(0, M.shake - dt);
+  M.camD += (((M.long ? 2.3 : 1.8) + Math.min(0.35, spd * 0.03) - M.camD)) * Math.min(1, dt * 5);
+}
+
+// ---------- câmera em 3ª pessoa ----------
+function marioCast(){
+  const rx = player.x, ry = player.y, rz = player.z;
+  const bx = Math.cos(player.angle), by = Math.sin(player.angle), hh = heightAt(rx, ry);
+  let d = 0; const want = MR.camD, step = 0.07;
+  while(d < want){
+    const nx = rx - bx * (d + step), ny = ry - by * (d + step);
+    if(boxHitsWall(nx, ny, 0.12) || !hasLineOfSight(rx, ry, nx, ny) || heightAt(nx, ny) - hh > 0.5 || (hh - heightAt(nx, ny) > 1.2)) break;
+    d += step;
+  }
+  MR.camReal = d;
+  MR.spr = { x: rx, y: ry, z: rz };
+  player.x = rx - bx * d; player.y = ry - by * d; player.z = rz + 0.16 + (MR.shake > 0 ? (Math.random() - 0.5) * 0.05 : 0);
+  try{ castAndDraw(); } finally { player.x = rx; player.y = ry; player.z = rz; MR.spr = null; }
+}
+
+// ---------- desenho ----------
+function marioPose(){
+  const M = MR, spd = Math.hypot(M.vx, M.vy), air = sonicAir();
+  let st = 'idle', gp = 0;
+  if(M.gp){ st = 'gp'; gp = M.gp === 2 ? 1 : 0; }
+  else if(M.gpLand > 0) st = 'gpland';
+  else if(M.throwT > 0) st = 'throw';
+  else if(M.long) st = 'longjump';
+  else if(M.spinT > 0) st = 'spin';
+  else if(air){
+    if(M.jkind === 3 && M.jt < 1.1) st = 'flip';
+    else if(socJump.v < -1.0) st = 'fall';
+    else st = M.jkind === 2 ? 'jump2' : 'jump';
+  }
+  else if(M.landT > 0 && spd < 3) st = 'land';
+  else if(spd > 0.5) st = spd > 7 ? 'dash' : 'run';
+  if(st === 'idle'){ if(M.idleAt < 0) M.idleAt = M.t; } else M.idleAt = -1;
+  const rel = sonicAngDiff(M.hd, player.angle);
+  M.rel += sonicAngDiff(rel, M.rel) * 0.5;
+  return { st: st, spd: spd, idleT: M.idleAt < 0 ? 0 : M.t - M.idleAt, t: M.t, gp: gp, yaw: -M.rel, yawSpin: st === 'spin' ? M.yawSpin : 0, yOff: 0 };
+}
+function marioEnsureGfx(){
+  if(MR.gfxAsked) return; MR.gfxAsked = true;
+  try{ if(window.dzCharGfx) window.dzCharGfx.load('mario', ['assets/mario/mario_rig.glb', 'assets/mario_rig.glb', 'mario_rig.glb']); }catch(e){}
+}
+function drawMarioFireball(f, sx, horizon, size, dist, zShift){
+  const fog = Math.max(0.25, 1 - dist / (12 * fogScale));
+  const cy = horizon + size * 0.5 + zShift - size * 0.1, r = Math.max(2, size * 0.075);
+  ctx.save(); ctx.globalAlpha = fog;
+  const g = ctx.createRadialGradient(sx, cy, r * 0.1, sx, cy, r * 1.9);
+  g.addColorStop(0, 'rgba(255,250,200,1)'); g.addColorStop(0.35, 'rgba(255,170,30,0.95)'); g.addColorStop(1, 'rgba(255,60,0,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, cy, r * 1.9, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(sx, cy, r * 0.7, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(sx + Math.cos(f.a) * r * 0.5) - 1, Math.round(cy + Math.sin(f.a) * r * 0.5) - 1, 2, 2);
+  ctx.restore();
+  drawGroundShadow(sx, horizon + size * 0.5 + zShift, r * 0.9, fog * 0.6);
+}
+function drawMarioSprite(sx, horizon, size, dist, zShift){
+  const M = MR; if(M.camReal < 0.4) return;
+  marioEnsureGfx();
+  const footY = horizon + size * 0.5 + zShift;
+  const H = size * 0.56, Sq = Math.max(24, Math.min(170, Math.round(H / 0.66 / 4) * 4));
+  const pose = marioPose();
+  const gfx = window.dzCharGfx && window.dzCharGfx.ready('mario') ? window.dzCharGfx : null;
+  const cym = footY - Sq * 0.4;
+  drawGroundShadow(sx, footY, Sq * 0.17, 1);
+  ctx.save();
+  if(pose.st === 'spin'){   // arcos brancos do giro
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2;
+    for(let i = 0; i < 2; i++){ const a0 = M.yawSpin * 1.3 + i * 3.14; ctx.beginPath(); ctx.ellipse(sx, cym, Sq * 0.3, Sq * 0.09, 0, a0, a0 + 2.3); ctx.stroke(); }
+  }
+  if(pose.st === 'gp'){   // estrelinhas do ground pound
+    ctx.fillStyle = pose.gp ? 'rgba(255,230,120,0.8)' : 'rgba(255,255,255,0.8)';
+    for(let i = 0; i < 5; i++){ const a = Math.random() * 6.28, r = Sq * (0.18 + Math.random() * 0.14); ctx.fillRect(Math.round(sx + Math.cos(a) * r) - 1, Math.round(cym + Math.sin(a) * r * 1.2) - 1, 2, 2); }
+    if(pose.gp){ ctx.strokeStyle = 'rgba(255,240,170,0.5)'; ctx.lineWidth = 1; for(let i = -2; i <= 2; i++){ ctx.beginPath(); ctx.moveTo(sx + i * Sq * 0.07, cym - Sq * 0.5); ctx.lineTo(sx + i * Sq * 0.07, cym - Sq * 0.1); ctx.stroke(); } }
+  }
+  if(pose.st === 'gpland' && pose.k < 0.3){   // onda de choque
+    const rr = pose.k / 0.3; ctx.strokeStyle = 'rgba(255,230,160,' + (0.8 * (1 - rr)).toFixed(2) + ')'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(sx, footY, Sq * (0.2 + rr * 0.85), Sq * (0.07 + rr * 0.2), 0, 0, 7); ctx.stroke();
+  }
+  if((pose.st === 'run' || pose.st === 'dash') && !sonicAir() && pose.sp > 0.55 || M.puff > 0){   // poeira dos pés
+    ctx.fillStyle = 'rgba(225,215,190,0.55)';
+    for(let i = 0; i < 3; i++){ const a = Math.random() * 6.28; ctx.fillRect(Math.round(sx + Math.cos(a) * Sq * 0.16) - 1, Math.round(footY - Math.abs(Math.sin(a)) * Sq * 0.05) - 1, 2, 2); }
+  }
+  const r = gfx ? gfx.render('mario', Sq, pose) : null;
+  if(r){
+    const dx = Math.round(sx - Sq / 2), dy = Math.round(footY - r.feet * Sq);
+    ctx.imageSmoothingEnabled = false;
+    if(M.long || M.gp === 2){   // rastro (imagens fantasma)
+      ctx.globalAlpha = 0.25; const k = 1.12; ctx.drawImage(r.canvas, 0, 0, Sq, Sq, Math.round(sx - Sq * k / 2), Math.round(footY - r.feet * Sq * k - Sq * 0.02), Math.round(Sq * k), Math.round(Sq * k));
+      ctx.globalAlpha = 1;
+    }
+    ctx.drawImage(r.canvas, 0, 0, Sq, Sq, dx, dy, Sq, Sq);
+  } else {   // modelo ainda carregando (ou sem WebGL): bolinha vermelha no lugar
+    ctx.fillStyle = '#c4121a'; ctx.beginPath(); ctx.ellipse(sx, footY - Sq * 0.3, Sq * 0.14, Sq * 0.3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f2c89a'; ctx.beginPath(); ctx.arc(sx, footY - Sq * 0.5, Sq * 0.08, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ---------- HUD (barra de fogo) e classe do corpo ----------
+function marioSync(){
+  const on = marioOn();
+  if(on !== MR.on){
+    MR.on = on; document.body.classList.toggle('mario-mode', on);
+    if(on){
+      MR.vx = MR.vy = 0; MR.run = 0; MR.long = null; MR.gp = 0; MR.gpT = 0; MR.gpLand = 0; MR.spinT = 0; MR.fire = 100; MR.fb = []; MR.hd = player.angle; MR.rel = 0; MR.jn = 0; MR.landT = 0; MR.throwT = 0;
+      marioEnsureGfx();
+      flashMsg(LT('MODO MARIO · PULO 1-2-3 · TIRO = BOLA DE FOGO · R = GIRO · F = PULO LONGO / GROUND POUND', 'MARIO MODE · JUMP 1-2-3 · FIRE = FIREBALL · R = SPIN · F = LONG JUMP / GROUND POUND'));
+    } else { MR.spr = null; MR.fb = []; }
+  }
+  if(!MR.hudOk){
+    MR.hudOk = true;
+    const st = document.createElement('style');
+    st.textContent = 'body.mario-mode #viewmodelWrapper,body.mario-mode #crosshair,body.mario-mode #weaponIconBar,body.mario-mode .cs-ammo,body.mario-mode #scopeBtn,body.mario-mode #modeBtn,body.mario-mode #swapBtn,body.mario-mode #swapPrompt,body.mario-mode #hudMoney,body.mario-mode #shopBtn,body.mario-mode #zomPrompt{display:none!important}' +
+      'body.mario-mode #reloadBtn{display:block!important}' +
+      '#marioHud{display:none;position:absolute;left:50%;bottom:74px;transform:translateX(-50%);width:min(52vw,230px);pointer-events:none;z-index:30;text-align:center;font:700 11px/1.1 "Courier New",monospace;color:#ffd7a0;text-shadow:0 0 4px #000,0 0 4px #000;letter-spacing:1px}' +
+      'body.mario-mode #marioHud{display:block}' +
+      '#marioHud .mrb{height:9px;margin-top:3px;border:2px solid #7a1010;background:rgba(30,0,0,.55);transform:skewX(-18deg);overflow:hidden}' +
+      '#marioHud .mrb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d41a1a,#ff8a1c 60%,#fff2a0);transition:none}' +
+      '#marioHud.lock .mrb i{background:#777}';
+    document.head.appendChild(st);
+    const hud = document.createElement('div'); hud.id = 'marioHud'; hud.innerHTML = '<span>FIRE</span><div class="mrb"><i id="marioHudB"></i></div>';
+    (document.getElementById('game') || document.body).appendChild(hud);
+  }
+  if(on){
+    const q = Math.round(MR.fire); if(q !== MR.hudB){ MR.hudB = q; const b = document.getElementById('marioHudB'); if(b) b.style.width = q + '%'; const h = document.getElementById('marioHud'); if(h) h.classList.toggle('lock', MR.fire < 18); }
+  }
+}
+// só um personagem por vez no menu DEBUG
+(function(){
+  function wire(){
+    const s = document.getElementById('dbgSonic'), m = document.getElementById('dbgMario'); if(!s || !m) return;
+    s.addEventListener('change', () => { if(s.checked) m.checked = false; });
+    m.addEventListener('change', () => { if(m.checked) s.checked = false; });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
+})();
+
 function gameLoop(now){
   /* emulador de GBA aberto: o DEAD ZONE fica parado por baixo (poupa CPU/GPU, importante no Xbox One) */
   if((window.dzGba && window.dzGba.isOpen()) && !(typeof NET !== 'undefined' && NET.mode)){ lastTime = now; try{ pollGamepad(); }catch(e){} requestAnimationFrame(gameLoop); return; }   /* o jogo fica parado, mas o controle continua navegando na lista de ROMs */
@@ -18888,6 +19252,7 @@ function gameStep(now){
     zomUpdate(now);
     ggUpdate(dt);
     sonicSync();
+    marioSync();
     sonicCast();
     if(!mmEco || ((mmTick++ & 1) === 0)) drawMinimap();
   } else {
@@ -33964,276 +34329,344 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 </script>
 
-<script id="dzSonicGfxScript">
+<script id="dzCharGfxScript">
 (function(){
 'use strict';
-/* Sonic (modelo GLB com esqueleto) desenhado em WebGL num canvas pequeno, com animações procedurais por osso.
-   Uso: dzSonicGfx.load(url) -> Promise;  dzSonicGfx.render(px, pose) -> { canvas, feet }  (feet = fração (0-1) da altura do canvas onde fica o chão) */
-var gl = null, cv = null, prog = null, M = null, loaded = false, failed = false, loading = null;
-var NAMES = {};
+/* dzCharGfx v2 — personagens 3D riggados (Sonic Dream Team / Super Mario Odyssey) com as animações originais dos modelos.
+   Lê GLB (nós + skin + animações), faz skinning na CPU, mistura (cross-fade) entre clipes e desenha com WebGL num canvas pequeno.
+   API: dzCharGfx.load(key, urls) · ready(key) · failed(key) · render(key, px, pose) -> { canvas, feet } · clips(key) */
+var gl = null, cv = null, prog = null, U = {}, A = {}, CH = {};
 
-/* ---------- matemática (matrizes 4x4 coluna-major em Float64Array) ---------- */
-function ident(){ var m = new Float64Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; }
-function mul(a, b){
-  var o = new Float64Array(16);
-  for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) {
-    o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+/* ---------- matemática (4x4 coluna-major) ---------- */
+function ident(){ var m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; }
+function mul(a, b){ var o = new Float32Array(16); mulInto(o, 0, a, 0, b, 0); return o; }
+function mulInto(o, oo, a, ao, b, bo){
+  for (var c = 0; c < 4; c++) {
+    var b0 = b[bo + c * 4], b1 = b[bo + c * 4 + 1], b2 = b[bo + c * 4 + 2], b3 = b[bo + c * 4 + 3];
+    for (var r = 0; r < 4; r++) o[oo + c * 4 + r] = a[ao + r] * b0 + a[ao + 4 + r] * b1 + a[ao + 8 + r] * b2 + a[ao + 12 + r] * b3;
   }
-  return o;
 }
-function trs(n){
-  if (n.matrix) return new Float64Array(n.matrix);
-  var t = n.translation || [0, 0, 0], q = n.rotation || [0, 0, 0, 1], s = n.scale || [1, 1, 1];
-  var x = q[0], y = q[1], z = q[2], w = q[3], m = new Float64Array(16);
-  m[0] = (1 - 2 * (y * y + z * z)) * s[0]; m[1] = 2 * (x * y + z * w) * s[0]; m[2] = 2 * (x * z - y * w) * s[0];
-  m[4] = 2 * (x * y - z * w) * s[1]; m[5] = (1 - 2 * (x * x + z * z)) * s[1]; m[6] = 2 * (y * z + x * w) * s[1];
-  m[8] = 2 * (x * z + y * w) * s[2]; m[9] = 2 * (y * z - x * w) * s[2]; m[10] = (1 - 2 * (x * x + y * y)) * s[2];
-  m[12] = t[0]; m[13] = t[1]; m[14] = t[2]; m[15] = 1; return m;
+function trsInto(m, mo, t, to, q, qo, s, so){
+  var x = q[qo], y = q[qo + 1], z = q[qo + 2], w = q[qo + 3], sx = s[so], sy = s[so + 1], sz = s[so + 2];
+  m[mo] = (1 - 2 * (y * y + z * z)) * sx; m[mo + 1] = 2 * (x * y + z * w) * sx; m[mo + 2] = 2 * (x * z - y * w) * sx; m[mo + 3] = 0;
+  m[mo + 4] = 2 * (x * y - z * w) * sy; m[mo + 5] = (1 - 2 * (x * x + z * z)) * sy; m[mo + 6] = 2 * (y * z + x * w) * sy; m[mo + 7] = 0;
+  m[mo + 8] = 2 * (x * z + y * w) * sz; m[mo + 9] = 2 * (y * z - x * w) * sz; m[mo + 10] = (1 - 2 * (x * x + y * y)) * sz; m[mo + 11] = 0;
+  m[mo + 12] = t[to]; m[mo + 13] = t[to + 1]; m[mo + 14] = t[to + 2]; m[mo + 15] = 1;
 }
-function rotAxis(ax, ay, az, ang){   // matriz 4x4 de rotação (Rodrigues), eixo unitário
-  var c = Math.cos(ang), s = Math.sin(ang), t = 1 - c, m = ident();
-  m[0] = t * ax * ax + c; m[1] = t * ax * ay + s * az; m[2] = t * ax * az - s * ay;
-  m[4] = t * ax * ay - s * az; m[5] = t * ay * ay + c; m[6] = t * ay * az + s * ax;
-  m[8] = t * ax * az + s * ay; m[9] = t * ay * az - s * ax; m[10] = t * az * az + c; return m;
-}
-function aroundPivot(R, p){   // T(p) * R * T(-p)
-  var m = new Float64Array(R);
-  m[12] = p[0] - (R[0] * p[0] + R[4] * p[1] + R[8] * p[2]);
-  m[13] = p[1] - (R[1] * p[0] + R[5] * p[1] + R[9] * p[2]);
-  m[14] = p[2] - (R[2] * p[0] + R[6] * p[1] + R[10] * p[2]);
-  return m;
-}
-function vrot(R, v){ return [R[0] * v[0] + R[4] * v[1] + R[8] * v[2], R[1] * v[0] + R[5] * v[1] + R[9] * v[2], R[2] * v[0] + R[6] * v[1] + R[10] * v[2]]; }
+function tr(x, y, z){ var m = ident(); m[12] = x; m[13] = y; m[14] = z; return m; }
+function rx(a){ var m = ident(), c = Math.cos(a), s = Math.sin(a); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; }
+function ry(a){ var m = ident(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; }
+function sc(k){ var m = ident(); m[0] = m[5] = m[10] = k; return m; }
 function norm(v){ var l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
-function swing(d, t){   // rotação mínima que leva a direção d até t
-  d = norm(d); t = norm(t);
-  var cx = d[1] * t[2] - d[2] * t[1], cy = d[2] * t[0] - d[0] * t[2], cz = d[0] * t[1] - d[1] * t[0];
-  var sl = Math.sqrt(cx * cx + cy * cy + cz * cz), dt = Math.max(-1, Math.min(1, d[0] * t[0] + d[1] * t[1] + d[2] * t[2]));
-  if (sl < 1e-6) { if (dt > 0) return ident(); return rotAxis(1, 0, 0, Math.PI); }
-  return rotAxis(cx / sl, cy / sl, cz / sl, Math.atan2(sl, dt));
-}
-function persp(fov, asp, n, f){
-  var t = 1 / Math.tan(fov / 2), m = new Float32Array(16);
-  m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f); return m;
-}
+function persp(fov, asp, n, f){ var t = 1 / Math.tan(fov / 2), m = new Float32Array(16); m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f); return m; }
 function lookAt(e, c, u){
-  var f = norm([c[0] - e[0], c[1] - e[1], c[2] - e[2]]);
-  var s = norm([f[1] * u[2] - f[2] * u[1], f[2] * u[0] - f[0] * u[2], f[0] * u[1] - f[1] * u[0]]);
-  var uu = [s[1] * f[2] - s[2] * f[1], s[2] * f[0] - s[0] * f[2], s[0] * f[1] - s[1] * f[0]];
-  var m = new Float32Array(16);
+  var f = norm([c[0] - e[0], c[1] - e[1], c[2] - e[2]]), s = norm([f[1] * u[2] - f[2] * u[1], f[2] * u[0] - f[0] * u[2], f[0] * u[1] - f[1] * u[0]]);
+  var uu = [s[1] * f[2] - s[2] * f[1], s[2] * f[0] - s[0] * f[2], s[0] * f[1] - s[1] * f[0]], m = new Float32Array(16);
   m[0] = s[0]; m[4] = s[1]; m[8] = s[2]; m[1] = uu[0]; m[5] = uu[1]; m[9] = uu[2]; m[2] = -f[0]; m[6] = -f[1]; m[10] = -f[2];
   m[12] = -(s[0] * e[0] + s[1] * e[1] + s[2] * e[2]); m[13] = -(uu[0] * e[0] + uu[1] * e[1] + uu[2] * e[2]); m[14] = f[0] * e[0] + f[1] * e[1] + f[2] * e[2]; m[15] = 1;
   return m;
 }
-function m4(a, b){ var o = new Float32Array(16); for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; }
+function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 
-/* ---------- carregamento ---------- */
+/* ---------- shader ---------- */
+var VS = 'attribute vec3 aP;attribute vec3 aN;attribute vec2 aT;uniform mat4 uVP;uniform mat4 uM;varying vec2 vT;varying vec3 vN;' +
+  'void main(){gl_Position=uVP*uM*vec4(aP,1.);vT=aT;vN=mat3(uM)*aN;}';
+var FS = 'precision mediump float;uniform sampler2D uTex;uniform vec4 uTint;uniform vec4 uCol;uniform float uHas;varying vec2 vT;varying vec3 vN;' +
+  'void main(){vec4 c=uHas>.5?texture2D(uTex,vT)*uCol:uCol;if(c.a<.4)discard;vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;' +
+  'float l=.62+.38*max(dot(n,normalize(vec3(-.45,.7,-.55))),0.)+.12*max(n.y,0.);vec3 col=c.rgb*l;col=mix(col,uTint.rgb,uTint.a);gl_FragColor=vec4(col,1.);}';
+function sh(t, s){ var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+function initGL(){
+  if (gl) return;
+  cv = document.createElement('canvas'); cv.width = cv.height = 96;
+  gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true }) || cv.getContext('experimental-webgl');
+  if (!gl) throw new Error('WebGL');
+  prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  U = { VP: gl.getUniformLocation(prog, 'uVP'), M: gl.getUniformLocation(prog, 'uM'), tex: gl.getUniformLocation(prog, 'uTex'), tint: gl.getUniformLocation(prog, 'uTint'), col: gl.getUniformLocation(prog, 'uCol'), has: gl.getUniformLocation(prog, 'uHas') };
+  A = { P: gl.getAttribLocation(prog, 'aP'), N: gl.getAttribLocation(prog, 'aN'), T: gl.getAttribLocation(prog, 'aT') };
+}
+
+/* ---------- GLB ---------- */
 function readAcc(g, bin, i){
   var a = g.accessors[i], v = g.bufferViews[a.bufferView], off = (v.byteOffset || 0) + (a.byteOffset || 0);
   var nc = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[a.type], n = a.count;
-  var comp = { 5126: 4, 5123: 2, 5125: 4, 5121: 1 }[a.componentType], stride = v.byteStride || nc * comp;
-  var dv = new DataView(bin), out = a.componentType === 5126 ? new Float32Array(n * nc) : (a.componentType === 5125 ? new Uint32Array(n * nc) : new Uint16Array(n * nc));
+  var comp = { 5126: 4, 5123: 2, 5125: 4, 5121: 1, 5122: 2, 5120: 1 }[a.componentType], stride = v.byteStride || nc * comp;
+  var dv = new DataView(bin), out = a.componentType === 5126 ? new Float32Array(n * nc) : new Uint32Array(n * nc), f = a.componentType === 5126;
   for (var k = 0; k < n; k++) for (var c = 0; c < nc; c++) {
     var p = off + k * stride + c * comp;
-    out[k * nc + c] = a.componentType === 5126 ? dv.getFloat32(p, true) : (a.componentType === 5125 ? dv.getUint32(p, true) : (comp === 2 ? dv.getUint16(p, true) : dv.getUint8(p)));
+    out[k * nc + c] = f ? dv.getFloat32(p, true) : (comp === 4 ? dv.getUint32(p, true) : (comp === 2 ? dv.getUint16(p, true) : dv.getUint8(p)));
   }
+  if (a.normalized && !f) { var d = comp === 2 ? 65535 : 255; var o2 = new Float32Array(out.length); for (var i = 0; i < out.length; i++) o2[i] = out[i] / d; return o2; }
   return out;
 }
-function sh(t, s){ var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
-var VS = 'attribute vec3 aP;attribute vec3 aN;attribute vec2 aT;uniform mat4 uVP;uniform mat4 uM;varying vec2 vT;varying vec3 vN;' +
-  'void main(){gl_Position=uVP*uM*vec4(aP,1.);vT=aT;vN=mat3(uM)*aN;}';
-var FS = 'precision mediump float;uniform sampler2D uTex;uniform vec4 uTint;uniform float uHas;varying vec2 vT;varying vec3 vN;' +
-  'void main(){vec4 c=uHas>.5?texture2D(uTex,vT):vec4(.2,.35,.9,1.);if(c.a<.4)discard;vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;' +
-  'float l=.62+.38*max(dot(n,normalize(vec3(-.45,.7,-.55))),0.)+.12*max(n.y,0.);vec3 col=c.rgb*l;col=mix(col,uTint.rgb,uTint.a);gl_FragColor=vec4(col,1.);}';
 
-function load(url){
-  if (loaded) return Promise.resolve(true);
-  if (loading) return loading;
-  loading = fetch(url).then(function(r){ if (!r.ok) throw new Error(url + ' ' + r.status); return r.arrayBuffer(); }).then(function(buf){
+/* ---------- configuração por personagem ---------- */
+var DEF = {};
+DEF.sonic = { head: /^Head_M/, feet: [/^Ankle_L/, /^Ankle_R/], toes: [/^Toes_L/, /^Toes_R/], H: 1.2, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.5 }, idle: 'idle_breathe', yaw0: 0, ballGroup: 'ball', maxTex: 512, lockRoot: null };
+DEF.mario = { head: /^Head_/, feet: [/^FootL/, /^FootR/], toes: [/^ToeL/, /^ToeR/], H: 1.12, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.5 }, idle: 'Wait', yaw0: 0, lockRoot: /^(AllRoot|JointRoot)/, airClips: { Jump: 1, Jump2: 1, Jump3: 1, Fall: 1, JumpReverseInterp: 1, DiveInWater: 1 } };
+
+function load(key, url){
+  var C = CH[key]; if (!C) C = CH[key] = { def: DEF[key], loaded: false, failed: false, loading: null };
+  if (C.loaded) return Promise.resolve(true);
+  if (C.loading) return C.loading;
+  var urls = [].concat(url), tryFetch = function(i){
+    return fetch(urls[i]).then(function(r){ if (!r.ok) throw new Error(urls[i] + ' ' + r.status); return r.arrayBuffer(); }).catch(function(e){ if (i + 1 < urls.length) return tryFetch(i + 1); throw e; });
+  };
+  C.loading = tryFetch(0).then(function(buf){
+    initGL();
     var dv = new DataView(buf), jl = dv.getUint32(12, true);
     var g = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
-    var bo = 20 + jl + 8, bin = buf.slice(bo);
-    cv = document.createElement('canvas'); cv.width = cv.height = 96;
-    gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true }) || cv.getContext('experimental-webgl');
-    if (!gl) throw new Error('WebGL');
-    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-    var imgs = g.images.map(function(im){
-      var v = g.bufferViews[im.bufferView], blob = new Blob([new Uint8Array(bin, v.byteOffset || 0, v.byteLength)], { type: im.mimeType });
+    var bin = buf.slice(20 + jl + 8);
+    var imgs = (g.images || []).map(function(im){
+      var v = g.bufferViews[im.bufferView], blob = new Blob([new Uint8Array(bin, v.byteOffset || 0, v.byteLength)], { type: im.mimeType || 'image/png' });
       return new Promise(function(res){ var i = new Image(); i.onload = function(){ res(i); }; i.onerror = function(){ res(null); }; i.src = URL.createObjectURL(blob); });
     });
     return Promise.all(imgs).then(function(I){ return { g: g, bin: bin, I: I }; });
   }).then(function(d){
-    var g = d.g, bin = d.bin;
-    var tex = g.textures.map(function(t){
-      var im = d.I[t.source]; if (!im) return null;
+    var g = d.g, bin = d.bin, def = C.def, N = g.nodes, nn = N.length, i, k;
+    // texturas
+    var texCache = {};
+    var getTex = function(ti){
+      if (ti == null || ti < 0) return null;
+      if (texCache[ti] !== undefined) return texCache[ti];
+      var im = d.I[g.textures[ti].source]; if (!im) return (texCache[ti] = null);
       var tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
-      var p2 = function(n){ return (n & (n - 1)) === 0; };
-      var src = im;
-      if (!p2(im.width) || !p2(im.height)) { var c = document.createElement('canvas'), w = 1; while (w * 2 <= im.width) w *= 2; c.width = c.height = w; c.getContext('2d').drawImage(im, 0, 0, w, w); src = c; }
+      var src = im, p2 = function(n){ return (n & (n - 1)) === 0; };
+      if (!p2(im.width) || !p2(im.height)) { var c = document.createElement('canvas'), w = 1, h = 1; while (w * 2 <= im.width) w *= 2; while (h * 2 <= im.height) h *= 2; c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); src = c; }
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
       gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-      return tx;
-    });
-    var N = g.nodes, par = new Array(N.length).fill(-1);
+      return (texCache[ti] = tx);
+    };
+    // hierarquia e pose de repouso
+    var par = new Int32Array(nn).fill(-1);
     N.forEach(function(n, i){ (n.children || []).forEach(function(c){ par[c] = i; }); });
-    var skin = g.skins[0], joints = skin.joints, ibm = readAcc(g, bin, skin.inverseBindMatrices);
-    // matriz de mundo do pai da raiz do esqueleto (nós 0,1,2,3 acumulados)
-    var root = skin.skeleton != null ? skin.skeleton : joints[0], base = ident(), chain = [], p = par[root];
-    while (p >= 0) { chain.unshift(p); p = par[p]; }
-    chain.forEach(function(i){ base = mul(base, trs(N[i])); });
-    var prims = [];
-    g.meshes.forEach(function(m){ m.primitives.forEach(function(pr){
-      var pos = readAcc(g, bin, pr.attributes.POSITION), nrm = readAcc(g, bin, pr.attributes.NORMAL), uv = readAcc(g, bin, pr.attributes.TEXCOORD_0);
-      var jj = readAcc(g, bin, pr.attributes.JOINTS_0), ww = readAcc(g, bin, pr.attributes.WEIGHTS_0), ix = readAcc(g, bin, pr.indices);
-      var idx16 = new Uint16Array(ix.length); for (var i = 0; i < ix.length; i++) idx16[i] = ix[i];
-      var mat = g.materials[pr.material] || {}, pb = mat.pbrMetallicRoughness || {}, ti = pb.baseColorTexture ? pb.baseColorTexture.index : -1;
-      var vb = gl.createBuffer(), ub = gl.createBuffer(), ib = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, ub); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx16, gl.STATIC_DRAW);
-      prims.push({ pos: pos, nrm: nrm, jj: jj, ww: ww, n: pos.length / 3, out: new Float32Array(pos.length * 2), vb: vb, ub: ub, ib: ib, cnt: idx16.length, tex: ti >= 0 ? tex[ti] : null, name: mat.name || '' });
-    }); });
-    var order = [], visit = function(i){ order.push(i); (N[i].children || []).forEach(visit); };
-    visit(root);
-    var jidx = {}; joints.forEach(function(j, k){ jidx[j] = k; });
-    N.forEach(function(n, i){ if (n.name) NAMES[n.name] = i; });
-    M = { g: g, N: N, par: par, joints: joints, ibm: ibm, base: base, prims: prims, order: order, root: root, jidx: jidx, loc: N.map(trs),
-      W: N.map(function(){ return ident(); }), jm: joints.map(function(){ return new Float64Array(16); }) };
-    // localizações
-    M.u = { VP: gl.getUniformLocation(prog, 'uVP'), M: gl.getUniformLocation(prog, 'uM'), tex: gl.getUniformLocation(prog, 'uTex'), tint: gl.getUniformLocation(prog, 'uTint'), has: gl.getUniformLocation(prog, 'uHas') };
-    M.a = { P: gl.getAttribLocation(prog, 'aP'), N: gl.getAttribLocation(prog, 'aN'), T: gl.getAttribLocation(prog, 'aT') };
-    loaded = true; return true;
-  }).catch(function(e){ failed = true; try { console.error('dzSonicGfx', e); } catch(x){} return false; });
-  return loading;
-}
-function B(prefix){   // índice do nó cujo nome começa com o prefixo
-  var k = Object.keys(NAMES); for (var i = 0; i < k.length; i++) if (k[i].indexOf(prefix) === 0) return NAMES[k[i]];
-  return -1;
-}
-
-/* ---------- poses ---------- */
-function leg(a, k){ return [[0, -Math.cos(a), Math.sin(a)], [0, -Math.cos(a - k), Math.sin(a - k)]]; }
-function arm(side, b, e){ var o = side * 0.16; return [norm([o, -Math.cos(b), Math.sin(b)]), norm([o * 0.6, -Math.cos(b + e), Math.sin(b + e)])]; }
-
-/* calcula a pose e devolve as regras por nó: { aim:{nó:[dir,corpoR]}, rot:{nó:R4x4} } */
-function computePose(P){
-  var st = P.st, t = P.t, ph = P.ph, sp = Math.max(0, Math.min(1, P.sp));
-  var A = 0, K = 0, Bs = 0, Boff = 0, E = .2, lean = 0, bob = 0, tap = 0, spin = P.spin || 0, ball = false, up = 0;
-  if (st === 'idle') { A = 0; K = 0; Bs = 0; Boff = .08 + Math.sin(t * 2.2) * .03; E = .35; lean = Math.sin(t * 1.5) * .02; tap = Math.max(0, Math.sin(t * 9.5)) * (Math.floor(t / 2.6) % 3 === 2 ? 0.55 : 0); }
-  else if (st === 'run') { var q = Math.min(1, sp * 1.6); A = .45 + .8 * sp; K = .55 + 1.1 * sp; Bs = .5 - .25 * sp; Boff = -.15 - .75 * sp; E = .55 + .6 * sp; lean = .06 + .45 * sp; bob = Math.abs(Math.sin(ph)) * .03 * q; }
-  else if (st === 'boost') { A = 1.25; K = 1.7; Bs = .12; Boff = -1.35; E = 1.1; lean = .75; bob = 0; }
-  else if (st === 'fall') { A = 0; K = .4; Boff = 1.5; Bs = .25; E = .3; lean = .1; up = 1; }
-  else if (st === 'ball' || st === 'charge' || st === 'stomp') { ball = true; lean = 0; }
-  var rules = { aim: {}, rot: {}, bobY: bob };
-  var Rb = ident();   // rotação do corpo (inclinação + giro de bola), em torno do quadril
-  var hips = B('Hips_'), sp1 = B('Spine_'), sp2 = B('Spine1_'), neck = B('Neck_'), head = B('Head_');
-  var ang = lean + spin;
-  if (ang) Rb = rotAxis(1, 0, 0, ang);
-  rules.Rb = Rb;
-  if (hips >= 0 && ang) rules.rot[hips] = Rb;
-  var lg = function(side, a, k){   // devolve alvos coxa/canela já girados pelo corpo
-    var d = leg(a, k); return [vrot(Rb, d[0]), vrot(Rb, d[1])];
-  };
-  var aL = 0, aR = 0, kL = 0, kR = 0, bL = 0, bR = 0;
-  if (ball) {
-    aL = aR = 2.2; kL = kR = 2.7; bL = bR = 1.1; E = 2.3;
-  } else if (st === 'run' || st === 'boost') {
-    var s1 = Math.sin(ph), s2 = Math.sin(ph + Math.PI);
-    aL = A * s1; aR = A * s2;
-    kL = K * (0.5 - 0.5 * Math.cos(ph + 1.2)); kR = K * (0.5 - 0.5 * Math.cos(ph + 1.2 + Math.PI));
-    bL = -Bs * s1 + Boff; bR = -Bs * s2 + Boff;
-  } else if (st === 'fall') {
-    aL = .35; aR = -.25; kL = .4; kR = .9; bL = bR = Boff;
-  } else {   // idle
-    aL = 0; aR = -tap * .6; kL = 0; kR = tap * .9; bL = bR = Boff;
-  }
-  var tL = lg(1, aL, kL), tR = lg(-1, aR, kR);
-  var T = function(v){ return vrot(Rb, v); };
-  var aLarm = arm(1, bL, E), aRarm = arm(-1, bR, E);
-  // as direções dos membros ficam definidas no espaço do corpo (Rb); o X do Sonic (esquerda) é +X
-  var thL = B('Thigh_L'), thR = B('Thigh_R'), caL = B('Calf_L'), caR = B('Calf_R'), ftL = B('Foot_L'), ftR = B('Foot_R'), toL = B('Toe_L'), toR = B('Toe_R');
-  var uaL = B('UpperArm_L'), uaR = B('UpperArm_R'), faL = B('ForeArm_L'), faR = B('ForeArm_R'), haL = B('Hand_L'), haR = B('Hand_R');
-  var put = function(n, child, dir){ if (n >= 0 && child >= 0) rules.aim[n] = { c: child, d: dir }; };
-  put(thL, caL, tL[0]); put(caL, ftL, tL[1]); put(thR, caR, tR[0]); put(caR, ftR, tR[1]);
-  var ft = function(a, k){ return T(norm([0, -.28 - Math.sin(Math.max(0, a - k)) * .2, 1])); };
-  put(ftL, toL, ft(aL, kL)); put(ftR, toR, ft(aR, kR));
-  put(uaL, faL, T(aLarm[0])); put(faL, haL, T(aLarm[1])); put(uaR, faR, T(aRarm[0])); put(faR, haR, T(aRarm[1]));
-  // cauda e cabeça (movimento secundário)
-  var tail = B('Tail_'), tail1 = B('Tail1_');
-  var wag = Math.sin(t * (st === 'idle' ? 2 : 9)) * (st === 'idle' ? .18 : .35);
-  if (tail >= 0) rules.rot[tail] = rotAxis(0, 1, 0, wag);
-  if (ball) { if (sp1 >= 0) rules.rot[sp1] = rotAxis(1, 0, 0, .8); if (head >= 0) rules.rot[head] = rotAxis(1, 0, 0, .5); }
-  if (head >= 0 && !ball) rules.rot[head] = rotAxis(1, 0, 0, -lean * .55 + (st === 'idle' ? Math.sin(t * .9) * .05 : 0));
-  return rules;
-}
-
-function solve(rules){
-  var N = M.N, W = M.W, loc = M.loc;
-  for (var oi = 0; oi < M.order.length; oi++) {
-    var i = M.order[oi], p = M.par[i];
-    var Wi = mul((p < 0 || !M.inSkel(p)) ? M.base : W[p], loc[i]);
-    var a = rules.aim[i], r = rules.rot[i];
-    if (a) {
-      var cw = mul(Wi, loc[a.c]), pv = [Wi[12], Wi[13], Wi[14]], cp = [cw[12], cw[13], cw[14]];
-      var R = swing([cp[0] - pv[0], cp[1] - pv[1], cp[2] - pv[2]], a.d);
-      Wi = mul(aroundPivot(R, pv), Wi);
-    } else if (r) {
-      Wi = mul(aroundPivot(r, [Wi[12], Wi[13], Wi[14]]), Wi);
+    var rT = new Float32Array(nn * 3), rR = new Float32Array(nn * 4), rS = new Float32Array(nn * 3);
+    for (i = 0; i < nn; i++) {
+      var n = N[i], t = n.translation || [0, 0, 0], q = n.rotation || [0, 0, 0, 1], s = n.scale || [1, 1, 1];
+      rT.set(t, i * 3); rR.set(q, i * 4); rS.set(s, i * 3);
     }
-    W[i] = Wi;
-  }
+    var order = [], visit = function(i){ order.push(i); (N[i].children || []).forEach(visit); };
+    g.scenes[g.scene || 0].nodes.forEach(visit);
+    var skin = g.skins[0], joints = skin.joints, ibm = readAcc(g, bin, skin.inverseBindMatrices);
+    var nameIdx = {}; N.forEach(function(n, i){ if (n.name) nameIdx[n.name] = i; });
+    // malhas (todas skinadas ao mesmo esqueleto)
+    var prims = [];
+    N.forEach(function(nd, ni){
+      if (nd.mesh == null || nd.skin == null) return;
+      var mesh = g.meshes[nd.mesh], group = /^ball/i.test(mesh.name || '') ? 'ball' : 'hero';
+      mesh.primitives.forEach(function(pr){
+        if (pr.attributes.JOINTS_0 == null) return;
+        var mat = g.materials[pr.material] || {}, pb = mat.pbrMetallicRoughness || {}, sg = mat.extensions && mat.extensions.KHR_materials_pbrSpecularGlossiness;
+        var ti = -1, uvT = null, col = [1, 1, 1, 1];
+        if (pb.baseColorTexture) ti = pb.baseColorTexture.index;
+        if (sg && sg.diffuseTexture) { ti = sg.diffuseTexture.index; var ex = sg.diffuseTexture.extensions && sg.diffuseTexture.extensions.KHR_texture_transform; if (ex) uvT = ex; }
+        if (pb.baseColorFactor) col = pb.baseColorFactor.slice();
+        if (sg && sg.diffuseFactor) col = sg.diffuseFactor.slice();
+        if (mat.alphaMode === 'BLEND' && col[3] < 0.05) return;     // efeitos transparentes (aura da bola etc.)
+        if (ti >= 0) col = [col[0], col[1], col[2], 1];
+        var pos = readAcc(g, bin, pr.attributes.POSITION), nrm = readAcc(g, bin, pr.attributes.NORMAL), uv = pr.attributes.TEXCOORD_0 != null ? readAcc(g, bin, pr.attributes.TEXCOORD_0) : new Float32Array(pos.length / 3 * 2);
+        var jj = readAcc(g, bin, pr.attributes.JOINTS_0), ww = readAcc(g, bin, pr.attributes.WEIGHTS_0), ix = readAcc(g, bin, pr.indices), nv = pos.length / 3;
+        if (uvT) { var so = uvT.scale || [1, 1], of = uvT.offset || [0, 0]; for (i = 0; i < nv; i++) { uv[i * 2] = uv[i * 2] * so[0] + of[0]; uv[i * 2 + 1] = uv[i * 2 + 1] * so[1] + of[1]; } }
+        var idx = new Uint16Array(ix.length); for (i = 0; i < ix.length; i++) idx[i] = ix[i];
+        var vb = gl.createBuffer(), ub = gl.createBuffer(), ib = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, ub); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+        prims.push({ group: group, name: mesh.name, pos: pos, nrm: nrm, jj: jj, ww: ww, n: nv, out: new Float32Array(nv * 6), vb: vb, ub: ub, ib: ib, cnt: idx.length, tex: getTex(ti), col: col });
+      });
+    });
+    // animações
+    var clips = {};
+    (g.animations || []).forEach(function(an){
+      var ch = [], dur = 0;
+      an.channels.forEach(function(c){
+        var s = an.samplers[c.sampler], tp = { translation: 0, rotation: 1, scale: 2 }[c.target.path]; if (tp == null || c.target.node == null) return;
+        var times = readAcc(g, bin, s.input), vals = readAcc(g, bin, s.output);
+        if (s.interpolation === 'CUBICSPLINE') { var nv2 = times.length, nc2 = tp === 1 ? 4 : 3, v2 = new Float32Array(nv2 * nc2); for (var q = 0; q < nv2; q++) for (var z = 0; z < nc2; z++) v2[q * nc2 + z] = vals[(q * 3 + 1) * nc2 + z]; vals = v2; }
+        dur = Math.max(dur, times[times.length - 1]);
+        ch.push({ node: c.target.node, path: tp, times: times, vals: vals, step: s.interpolation === 'STEP' });
+      });
+      // remove o deslocamento do "root" (o jogo é quem move o personagem): trava X/Z e, nos clipes aéreos, corta a subida
+      if (def.lockRoot) ch.forEach(function(c){
+        if (c.path !== 0 || !def.lockRoot.test(N[c.node].name || '')) return;
+        var v = c.vals, x0 = v[0], y0 = v[1], z0 = v[2], air = def.airClips && def.airClips[an.name];
+        for (var q = 0; q < v.length; q += 3) { v[q] = x0; v[q + 2] = z0; if (air && v[q + 1] > y0) v[q + 1] = y0; }
+      });
+      clips[an.name] = { name: an.name, dur: dur, ch: ch };
+    });
+    C.g = g; C.N = N; C.nn = nn; C.par = par; C.rT = rT; C.rR = rR; C.rS = rS; C.order = order; C.joints = joints; C.ibm = ibm; C.prims = prims; C.clips = clips; C.nameIdx = nameIdx;
+    C.T = new Float32Array(nn * 3); C.R = new Float32Array(nn * 4); C.S = new Float32Array(nn * 3);
+    C.T0 = new Float32Array(nn * 3); C.R0 = new Float32Array(nn * 4); C.S0 = new Float32Array(nn * 3);
+    C.Wm = new Float32Array(nn * 16); C.Jm = new Float32Array(joints.length * 16);
+    C.an = { id: null, clip: null, t: 0, loop: true, rate: 1, prev: null, pt: 0, fade: 0, fadeDur: 0.1, last: null };
+    // encaixe: pose de repouso do clipe parado -> altura, chão e centro
+    var idleName = def.idle; setPose(C, clips[idleName] || null, 0, null, 0, 0);
+    skinAll(C, null);
+    // orientação: "para cima" = dos pés até a cabeça; "para frente" = do tornozelo até a ponta do pé
+    var jp = function(re){ for (var q = 0; q < nn; q++) if (re.test(N[q].name || '')) return [C.Wm[q * 16 + 12], C.Wm[q * 16 + 13], C.Wm[q * 16 + 14]]; return [0, 0, 0]; };
+    var hd = jp(def.head), fa = jp(def.feet[0]), fb = jp(def.feet[1]), ta = jp(def.toes[0]), tb = jp(def.toes[1]);
+    var up = norm([hd[0] - (fa[0] + fb[0]) / 2, hd[1] - (fa[1] + fb[1]) / 2, hd[2] - (fa[2] + fb[2]) / 2]);
+    var fw = [(ta[0] - fa[0] + tb[0] - fb[0]) / 2, (ta[1] - fa[1] + tb[1] - fb[1]) / 2, (ta[2] - fa[2] + tb[2] - fb[2]) / 2];
+    var dp = fw[0] * up[0] + fw[1] * up[1] + fw[2] * up[2]; fw = norm([fw[0] - up[0] * dp, fw[1] - up[1] * dp, fw[2] - up[2] * dp]);
+    var rt = [up[1] * fw[2] - up[2] * fw[1], up[2] * fw[0] - up[0] * fw[2], up[0] * fw[1] - up[1] * fw[0]];
+    var fix = ident(); fix[0] = rt[0]; fix[4] = rt[1]; fix[8] = rt[2]; fix[1] = up[0]; fix[5] = up[1]; fix[9] = up[2]; fix[2] = fw[0]; fix[6] = fw[1]; fix[10] = fw[2];
+    C.fix = fix;
+    var minY = 1e9, maxY = -1e9, sx = 0, sz = 0, cnt = 0;
+    C.prims.forEach(function(P){ if (P.group !== 'hero') return; for (var v = 0; v < P.n; v++) {
+      var px = P.out[v * 6], py = P.out[v * 6 + 1], pz = P.out[v * 6 + 2];
+      var X = fix[0] * px + fix[4] * py + fix[8] * pz, Y = fix[1] * px + fix[5] * py + fix[9] * pz, Z = fix[2] * px + fix[6] * py + fix[10] * pz;
+      if (Y < minY) minY = Y; if (Y > maxY) maxY = Y; sx += X; sz += Z; cnt++; } });
+    var hgt = Math.max(1e-4, maxY - minY);
+    C.fit = { s: def.H / hgt, ox: sx / cnt, oz: sz / cnt, oy: minY };
+    C.loaded = true; return true;
+  }).catch(function(e){ C.failed = true; try { console.error('dzCharGfx', key, e); } catch (x) {} return false; });
+  return C.loading;
 }
 
-function skin(){
-  var jm = M.jm, W = M.W;
-  for (var k = 0; k < M.joints.length; k++) {
-    var m = mul(W[M.joints[k]], M.ibm.subarray(k * 16, k * 16 + 16)); jm[k] = m;
+/* ---------- animação ---------- */
+function sampleClip(C, clip, t, T, R, S){
+  var chs = clip.ch;
+  for (var ci = 0; ci < chs.length; ci++) {
+    var c = chs[ci], times = c.times, n = times.length, lo = 0, hi = n - 1;
+    var nc = c.path === 1 ? 4 : 3, base = c.node * nc, arr = c.path === 0 ? T : (c.path === 1 ? R : S), v = c.vals;
+    if (n === 1 || t <= times[0]) { for (var z = 0; z < nc; z++) arr[base + z] = v[z]; continue; }
+    if (t >= times[n - 1]) { for (z = 0; z < nc; z++) arr[base + z] = v[(n - 1) * nc + z]; continue; }
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (times[mid] <= t) lo = mid; else hi = mid; }
+    var f = c.step ? 0 : (t - times[lo]) / (times[hi] - times[lo] || 1), a = lo * nc, b = hi * nc;
+    if (c.path === 1) {
+      var dot = v[a] * v[b] + v[a + 1] * v[b + 1] + v[a + 2] * v[b + 2] + v[a + 3] * v[b + 3], sg = dot < 0 ? -1 : 1, l = 0;
+      for (z = 0; z < 4; z++) { var x = v[a + z] * (1 - f) + v[b + z] * sg * f; arr[base + z] = x; l += x * x; }
+      l = 1 / (Math.sqrt(l) || 1); for (z = 0; z < 4; z++) arr[base + z] *= l;
+    } else for (z = 0; z < 3; z++) arr[base + z] = v[a + z] * (1 - f) + v[b + z] * f;
   }
-  M.prims.forEach(function(P){
-    var o = P.out, pos = P.pos, nrm = P.nrm, jj = P.jj, ww = P.ww;
-    for (var v = 0; v < P.n; v++) {
+}
+function setPose(C, clip, t, prev, pt, fade){
+  C.T.set(C.rT); C.R.set(C.rR); C.S.set(C.rS);
+  if (clip) sampleClip(C, clip, t, C.T, C.R, C.S);
+  if (prev && fade > 0) {
+    C.T0.set(C.rT); C.R0.set(C.rR); C.S0.set(C.rS); sampleClip(C, prev, pt, C.T0, C.R0, C.S0);
+    var nn = C.nn, i, k = 1 - fade;
+    for (i = 0; i < nn * 3; i++) { C.T[i] = C.T0[i] * fade + C.T[i] * k; C.S[i] = C.S0[i] * fade + C.S[i] * k; }
+    for (i = 0; i < nn; i++) {
+      var o = i * 4, d = C.R0[o] * C.R[o] + C.R0[o + 1] * C.R[o + 1] + C.R0[o + 2] * C.R[o + 2] + C.R0[o + 3] * C.R[o + 3], sg = d < 0 ? -1 : 1, l = 0;
+      for (var z = 0; z < 4; z++) { var x = C.R0[o + z] * sg * fade + C.R[o + z] * k; C.R[o + z] = x; l += x * x; }
+      l = 1 / (Math.sqrt(l) || 1); for (z = 0; z < 4; z++) C.R[o + z] *= l;
+    }
+  }
+}
+function skinAll(C, extra){
+  var nn = C.nn, order = C.order, W = C.Wm, i;
+  var L = skinAll._L || (skinAll._L = new Float32Array(16));
+  for (var oi = 0; oi < order.length; oi++) {
+    i = order[oi]; trsInto(L, 0, C.T, i * 3, C.R, i * 4, C.S, i * 3);
+    var p = C.par[i];
+    if (p < 0) W.set(L, i * 16); else mulInto(W, i * 16, W, p * 16, L, 0);
+  }
+  var J = C.Jm, joints = C.joints;
+  for (var k = 0; k < joints.length; k++) mulInto(J, k * 16, W, joints[k] * 16, C.ibm, k * 16);
+  for (var pi = 0; pi < C.prims.length; pi++) {
+    var P = C.prims[pi]; if (extra && extra.group && P.group !== extra.group) continue;
+    var out = P.out, pos = P.pos, nrm = P.nrm, jj = P.jj, ww = P.ww, n = P.n;
+    for (var v = 0; v < n; v++) {
       var x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2], nx = nrm[v * 3], ny = nrm[v * 3 + 1], nz = nrm[v * 3 + 2];
       var ox = 0, oy = 0, oz = 0, qx = 0, qy = 0, qz = 0;
       for (var c = 0; c < 4; c++) {
         var w = ww[v * 4 + c]; if (w <= 0) continue;
-        var m = jm[jj[v * 4 + c]];
-        ox += w * (m[0] * x + m[4] * y + m[8] * z + m[12]); oy += w * (m[1] * x + m[5] * y + m[9] * z + m[13]); oz += w * (m[2] * x + m[6] * y + m[10] * z + m[14]);
-        qx += w * (m[0] * nx + m[4] * ny + m[8] * nz); qy += w * (m[1] * nx + m[5] * ny + m[9] * nz); qz += w * (m[2] * nx + m[6] * ny + m[10] * nz);
+        var o = jj[v * 4 + c] * 16;
+        ox += w * (J[o] * x + J[o + 4] * y + J[o + 8] * z + J[o + 12]); oy += w * (J[o + 1] * x + J[o + 5] * y + J[o + 9] * z + J[o + 13]); oz += w * (J[o + 2] * x + J[o + 6] * y + J[o + 10] * z + J[o + 14]);
+        qx += w * (J[o] * nx + J[o + 4] * ny + J[o + 8] * nz); qy += w * (J[o + 1] * nx + J[o + 5] * ny + J[o + 9] * nz); qz += w * (J[o + 2] * nx + J[o + 6] * ny + J[o + 10] * nz);
       }
-      o[v * 6] = ox; o[v * 6 + 1] = oy; o[v * 6 + 2] = oz; o[v * 6 + 3] = qx; o[v * 6 + 4] = qy; o[v * 6 + 5] = qz;
+      out[v * 6] = ox; out[v * 6 + 1] = oy; out[v * 6 + 2] = oz; out[v * 6 + 3] = qx; out[v * 6 + 4] = qy; out[v * 6 + 5] = qz;
     }
-  });
+  }
 }
 
+/* ---------- escolha de clipes por estado (cada personagem usa as animações do próprio modelo) ---------- */
+var CTRL = {};
+function speedClip(spd, list){ // list: [[velMax, clip, velReferência], ...]
+  for (var i = 0; i < list.length; i++) if (spd < list[i][0] || i === list.length - 1) return { clip: list[i][1], rate: clamp(spd / list[i][2], 0.7, 1.5) };
+}
+CTRL.sonic = function(P){
+  var st = P.st, spd = P.spd || 0, ic = P.idleT || 0, r;
+  switch (st) {
+    case 'idle': var look = (ic % 12) > 8; return { id: 'idle' + (look ? 'L' : ''), clip: look ? 'idle_look_around_01' : 'idle_breathe', loop: !look, fade: 0.2 };
+    case 'run': r = speedClip(spd, [[2.6, 'walk', 2.6], [4.2, 'jog', 4.0], [5.6, 'run', 5.4], [99, 'sprint', 7.0]]); return { id: 'run' + r.clip, clip: r.clip, loop: true, rate: r.rate, fade: 0.14 };
+    case 'boost': return { id: 'boost', clip: 'boost_loop', loop: true, fade: 0.1 };
+    case 'fall': return { id: 'fall', clip: 'falling', loop: true, fade: 0.12 };
+    case 'ball': return { id: 'ball', clip: 'falling_as_ball_standing', loop: true, fade: 0.06 };
+    case 'charge': return { id: 'charge', clip: 'crouching_01', loop: true, fade: 0.06 };
+    case 'stomp': return { id: 'stomp', clip: 'falling_as_ball_sprinting', loop: true, fade: 0.05 };
+    case 'slide': return { id: 'slide', clip: 'braking_drift_l_loop', loop: true, fade: 0.08 };
+    case 'land': return { id: 'land', clip: 'land_from_fall_standing', loop: false, fade: 0.05, rate: 1.3 };
+  }
+  return { id: 'idle', clip: 'idle_breathe', loop: true };
+};
+CTRL.mario = function(P){
+  var st = P.st, spd = P.spd || 0, r;
+  switch (st) {
+    case 'idle': return { id: 'idle', clip: 'Wait', loop: true, fade: 0.2 };
+    case 'run': r = speedClip(spd, [[3.6, 'Walk', 2.6], [99, 'Run', 5.2]]); return { id: 'run' + r.clip, clip: r.clip, loop: true, rate: r.rate, fade: 0.14 };
+    case 'dash': return { id: 'dash', clip: 'Dash', loop: true, fade: 0.1 };
+    case 'jump': return { id: 'jump', clip: 'Jump', loop: false, fade: 0.06, rate: 1.4 };
+    case 'jump2': return { id: 'jump2', clip: 'Jump2', loop: false, fade: 0.06, rate: 1.3 };
+    case 'flip': return { id: 'flip', clip: 'Jump3', loop: false, fade: 0.06, rate: 1.9 };
+    case 'fall': return { id: 'fall', clip: 'Fall', loop: true, fade: 0.1 };
+    case 'land': return { id: 'land', clip: 'Land', loop: false, fade: 0.05, rate: 1.8 };
+    case 'throw': return { id: 'throw', clip: 'Punch', loop: false, fade: 0.04, rate: 2.4 };
+    case 'longjump': return { id: 'longjump', clip: 'DiveInWater', loop: false, fade: 0.06, rate: 1.6 };
+    case 'gp': return P.gp ? { id: 'gp2', clip: 'Fall', loop: true, fade: 0.05 } : { id: 'gp1', clip: 'Jump3', loop: false, fade: 0.04, rate: 2.6 };
+    case 'gpland': return { id: 'gpland', clip: 'Land', loop: false, fade: 0.04, rate: 1.4 };
+    case 'spin': return { id: 'spin', clip: 'Jump2', loop: false, fade: 0.05, rate: 2.0 };
+  }
+  return { id: 'idle', clip: 'Wait', loop: true };
+};
+
 /* ---------- desenho ---------- */
-function render(px, P){
-  if (!loaded) return null;
+function render(key, px, P){
+  var C = CH[key]; if (!C || !C.loaded) return null;
   px = Math.max(16, Math.min(256, px | 0));
   if (cv.width !== px) { cv.width = cv.height = px; }
-  if (!M.inSkel) { var set = {}; M.order.forEach(function(i){ set[i] = 1; }); M.inSkel = function(i){ return !!set[i]; }; }
-  var rules = computePose(P);
-  solve(rules);
-  skin();
+  var an = C.an, ctl = CTRL[key](P), now = P.t || 0, dt = an.last == null ? 0.016 : clamp(now - an.last, 0, 0.1);
+  an.last = now;
+  if (P.clipOverride) ctl = { id: 'ov' + P.clipOverride, clip: P.clipOverride, loop: P.clipLoop !== false, fade: 0.05, rate: 1, ball: !!P.ball };
+  if (ctl.id !== an.id) {
+    var nc = C.clips[ctl.clip];
+    if (nc) {
+      if (an.clip && an.id) { an.prev = an.clip; an.pt = an.t; an.fade = 1; an.fadeDur = ctl.fade || 0.1; }
+      an.clip = nc; an.t = ctl.t0 || 0; an.id = ctl.id;
+    }
+  }
+  an.loop = ctl.loop !== false; an.rate = ctl.rate || 1;
+  if (an.clip) {
+    an.t += dt * an.rate;
+    if (an.loop) { if (an.clip.dur > 0) an.t = an.t % an.clip.dur; } else an.t = Math.min(an.t, an.clip.dur);
+    if (an.prev) { an.pt += dt * an.rate; if (an.pt > an.prev.dur) an.pt = an.prev.dur; }
+  }
+  if (an.fade > 0) { an.fade -= dt / an.fadeDur; if (an.fade <= 0) { an.fade = 0; an.prev = null; } }
+  if (P.clipT != null && an.clip) an.t = P.clipT % (an.clip.dur || 1);
+  var ball = !!ctl.ball;
+  setPose(C, an.clip, an.t, an.prev, an.pt, an.fade);
+  skinAll(C, null);
   gl.viewport(0, 0, px, px);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
   gl.useProgram(prog);
-  var yaw = P.yaw || 0, cy = Math.cos(yaw), sy = Math.sin(yaw);
-  var yo = (P.yOff || 0) + (rules.bobY || 0);
-  var model = new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, yo, 0, 1]);
-  var vp = m4(persp(0.5, 1, .3, 20), lookAt([0, 0.78, -2.75], [0, 0.5, 0], [0, 1, 0]));
-  gl.uniformMatrix4fv(M.u.VP, false, vp); gl.uniformMatrix4fv(M.u.M, false, model);
-  var tint = P.tint || [0, 0, 0, 0]; gl.uniform4f(M.u.tint, tint[0], tint[1], tint[2], tint[3]);
-  gl.uniform1i(M.u.tex, 0);
-  M.prims.forEach(function(Pm){
+  var def = C.def, f = C.fit, yaw = (P.yaw || 0) + (P.yawSpin || 0) + (def.yaw0 || 0), yo = P.yOff || 0;
+  var S = f.s * (P.scale || 1);
+  var cyc = def.H * 0.45 * (P.scale || 1), spinM = P.spin ? mul(tr(0, cyc, 0), mul(rx(P.spin), tr(0, -cyc, 0))) : ident();
+  var model = mul(tr(0, yo, 0), mul(ry(yaw), mul(spinM, mul(sc(S), mul(tr(-f.ox, -f.oy, -f.oz), C.fix)))));
+  var cam = def.cam, vp = mul(persp(cam.fov, 1, .3, 20), lookAt(cam.eye, cam.at, [0, 1, 0]));
+  gl.uniformMatrix4fv(U.VP, false, vp); gl.uniformMatrix4fv(U.M, false, model);
+  var tint = P.tint || [0, 0, 0, 0]; gl.uniform4f(U.tint, tint[0], tint[1], tint[2], tint[3]);
+  gl.uniform1i(U.tex, 0);
+  C.prims.forEach(function(Pm){
+    if (def.ballGroup ? ((Pm.group === 'ball') !== ball) : false) return;
     gl.bindBuffer(gl.ARRAY_BUFFER, Pm.vb); gl.bufferData(gl.ARRAY_BUFFER, Pm.out, gl.DYNAMIC_DRAW);
-    gl.enableVertexAttribArray(M.a.P); gl.vertexAttribPointer(M.a.P, 3, gl.FLOAT, false, 24, 0);
-    gl.enableVertexAttribArray(M.a.N); gl.vertexAttribPointer(M.a.N, 3, gl.FLOAT, false, 24, 12);
-    gl.bindBuffer(gl.ARRAY_BUFFER, Pm.ub); gl.enableVertexAttribArray(M.a.T); gl.vertexAttribPointer(M.a.T, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform1f(M.u.has, Pm.tex ? 1 : 0);
+    gl.enableVertexAttribArray(A.P); gl.vertexAttribPointer(A.P, 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(A.N); gl.vertexAttribPointer(A.N, 3, gl.FLOAT, false, 24, 12);
+    gl.bindBuffer(gl.ARRAY_BUFFER, Pm.ub); gl.enableVertexAttribArray(A.T); gl.vertexAttribPointer(A.T, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1f(U.has, Pm.tex ? 1 : 0); gl.uniform4f(U.col, Pm.col[0], Pm.col[1], Pm.col[2], Pm.col[3]);
     if (Pm.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, Pm.tex); }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, Pm.ib);
     gl.drawElements(gl.TRIANGLES, Pm.cnt, gl.UNSIGNED_SHORT, 0);
@@ -34241,8 +34674,7 @@ function render(px, P){
   var clipY = vp[5] * yo + vp[13], clipW = vp[7] * yo + vp[15], ndcY = clipY / clipW;
   return { canvas: cv, feet: 1 - (ndcY * .5 + .5) };
 }
-
-window.dzSonicGfx = { load: load, render: render, ready: function(){ return loaded; }, failed: function(){ return failed; }, names: function(){ return NAMES; }, _M: function(){ return M; } };
+window.dzCharGfx = { load: load, render: render, ready: function(k){ return !!(CH[k] && CH[k].loaded); }, failed: function(k){ return !!(CH[k] && CH[k].failed); }, clips: function(k){ return CH[k] && CH[k].clips ? Object.keys(CH[k].clips) : []; }, _CH: CH, DEF: DEF };
 })();
 
 </script>
