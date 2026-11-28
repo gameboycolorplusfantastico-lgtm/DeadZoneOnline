@@ -33983,7 +33983,9 @@ function load(key, url){
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      var smp = (g.samplers && g.textures[ti].sampler != null) ? g.samplers[g.textures[ti].sampler] : null;   // respeita o wrap do sampler do .glb (o olho usa CLAMP; antes tudo era REPEAT e o 2º olho aparecia nas bordas)
+      var wm = function(w){ return w === 33071 ? gl.CLAMP_TO_EDGE : (w === 33648 ? gl.MIRRORED_REPEAT : gl.REPEAT); };
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wm(smp && smp.wrapS)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wm(smp && smp.wrapT));
       return (texCache[ti] = tx);
     };
     // hierarquia e pose de repouso
