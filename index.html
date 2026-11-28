@@ -33949,7 +33949,10 @@ var DEF = {};
 DEF.sonic = { head: /^Head_M/, feet: [/^Ankle_L/, /^Ankle_R/], toes: [/^Toes_L/, /^Toes_R/], H: 1.2, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'idle_breathe', loopLen: { idle_breathe: 1.33333, jog: 0.46667 }, yaw0: 0, ballGroup: 'ball', maxTex: 512, lockRoot: null,
   /* Correção de "inclinado": nas animações do Sonic o corpo fica girado (~23°) em relação à linha dos pés da pose parada, então ele aparecia meio de lado ao andar reto.
      Valores medidos no esqueleto (giro do quadril+ombros por clipe, em graus); clipes que não estão aqui (bola, derrapagem) ficam como estão. */
-  clipYaw: { idle_breathe: 12.9, idle_look_around_01: -13.9, walk: 22.6, jog: 22.7, run: 23.9, sprint: 22.9, boost_loop: 22.5, falling: 21.6, crouching_01: 4.7, land_from_fall_standing: 17.5 } };
+  clipYaw: { idle_breathe: 12.9, idle_look_around_01: -13.9, walk: 22.6, jog: 22.7, run: 23.9, sprint: 22.9, boost_loop: 22.5, falling: 21.6, crouching_01: 4.7, land_from_fall_standing: 17.5 },
+  /* Piscar: o modelo do Sonic não tem clipe 'Blink'. Na pose de repouso do esqueleto os olhos estão FECHADOS (as animações é que abrem),
+     então a piscada leva as pálpebras + o osso pai das pálpebras de cima (BrowPIvot) de volta ao repouso e solta, a cada 2-5 s. */
+  blink: { rest: /EyeLid|BrowPIvot/, dur: 0.2, min: 2.0, max: 5.0 } };
 DEF.mario = { fingers: true, cutBridges: true, head: /^Head$/, feet: [/^FootL$/, /^FootR$/], toes: [/^ToeL$/, /^ToeR$/], H: 1.12, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'Wait', yaw0: 0, lockRoot: null, blink: { clip: 'Blink', min: 2.0, max: 5.0 } };
 
 function load(key, url){
@@ -34265,6 +34268,23 @@ function fgDo(C, FG, clipName, ph, now, dt){
   });
 }
 
+/* piscada sem clipe: mistura os ossos das pálpebras da pose atual em direção à pose de repouso (olho fechado). x = 0..1 (progresso da piscada) */
+function blinkRest(C, bdef, x){
+  var nodes = C.blinkNodes;
+  if (!nodes) { nodes = C.blinkNodes = []; for (var q = 0; q < C.nn; q++) if (bdef.rest.test(C.N[q].name || '')) nodes.push(q); }
+  var w = x < 0.4 ? x / 0.4 : 1 - (x - 0.4) / 0.6;   // fecha rápido (40%) e abre um pouco mais devagar (60%)
+  w = clamp(w, 0, 1); w = w * w * (3 - 2 * w);
+  var T = C.T, R = C.R, S = C.S, rT = C.rT, rR = C.rR, rS = C.rS;
+  for (var n = 0; n < nodes.length; n++) {
+    var i = nodes[n], k, o = i * 4, d = 0, l = 0, z;
+    for (k = 0; k < 3; k++) { T[i * 3 + k] += (rT[i * 3 + k] - T[i * 3 + k]) * w; S[i * 3 + k] += (rS[i * 3 + k] - S[i * 3 + k]) * w; }
+    for (k = 0; k < 4; k++) d += R[o + k] * rR[o + k];
+    var sg = d < 0 ? -1 : 1;
+    for (z = 0; z < 4; z++) { var v = R[o + z] * (1 - w) + rR[o + z] * sg * w; R[o + z] = v; l += v * v; }
+    l = 1 / (Math.sqrt(l) || 1); for (z = 0; z < 4; z++) R[o + z] *= l;
+  }
+}
+
 /* ---------- desenho ---------- */
 function render(key, px, P){
   var C = CH[key]; if (!C || !C.loaded) return null;
@@ -34291,14 +34311,15 @@ function render(key, px, P){
   var ball = !!ctl.ball;
   setPose(C, an.clip, an.t, an.prev, an.pt, an.fade);
   // piscar: o clipe 'Blink' do modelo (só pálpebras) é tocado por cima de qualquer animação, a cada 2-5 s (às vezes piscada dupla)
-  var bdef = C.def.blink, bclip = bdef && C.clips[bdef.clip];
-  if (bclip) {
+  // (Sonic: sem clipe próprio, a piscada vem da pose de repouso — ver blinkRest)
+  var bdef = C.def.blink, bclip = bdef && bdef.clip && C.clips[bdef.clip], bdur = bclip ? bclip.dur : (bdef && bdef.rest ? (bdef.dur || 0.2) : 0);
+  if (bclip || bdur) {
     var bk = C.blink || (C.blink = { next: now + 1 + Math.random() * 2, t: -1, dbl: false });
     if (bk.t < 0 && now >= bk.next) { bk.t = 0; bk.dbl = Math.random() < 0.18; }
     if (bk.t >= 0) {
       bk.t += dt;
-      if (bk.t >= bclip.dur) { if (bk.dbl) { bk.dbl = false; bk.t = 0; } else { bk.t = -1; bk.next = now + bdef.min + Math.random() * (bdef.max - bdef.min); } }
-      if (bk.t >= 0) sampleClip(C, bclip, bk.t, C.T, C.R, C.S);
+      if (bk.t >= bdur) { if (bk.dbl) { bk.dbl = false; bk.t = 0; } else { bk.t = -1; bk.next = now + bdef.min + Math.random() * (bdef.max - bdef.min); } }
+      if (bk.t >= 0) { if (bclip) sampleClip(C, bclip, bk.t, C.T, C.R, C.S); else blinkRest(C, bdef, bk.t / bdur); }
     }
   }
   if (C.def.fingers) {
