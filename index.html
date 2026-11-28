@@ -18543,6 +18543,12 @@ var CHARSND = (function(){
       pain:    ['sonicpain1', 'sonicpain2', 'sonicpain3', 'sonicpain4', 'sonicpain5', 'sonicpain6']
     }
   };
+  // Efeitos sonoros (tocam POR CIMA das vozes, não as substituem). Mesma chave = mesma ação do jogo.
+  var FX = {
+    mario: { jump: ['mariojumpeffect1'], jump2: ['mariojumpeffect1'], jump3: ['mariojumpeffect2'], fire: ['mariofireeffect'], spin: ['mariospineffect'] },
+    sonic: { jump: ['sonicjumpeffect'], rev: ['sonicspineffect'], homing: ['sonichoominghiteffect'], boost: ['sonicboosteffect'] }
+  };
+  var fxAct = {};
   var els = {}, bad = {}, last = {}, lastPain = 0;
   function get(ch, name){
     var k = ch + '/' + name;
@@ -18563,11 +18569,27 @@ var CHARSND = (function(){
   function preload(ch){
     var g = GROUPS[ch]; if(!g) return;
     for(var grp in g) for(var i = 0; i < g[grp].length; i++) get(ch, g[grp][i]);
+    var f = FX[ch]; if(f) for(var fg in f) for(var j = 0; j < f[fg].length; j++) get(ch, f[fg][j]);
+  }
+  function playFx(ch, group){
+    try{
+      var list = FX[ch] && FX[ch][group]; if(!list || !list.length) return false;
+      var a = get(ch, list[Math.floor(Math.random() * list.length)]); if(!a || a.error) return false;
+      var k = ch + '/' + group, prev = fxAct[k]; if(prev){ try{ prev.pause(); }catch(e){} }
+      var c = a.cloneNode(true); c.volume = vol(); fxAct[k] = c;
+      var p = c.play(); if(p && p.catch) p.catch(function(){});
+      return true;
+    }catch(e){ return false; }
+  }
+  function stop(ch, group){
+    var k = ch + '/' + group, c = fxAct[k];
+    if(c){ try{ c.pause(); }catch(e){} delete fxAct[k]; }
   }
   // Toca uma variação do grupo. Devolve true se tocou (o chamador então pula o bipe antigo).
   function play(ch, group){
+    var fxOk = playFx(ch, group);
     try{
-      var list = GROUPS[ch] && GROUPS[ch][group]; if(!list || !list.length) return false;
+      var list = GROUPS[ch] && GROUPS[ch][group]; if(!list || !list.length) return fxOk;
       if(group === 'pain'){ var t = performance.now(); if(t - lastPain < 300) return true; lastPain = t; }
       var tries = list.length, name = null, a = null;
       while(tries-- > 0){
@@ -18576,12 +18598,12 @@ var CHARSND = (function(){
         a = get(ch, n); if(a){ name = n; break; }
       }
       if(!a) for(var i = 0; i < list.length && !a; i++){ a = get(ch, list[i]); if(a) name = list[i]; }
-      if(!a || a.error) return false;
+      if(!a || a.error) return fxOk;
       last[ch + group] = name;
       var c = a.cloneNode(true); c.volume = vol();
       var p = c.play(); if(p && p.catch) p.catch(function(){});
       return true;
-    }catch(e){ return false; }
+    }catch(e){ return fxOk; }
   }
   // Qual personagem está ativo (só offline, igual aos modos). Vale também na hora da morte.
   function active(){
@@ -18592,7 +18614,7 @@ var CHARSND = (function(){
     }catch(e){}
     return null;
   }
-  return { play: play, preload: preload, active: active };
+  return { play: play, stop: stop, preload: preload, active: active };
 })();
 // Dano no jogador: nos modos Sonic/Mario o grito de dor do personagem substitui o chiado sintetizado do SFX.hurt
 (function(){
@@ -18764,8 +18786,9 @@ function sonicMove(dt, moveF, strafe, mag){
   if(fireHeld && can && !S.boostLock && S.boost > 0){
     if(!S.boosting){ sonicSfx('boost'); }
     S.boosting = true; S.boostIdle = 0; S.boost = Math.max(0, S.boost - 26 * dt);
-    if(S.boost <= 0){ S.boostLock = true; S.boosting = false; }
+    if(S.boost <= 0){ S.boostLock = true; S.boosting = false; CHARSND.stop('sonic', 'boost'); }
   } else {
+    if(S.boosting) CHARSND.stop('sonic', 'boost');
     S.boosting = false; S.boostIdle += dt;
     if(S.boostIdle > 0.4) S.boost = Math.min(100, S.boost + 22 * dt);
     if(S.boostLock && S.boost >= 25) S.boostLock = false;
@@ -18913,7 +18936,7 @@ function sonicSync(){
       SN.vx = SN.vy = 0; SN.run = 0; SN.dash = null; SN.charge = SN.chargeT = 0; SN.boost = 100; SN.boostLock = false; SN.hd = player.angle; SN.rel = 0; SN.stomping = false; SN.ball = false;
       sonicEnsureGfx();
       flashMsg(LT('MODO SONIC · PULO 2x = HOMING · TIRO = BOOST · R = SPIN DASH · F = STOMP', 'SONIC MODE · JUMP 2x = HOMING · FIRE = BOOST · R = SPIN DASH · F = STOMP'));
-    } else { SN.spr = null; SN.boosting = false; }
+    } else { SN.spr = null; if(SN.boosting) CHARSND.stop('sonic', 'boost'); SN.boosting = false; }
   }
   if(!SN.hudOk){
     SN.hudOk = true;
