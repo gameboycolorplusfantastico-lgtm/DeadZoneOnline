@@ -34132,7 +34132,7 @@ function speedClip(spd, list){ // list: [[velMax, clip, velReferência], ...]
 CTRL.sonic = function(P){
   var st = P.st, spd = P.spd || 0, ic = P.idleT || 0, r;
   switch (st) {
-    case 'idle': var look = (ic % 12) > 8; return { id: 'idle' + (look ? 'L' : ''), clip: look ? 'idle_look_around_01' : 'idle_breathe', loop: !look, fade: 0.2 };
+    case 'idle': return { id: 'idle', clip: 'idle_breathe', loop: true, fade: 0.2 };   // idle sempre em loop (antes alternava p/ 'idle_look_around_01' sem loop e congelava no último frame)
     case 'run': r = speedClip(spd, [[2.6, 'walk', 2.6], [4.2, 'jog', 4.0], [5.6, 'run', 5.4], [99, 'sprint', 7.0]]); return { id: 'run' + r.clip, clip: r.clip, loop: true, rate: r.rate, fade: 0.14 };
     case 'boost': return { id: 'boost', clip: 'boost_loop', loop: true, fade: 0.1 };
     case 'fall': return { id: 'fall', clip: 'falling', loop: true, fade: 0.12 };
