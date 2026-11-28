@@ -33941,7 +33941,7 @@ function readAcc(g, bin, i){
 
 /* ---------- configuração por personagem ---------- */
 var DEF = {};
-DEF.sonic = { head: /^Head_M/, feet: [/^Ankle_L/, /^Ankle_R/], toes: [/^Toes_L/, /^Toes_R/], H: 1.2, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'idle_breathe', yaw0: 0, ballGroup: 'ball', maxTex: 512, lockRoot: null,
+DEF.sonic = { head: /^Head_M/, feet: [/^Ankle_L/, /^Ankle_R/], toes: [/^Toes_L/, /^Toes_R/], H: 1.2, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'idle_breathe', loopLen: { idle_breathe: 1.33333, jog: 0.46667 }, yaw0: 0, ballGroup: 'ball', maxTex: 512, lockRoot: null,
   /* Correção de "inclinado": nas animações do Sonic o corpo fica girado (~23°) em relação à linha dos pés da pose parada, então ele aparecia meio de lado ao andar reto.
      Valores medidos no esqueleto (giro do quadril+ombros por clipe, em graus); clipes que não estão aqui (bola, derrapagem) ficam como estão. */
   clipYaw: { idle_breathe: 12.9, idle_look_around_01: -13.9, walk: 22.6, jog: 22.7, run: 23.9, sprint: 22.9, boost_loop: 22.5, falling: 21.6, crouching_01: 4.7, land_from_fall_standing: 17.5 } };
@@ -34037,6 +34037,8 @@ function load(key, url){
       });
       clips[an.name] = { name: an.name, dur: dur, ch: ch };
     });
+    // ciclo real do loop: nesses clipes os últimos quadros repetem a pose do quadro 0 (idle_breathe: 0s = 1,333s = 1,367s), o que fazia o personagem 'parar' um instante a cada volta
+    if (def.loopLen) Object.keys(def.loopLen).forEach(function(k){ if (clips[k]) clips[k].dur = def.loopLen[k]; });
     C.g = g; C.N = N; C.nn = nn; C.par = par; C.rT = rT; C.rR = rR; C.rS = rS; C.order = order; C.joints = joints; C.ibm = ibm; C.prims = prims; C.clips = clips; C.nameIdx = nameIdx;
     C.T = new Float32Array(nn * 3); C.R = new Float32Array(nn * 4); C.S = new Float32Array(nn * 3);
     C.T0 = new Float32Array(nn * 3); C.R0 = new Float32Array(nn * 4); C.S0 = new Float32Array(nn * 3);
@@ -34132,7 +34134,7 @@ function speedClip(spd, list){ // list: [[velMax, clip, velReferência], ...]
 CTRL.sonic = function(P){
   var st = P.st, spd = P.spd || 0, ic = P.idleT || 0, r;
   switch (st) {
-    case 'idle': return { id: 'idle', clip: 'idle_breathe', loop: true, fade: 0.2, seam: 0.5 };   // idle sempre em loop, com a emenda fim->início suavizada (sem trancos)
+    case 'idle': return { id: 'idle', clip: 'idle_breathe', loop: true, fade: 0.2 };   // idle sempre em loop (o 'look_around' do modelo é uma pose estática, por isso congelava)
     case 'run': r = speedClip(spd, [[2.6, 'walk', 2.6], [4.2, 'jog', 4.0], [5.6, 'run', 5.4], [99, 'sprint', 7.0]]); return { id: 'run' + r.clip, clip: r.clip, loop: true, rate: r.rate, fade: 0.14 };
     case 'boost': return { id: 'boost', clip: 'boost_loop', loop: true, fade: 0.1 };
     case 'fall': return { id: 'fall', clip: 'falling', loop: true, fade: 0.12 };
@@ -34188,14 +34190,7 @@ function render(key, px, P){
   if (an.fade > 0) { an.fade -= dt / an.fadeDur; if (an.fade <= 0) { an.fade = 0; an.prev = null; } }
   if (P.clipT != null && an.clip) an.t = P.clipT % (an.clip.dur || 1);
   var ball = !!ctl.ball;
-  var sPrev = an.prev, sPt = an.pt, sFade = an.fade, sT = an.t;
-  // emenda suave do loop: o final do clipe é misturado com o início, então não existe "pulo" quando ele recomeça
-  if (ctl.seam && an.loop && an.clip && an.fade <= 0 && an.clip.dur > ctl.seam * 2.5) {
-    var sd = an.clip.dur, sp = sd - ctl.seam;
-    sT = an.t % sp;
-    if (sT < ctl.seam) { var w = 1 - sT / ctl.seam; sPrev = an.clip; sPt = sp + sT; sFade = w * w * (3 - 2 * w); }
-  }
-  setPose(C, an.clip, sT, sPrev, sPt, sFade);
+  setPose(C, an.clip, an.t, an.prev, an.pt, an.fade);
   // piscar: o clipe 'Blink' do modelo (só pálpebras) é tocado por cima de qualquer animação, a cada 2-5 s (às vezes piscada dupla)
   var bdef = C.def.blink, bclip = bdef && C.clips[bdef.clip];
   if (bclip) {
