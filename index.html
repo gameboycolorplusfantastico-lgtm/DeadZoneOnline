@@ -34132,7 +34132,7 @@ function speedClip(spd, list){ // list: [[velMax, clip, velReferência], ...]
 CTRL.sonic = function(P){
   var st = P.st, spd = P.spd || 0, ic = P.idleT || 0, r;
   switch (st) {
-    case 'idle': return { id: 'idle', clip: 'idle_breathe', loop: true, fade: 0.2 };   // idle sempre em loop (antes alternava p/ 'idle_look_around_01' sem loop e congelava no último frame)
+    case 'idle': return { id: 'idle', clip: 'idle_breathe', loop: true, fade: 0.2, seam: 0.5 };   // idle sempre em loop, com a emenda fim->início suavizada (sem trancos)
     case 'run': r = speedClip(spd, [[2.6, 'walk', 2.6], [4.2, 'jog', 4.0], [5.6, 'run', 5.4], [99, 'sprint', 7.0]]); return { id: 'run' + r.clip, clip: r.clip, loop: true, rate: r.rate, fade: 0.14 };
     case 'boost': return { id: 'boost', clip: 'boost_loop', loop: true, fade: 0.1 };
     case 'fall': return { id: 'fall', clip: 'falling', loop: true, fade: 0.12 };
@@ -34188,7 +34188,14 @@ function render(key, px, P){
   if (an.fade > 0) { an.fade -= dt / an.fadeDur; if (an.fade <= 0) { an.fade = 0; an.prev = null; } }
   if (P.clipT != null && an.clip) an.t = P.clipT % (an.clip.dur || 1);
   var ball = !!ctl.ball;
-  setPose(C, an.clip, an.t, an.prev, an.pt, an.fade);
+  var sPrev = an.prev, sPt = an.pt, sFade = an.fade, sT = an.t;
+  // emenda suave do loop: o final do clipe é misturado com o início, então não existe "pulo" quando ele recomeça
+  if (ctl.seam && an.loop && an.clip && an.fade <= 0 && an.clip.dur > ctl.seam * 2.5) {
+    var sd = an.clip.dur, sp = sd - ctl.seam;
+    sT = an.t % sp;
+    if (sT < ctl.seam) { var w = 1 - sT / ctl.seam; sPrev = an.clip; sPt = sp + sT; sFade = w * w * (3 - 2 * w); }
+  }
+  setPose(C, an.clip, sT, sPrev, sPt, sFade);
   // piscar: o clipe 'Blink' do modelo (só pálpebras) é tocado por cima de qualquer animação, a cada 2-5 s (às vezes piscada dupla)
   var bdef = C.def.blink, bclip = bdef && C.clips[bdef.clip];
   if (bclip) {
