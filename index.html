@@ -33945,7 +33945,7 @@ DEF.sonic = { head: /^Head_M/, feet: [/^Ankle_L/, /^Ankle_R/], toes: [/^Toes_L/,
   /* Correção de "inclinado": nas animações do Sonic o corpo fica girado (~23°) em relação à linha dos pés da pose parada, então ele aparecia meio de lado ao andar reto.
      Valores medidos no esqueleto (giro do quadril+ombros por clipe, em graus); clipes que não estão aqui (bola, derrapagem) ficam como estão. */
   clipYaw: { idle_breathe: 12.9, idle_look_around_01: -13.9, walk: 22.6, jog: 22.7, run: 23.9, sprint: 22.9, boost_loop: 22.5, falling: 21.6, crouching_01: 4.7, land_from_fall_standing: 17.5 } };
-DEF.mario = { head: /^Head$/, feet: [/^FootL$/, /^FootR$/], toes: [/^ToeL$/, /^ToeR$/], H: 1.12, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'Wait', yaw0: 0, lockRoot: null, blink: { clip: 'Blink', min: 2.0, max: 5.0 } };
+DEF.mario = { fingers: true, head: /^Head$/, feet: [/^FootL$/, /^FootR$/], toes: [/^ToeL$/, /^ToeR$/], H: 1.12, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'Wait', yaw0: 0, lockRoot: null, blink: { clip: 'Blink', min: 2.0, max: 5.0 } };
 
 function load(key, url){
   var C = CH[key]; if (!C) C = CH[key] = { def: DEF[key], loaded: false, failed: false, loading: null };
@@ -34166,6 +34166,88 @@ CTRL.mario = function(P){
   return { id: 'idle', clip: 'Wait', loop: true };
 };
 
+/* ---------- dedos (procedural) ----------
+   O modelo do Mario não traz animação nos dedos (ficavam retos). Aqui cada dedo (3 juntas) e o polegar de cada mão são dobrados por código,
+   por cima da animação do corpo: punho fechado ao correr/pular, mão relaxada parada, mão aberta ao cair e ao levar dano.
+   Na bola de fogo (clipe Punch) a mão direita segura fechada, ABRE ao soltar e depois fecha de novo. */
+var FGA = [1.309, 1.658, 1.222];                 // dobra máxima (rad) das 3 juntas: 75° / 95° / 70°
+var FGM = [0.9, 1.0, 1.08, 1.18];                // indicador, médio, anelar, mindinho (o mindinho fecha um pouco mais)
+var FGS = [0.175, 0.052, -0.087, -0.227];        // abertura lateral (rad) de cada dedo
+var FGN = ['IndexFinger', 'MiddleFinger', 'ThirdFinger', 'LittleFinger'];
+var FGQ = [0, 0, 0, 1];
+function fgQ(ax, ay, az, ang){ var h = ang * .5, s = Math.sin(h); FGQ[0] = ax * s; FGQ[1] = ay * s; FGQ[2] = az * s; FGQ[3] = Math.cos(h); return FGQ; }
+function fgApply(R, i, q){                       // R[i] = q * R[i]  (q no espaço do osso pai)
+  var o = i * 4, x = R[o], y = R[o + 1], z = R[o + 2], w = R[o + 3], qx = q[0], qy = q[1], qz = q[2], qw = q[3];
+  R[o] = qw * x + qx * w + qy * z - qz * y;
+  R[o + 1] = qw * y - qx * z + qy * w + qz * x;
+  R[o + 2] = qw * z + qx * y - qy * x + qz * w;
+  R[o + 3] = qw * w - qx * x - qy * y - qz * z;
+}
+function fgInv(q, v){                            // gira o vetor v pelo inverso do quaternion q
+  var qx = -q[0], qy = -q[1], qz = -q[2], qw = q[3];
+  var cx = qy * v[2] - qz * v[1], cy = qz * v[0] - qx * v[2], cz = qx * v[1] - qy * v[0];
+  return [v[0] + 2 * (qw * cx + qy * cz - qz * cy), v[1] + 2 * (qw * cy + qz * cx - qx * cz), v[2] + 2 * (qw * cz + qx * cy - qy * cx)];
+}
+function fgSetup(C){
+  var H = {};
+  ['R', 'L'].forEach(function(sd){
+    var h = { sg: sd === 'R' ? 1 : -1, fing: [], c: 0.3, sp: 0, th: 0.25, t1: C.nameIdx['Thumb1' + sd], t2: C.nameIdx['Thumb2' + sd] };
+    FGN.forEach(function(f){
+      var a = [C.nameIdx[f + '1' + sd], C.nameIdx[f + '2' + sd], C.nameIdx[f + '3' + sd]];
+      if (a[0] != null && a[1] != null && a[2] != null) h.fing.push(a); else h.fing.push(null);
+    });
+    if (h.t1 != null && h.t2 != null) {
+      var ax = [0, -h.sg, -0.1], l = Math.sqrt(ax[0] * ax[0] + ax[1] * ax[1] + ax[2] * ax[2]); ax = [ax[0] / l, ax[1] / l, ax[2] / l];
+      h.ax1 = ax; h.ax2 = fgInv([C.rR[h.t1 * 4], C.rR[h.t1 * 4 + 1], C.rR[h.t1 * 4 + 2], C.rR[h.t1 * 4 + 3]], ax);
+    }
+    H[sd] = h;
+  });
+  return H;
+}
+// alvo por clipe: [dobra do punho 0..1, abertura dos dedos 0..1, polegar 0..1, velocidade da transição]
+function fgTarget(clip, sd, ph, now){
+  var br = Math.sin(now * 1.6) * 0.04;
+  switch (clip) {
+    case 'Wait': return [0.30 + br, 0.04, 0.22, 6];
+    case 'Walk': return [0.40, 0.04, 0.30, 8];
+    case 'Run': return [0.66, 0, 0.55, 10];
+    case 'Dash': return [0.94, 0, 0.85, 12];
+    case 'RunStart': return [0.7, 0, 0.6, 12];
+    case 'Jump': case 'Jump2': case 'Jump3': return [0.92, 0, 0.85, 16];
+    case 'Fall': return [0.06, 0.95, 0, 9];
+    case 'Land': return [0.55, 0.1, 0.4, 14];
+    case 'Slide': return [0.55, 0.1, 0.4, 10];
+    case 'DiveInWater': return [0.12, 0.35, 0.1, 9];
+    case 'Damage': case 'DamageWait': case 'DamageLand': return [0.04, 1, 0, 16];
+    case 'Kick': return [0.85, 0, 0.8, 14];
+    case 'Punch':
+      if (sd === 'R') {                           // mão da bola de fogo: segura fechada -> abre ao soltar -> fecha de novo
+        if (ph < 0.28) return [0.95, 0, 0.9, 20];
+        if (ph < 0.55) return [0.0, 0.85, 0, 34];
+        return [0.72, 0.05, 0.6, 9];
+      }
+      return [0.9, 0, 0.8, 14];
+  }
+  return [0.3, 0.04, 0.22, 8];
+}
+function fgDo(C, FG, clipName, ph, now, dt){
+  ['R', 'L'].forEach(function(sd){
+    var h = FG[sd], t = fgTarget(clipName, sd, ph, now), k = 1 - Math.exp(-dt * t[3]);
+    h.c += (t[0] - h.c) * k; h.sp += (t[1] - h.sp) * k; h.th += (t[2] - h.th) * k;
+    for (var f = 0; f < 4; f++) {
+      var a = h.fing[f]; if (!a) continue;
+      var ci = clamp(h.c * FGM[f] + Math.sin(now * 1.3 + f * 1.7 + (h.sg > 0 ? 0 : 2.1)) * 0.03 * (1 - h.c), 0, 1.02);   // leve mexida de cada dedo
+      for (var j = 0; j < 3; j++) fgApply(C.R, a[j], fgQ(0, 0, 1, -FGA[j] * ci));
+      if (h.sp > 0.001) fgApply(C.R, a[0], fgQ(0, h.sg, 0, FGS[f] * h.sp));
+    }
+    if (h.ax1) {
+      fgApply(C.R, h.t1, fgQ(h.ax1[0], h.ax1[1], h.ax1[2], 0.61 * h.th));
+      fgApply(C.R, h.t2, fgQ(h.ax2[0], h.ax2[1], h.ax2[2], 0.61 * h.th));
+      if (h.sp > 0.001) fgApply(C.R, h.t1, fgQ(0, h.sg, 0, -0.35 * h.sp));   // polegar abre junto com a mão
+    }
+  });
+}
+
 /* ---------- desenho ---------- */
 function render(key, px, P){
   var C = CH[key]; if (!C || !C.loaded) return null;
@@ -34201,6 +34283,10 @@ function render(key, px, P){
       if (bk.t >= bclip.dur) { if (bk.dbl) { bk.dbl = false; bk.t = 0; } else { bk.t = -1; bk.next = now + bdef.min + Math.random() * (bdef.max - bdef.min); } }
       if (bk.t >= 0) sampleClip(C, bclip, bk.t, C.T, C.R, C.S);
     }
+  }
+  if (C.def.fingers) {
+    if (!C.fg) C.fg = fgSetup(C);
+    fgDo(C, C.fg, ctl.clip, (an.clip && an.clip.dur > 0) ? an.t / an.clip.dur : 0, now, dt);
   }
   skinAll(C, null);
   gl.viewport(0, 0, px, px);
