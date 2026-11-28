@@ -33941,7 +33941,10 @@ function readAcc(g, bin, i){
 
 /* ---------- configuração por personagem ---------- */
 var DEF = {};
-DEF.sonic = { head: /^Head_M/, feet: [/^Ankle_L/, /^Ankle_R/], toes: [/^Toes_L/, /^Toes_R/], H: 1.2, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'idle_breathe', yaw0: 0, ballGroup: 'ball', maxTex: 512, lockRoot: null };
+DEF.sonic = { head: /^Head_M/, feet: [/^Ankle_L/, /^Ankle_R/], toes: [/^Toes_L/, /^Toes_R/], H: 1.2, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'idle_breathe', yaw0: 0, ballGroup: 'ball', maxTex: 512, lockRoot: null,
+  /* Correção de "inclinado": nas animações do Sonic o corpo fica girado (~23°) em relação à linha dos pés da pose parada, então ele aparecia meio de lado ao andar reto.
+     Valores medidos no esqueleto (giro do quadril+ombros por clipe, em graus); clipes que não estão aqui (bola, derrapagem) ficam como estão. */
+  clipYaw: { idle_breathe: 12.9, idle_look_around_01: -13.9, walk: 22.6, jog: 22.7, run: 23.9, sprint: 22.9, boost_loop: 22.5, falling: 21.6, crouching_01: 4.7, land_from_fall_standing: 17.5 } };
 DEF.mario = { head: /^Head$/, feet: [/^FootL$/, /^FootR$/], toes: [/^ToeL$/, /^ToeR$/], H: 1.12, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'Wait', yaw0: 0, lockRoot: null, blink: { clip: 'Blink', min: 2.0, max: 5.0 } };
 
 function load(key, url){
@@ -34202,7 +34205,12 @@ function render(key, px, P){
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
   gl.useProgram(prog);
-  var def = C.def, f = C.fit, yaw = (P.yaw || 0) + (P.yawSpin || 0) + (def.yaw0 || 0), yo = P.yOff || 0;
+  var def = C.def, f = C.fit, yo = P.yOff || 0;
+  // correção de giro por animação, suavizada na troca de clipe (evita o "tranco" ao passar de parado para correr)
+  var cyDeg = (def.clipYaw && an.clip && def.clipYaw[ctl.clip] != null && !ball) ? def.clipYaw[ctl.clip] : 0;
+  var cyT = -cyDeg * Math.PI / 180;
+  if (C.cyaw == null) C.cyaw = cyT; else C.cyaw += (cyT - C.cyaw) * (1 - Math.exp(-dt * 14));
+  var yaw = (P.yaw || 0) + (P.yawSpin || 0) + (def.yaw0 || 0) + C.cyaw;
   var S = f.s * (P.scale || 1);
   var cyc = def.H * 0.45 * (P.scale || 1), spinM = P.spin ? mul(tr(0, cyc, 0), mul(rx(P.spin), tr(0, -cyc, 0))) : ident();
   var model = mul(tr(0, yo, 0), mul(ry(yaw), mul(spinM, mul(sc(S), mul(tr(-f.ox, -f.oy, -f.oz), C.fix)))));
