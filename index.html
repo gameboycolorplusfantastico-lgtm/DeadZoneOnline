@@ -2167,7 +2167,6 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
         <option value="81">CS_MONASTERY_DM</option>
         <option value="82">CS_DOWNHILL</option>
         <option value="83">CS_POOL_DAY</option>
-        <option value="84">GM_CAR_PARK</option>
       </select>
     </div>
 
@@ -4395,7 +4394,7 @@ const LEVEL_THEMES = {};
 // Qual categoria cada mapa usa (índice em LEVEL_DEFINITIONS). 74 (FNAF) e 75 (Futebol) têm estilo próprio.
 const MAP_CATEGORY = {
   PARK:       [2, 4, 10, 11, 12, 13, 16, 24, 33, 35, 37, 42, 46, 55, 63, 64, 65, 76, 77, 80, 81],
-  INDUSTRIAL: [0, 5, 6, 17, 22, 26, 27, 30, 34, 36, 45, 47, 50, 52, 54, 66, 67, 72, 73, 84],
+  INDUSTRIAL: [0, 5, 6, 17, 22, 26, 27, 30, 34, 36, 45, 47, 50, 52, 54, 66, 67, 72, 73],
   URBAN:      [1, 3, 7, 8, 14, 15, 18, 20, 23, 28, 29, 38, 39, 40, 41, 43, 44, 48, 49, 51, 57, 58, 59, 60, 61, 62, 68, 69, 70, 71, 78, 79],
   HOUSE:      [21, 31, 53, 56],
   METRO:      [9, 19, 25, 32, 83],
@@ -5337,7 +5336,7 @@ const I18N = {
     lvl80: "CS_MONASTERY", lvl80Desc: "Estilo Counter-Strike: Mosteiro no alto de um platô com quatro rampas, corredor interno estreito, casas de telhado e lago ao sudoeste.",
     lvl81: "CS_MONASTERY_DM", lvl81Desc: "Estilo Counter-Strike: Mosteiro no platô com quatro rampas (uma em escada), telhados e lago. T ao sul, CT ao norte. (Deathmatch / CTF)",
     lvl82: "CS_DOWNHILL", lvl82Desc: "Estilo Counter-Strike: Montanha estreita e bem comprida, em 5 patamares ligados por rampas em zigue-zague. T no topo, CT na base. Dá para pular os penhascos e descer rápido (dano leve), mas para subir só pelas rampas. (Deathmatch / CTF)",
-    lvl84: "GM_CAR_PARK", lvl84Desc: "Estacionamento subterrâneo (modelo 3D de CHANO, CC-BY-4.0) em planta: corredor em anel com pilares e carros de cobertura. Também existe em 3D no menu DEBUG.", lvl83: "CS_POOL_DAY", lvl83Desc: "Estilo Counter-Strike: Piscinão interno minúsculo, inspirado em Pool Day. Lado vermelho (T) a oeste, azul (CT) a leste e uma piscina grande no salão do meio. Tiroteio curto e frenético. (Deathmatch / CTF)",
+    lvl83: "CS_POOL_DAY", lvl83Desc: "Estilo Counter-Strike: Piscinão interno minúsculo, inspirado em Pool Day. Lado vermelho (T) a oeste, azul (CT) a leste e uma piscina grande no salão do meio. Tiroteio curto e frenético. (Deathmatch / CTF)",
     socHomeLabel: "SEU TIME (BRASILEIRÃO):", socAwayLabel: "ADVERSÁRIO:", ctlKick: "Chutar (Futebol)", ctlJump: "Pular", ctlTouchKick: "BOTÃO CHUTE", ctlTouchJump: "BOTÃO PULO", ctlScope: "Zoom (snipers)", ctlFireMode: "Modo de tiro (auto / semi / rajada)", ctlKbScope: "CLIQUE DIR. / Z", ctlTouchScope: "BOTÃO ZOOM", ctlTouchMode: "BOTÃO MODO",
     dmTeamLabel: "SEU LADO:", dmTeamCT: "CONTRA-TERRORISTAS", dmTeamT: "TERRORISTAS", dmTeamRandom: "🎲 ALEATÓRIO",
     matchEndLabel: "FIM DA PARTIDA:", menuColorLabel: "COR DO MENU:", hudSeparateLabel: "COR DA HUD DIFERENTE DO MENU", hudColorLabel: "COR DA HUD:", mcBlue: "AZUL", mcOrange: "LARANJA", mcWhite: "BRANCO", mcBlack: "PRETO", mcGreen: "VERDE", mcPink: "ROSA CHOQUE", mc_red: "VERMELHO", mc_purple: "ROXO", mc_cyan: "CIANO", mc_yellow: "AMARELO", mc_olive: "OLIVA (CS:S)", mc_lime: "LIMÃO NEON", matchEndScore: "POR PONTUAÇÃO", matchEndTime: "POR TEMPO", matchEndNone: "SEM LIMITE", matchGoalKills: "META DE ABATES", matchGoalCaps: "META DE CAPTURAS", matchGoalLoss: "BAIXAS CT PARA OS T VENCEREM", matchTimeLbl: "TEMPO DA PARTIDA", matchMinUnit: "MIN",
@@ -5493,7 +5492,7 @@ const I18N = {
     lvl80: "CS_MONASTERY", lvl80Desc: "Counter-Strike style: Monastery on top of a plateau with four ramps, a narrow inner corridor, roofed houses and a lake in the southwest.",
     lvl81: "CS_MONASTERY_DM", lvl81Desc: "Counter-Strike style: Monastery on the plateau with four ramps (one is a stair), roofs and a lake. T in the south, CT in the north. (Deathmatch / CTF)",
     lvl82: "CS_DOWNHILL", lvl82Desc: "Counter-Strike style: A narrow, very long mountain in 5 terraces linked by zig-zag ramps. T on the summit, CT at the base. You can jump off the cliffs to go down fast (light damage), but climbing back is only by the ramps. (Deathmatch / CTF)",
-    lvl84: "GM_CAR_PARK", lvl84Desc: "Underground car park (3D model by CHANO, CC-BY-4.0) as a floor plan: a ring corridor with pillars and cars for cover. Also available in full 3D in the DEBUG menu.", lvl83: "CS_POOL_DAY", lvl83Desc: "Counter-Strike style: A tiny indoor swimming hall inspired by Pool Day. Red side (T) in the west, blue side (CT) in the east and a big pool in the middle hall. Short, frantic fights. (Deathmatch / CTF)",
+    lvl83: "CS_POOL_DAY", lvl83Desc: "Counter-Strike style: A tiny indoor swimming hall inspired by Pool Day. Red side (T) in the west, blue side (CT) in the east and a big pool in the middle hall. Short, frantic fights. (Deathmatch / CTF)",
     socHomeLabel: "YOUR TEAM (BRASILEIRÃO):", socAwayLabel: "OPPONENT:", ctlKick: "Kick (Soccer)", ctlJump: "Jump", ctlTouchKick: "KICK BUTTON", ctlTouchJump: "JUMP BUTTON", ctlScope: "Zoom (snipers)", ctlFireMode: "Fire mode (auto / semi / burst)", ctlKbScope: "RIGHT CLICK / Z", ctlTouchScope: "ZOOM BUTTON", ctlTouchMode: "MODE BUTTON",
     dmTeamLabel: "YOUR SIDE:", dmTeamCT: "COUNTER-TERRORISTS", dmTeamT: "TERRORISTS", dmTeamRandom: "🎲 RANDOM",
     matchEndLabel: "MATCH END:", menuColorLabel: "MENU COLOR:", hudSeparateLabel: "HUD COLOR DIFFERENT FROM MENU", hudColorLabel: "HUD COLOR:", mcBlue: "BLUE", mcOrange: "ORANGE", mcWhite: "WHITE", mcBlack: "BLACK", mcGreen: "GREEN", mcPink: "HOT PINK", mc_red: "RED", mc_purple: "PURPLE", mc_cyan: "CYAN", mc_yellow: "YELLOW", mc_olive: "OLIVE (CS:S)", mc_lime: "NEON LIME", matchEndScore: "BY SCORE", matchEndTime: "BY TIME", matchEndNone: "NO LIMIT", matchGoalKills: "KILL TARGET", matchGoalCaps: "CAPTURE TARGET", matchGoalLoss: "CT LOSSES FOR T TO WIN", matchTimeLbl: "MATCH TIME", matchMinUnit: "MIN",
@@ -9237,19 +9236,6 @@ function nmPiscina() {
     dmZones: { T: { x0: 1, y0: 8, x1: 3, y1: 17 }, CT: { x0: 23, y0: 8, x1: 25, y1: 17 } } };
   LEVEL_DEFINITIONS.splice(LEVEL_DEFINITIONS.length - 1, 0, ldef);
   LEVEL_THEMES[LEVEL_DEFINITIONS.length - 2] = STYLES.METRO;
-  LEVEL_DIFFICULTY.splice(LEVEL_DIFFICULTY.length - 1, 0, 2);
-})();
-
-
-// ---------- 6) GM_CAR_PARK: o estacionamento 3D (CHANO, CC-BY-4.0) convertido em planta para o motor do jogo ----------
-// Gerado a partir da geometria do modelo 3D (cortes de parede entre 0,35 e 2,4 m, 1 tile = 1 m). Todos os modos funcionam aqui; o visualizador 3D continua no menu DEBUG.
-const GMCP_ROWS = ["########################################################################", "########################################################################", "############################......###......#############################", "############################......###......#############################", "########..........##.######........#........##....##....##.....#########", "########..........##.###.#.........#........##....##...###.....#########", "########.............###...........#...................###.....#########", "########..........##.######.......##........##....##...###.....#########", "########...##.....##.######.......##........##....##...####....#########", "#######...........##.######.......###.......##....##...........#########", "##...................................................................###", "##...................................................................###", "##...............................#...#...............................###", "##...................................................................###", "#######.........................................................########", "#######............#.......######.....##....##....##............########", "#######...........##.......######.....##....###...##............########", "######.......#######.......######.....##....###...##.....#...........###", "#######......#######.......###..............###...#######............###", "#######......#######.......###.##.....##....###...#######............###", "####........########.......######.....##....###...#######............###", "##..........##############################################.....#########", "##..........##############################################.....#########", "##...........#############################################.....#########", "###..##......##..#####################################.###.....###.#####", "###..##......##..#####################################.###.....###.#####", "#######...........##################################.................###", "#######......##....#..###########################..#....#............###", "#######...........##..###########################..#.................###", "##...........##.......###########################.......#............###", "##................##..###########################..#...........#########", "##...........##....#..###########################..#....#......#########", "##................##################################...........#########", "###..##......##..###################..################.###.....###.#####", "###..##......##..###################..################.###.....###.#####", "##...........##...####.....#########..##############....#............###", "##.......#........####.....#########...#############.................###", "##......####.##............##..####....#####............#............###", "##......######....##...........##......#####.......#.................###", "##.....########...##...........##..............#####....#............###", "###..##.#######..###.....####..##.............########.###.....###.#####", "###..##....####..##################.##################.###.....###.#####", "#####.............################..################............########", "#######...........################..################...........#########", "#######......##....##############....###############....#......#########", "##.####...........################....##############.................###", "##...........##...#################...##############....#......#########", "##................#################...##############...........#########", "##...........##....################.################....#......#########", "##................#################.################...........###.#####", "###..##......##..#####################################.###.....###.#####", "###..##......##..#####################################.###.....###.#####", "#######...........##################################.................###", "#######...........##################################.................###", "#######...........##################################.................###", "##...........###########......###.....#####....#####.................###", "##...........###########...............####....#####.................###", "##...........##########.................###....#####.................###", "#######......#....#####.......###.....#####....#####.....#...........###", "#######...........#####.......#####.#.#####....#####.................###", "#######.............................................####.............###", "#######...........................................######........#....###", "##...............................................#######.............###", "##...............................................######..............###", "##................................................##.................###", "#######.........##..............................................########", "########...#########........########..#####.......##...####....#########", "####################........#########.#####.......##...###.....#########", "####################.......##########.#####.......##...###.....#########", "###################.........###############............####....#########", "####################........###############.......##...####....#########", "####################........###############.......##....###....#########", "########################################################################", "########################################################################", "########################################################################"];
-(function gmRegisterCarPark(){
-  const ldef = { keyName: 'lvl84', w: 72, h: 75, grid: dmParseGrid(GMCP_ROWS), heights: dmFlatH(72, 75, () => 0),
-    spawn: { x: 31.0, y: 4.0, angle: Math.PI / 2 }, waveSpawnRadius: 18,
-    dmZones: { T: { x0: 28, y0: 2, x1: 33, y1: 5 }, CT: { x0: 32, y0: 60, x1: 37, y1: 63 } } };
-  LEVEL_DEFINITIONS.splice(LEVEL_DEFINITIONS.length - 1, 0, ldef);
-  LEVEL_THEMES[LEVEL_DEFINITIONS.length - 2] = STYLES.INDUSTRIAL;
   LEVEL_DIFFICULTY.splice(LEVEL_DIFFICULTY.length - 1, 0, 2);
 })();
 
@@ -14227,7 +14213,6 @@ function cycleWeapon(dir){
 
 function pollGamepad(){
   if(!navigator.getGamepads) return;
-  if(window.dzGmOpen) return;   // visualizador do mapa 3D (debug) usa o controle
   if(window.dzGbaPlaying && window.dzGbaPlaying()){ window.__dzGbaWas = true; return; }   // emulador de GBA aberto e rodando: o controle é dele
   if(gamepadIndex === null){
     // alguns navegadores só avisam do controle depois de um botão; varre a cada 1 s
@@ -18534,6 +18519,93 @@ function updateEnemies(dt, now){
 let lastTime = performance.now();
 let loopErrs = 0;
 let lastFrameAt = 0;
+// ============ VOZES / SONS DOS PERSONAGENS DEBUG (Sonic e Mario) ============
+// Arquivos .wav em assets/sonic/sounds/ e assets/mario/sounds/. Se um arquivo faltar ou falhar, o jogo usa o bipe sintetizado de antes.
+// Cada "grupo" é uma lista de variações: a cada vez sorteia uma (sem repetir a anterior). Para trocar qual som faz o quê, edite só as listas abaixo.
+var CHARSND = (function(){
+  var BASE = { mario: 'assets/mario/sounds/', sonic: 'assets/sonic/sounds/' };
+  var GROUPS = {
+    mario: {
+      jump:  ['mariojump1', 'mariojump2'],
+      jump2: ['mariojump3'],
+      jump3: ['mariojump4', 'mariojump5'],
+      long:  ['mariolongjump1', 'mariolongjump2', 'mariolongjump3', 'mariolungjump4'],
+      gp:    ['mariogroundpond1'],
+      boom:  ['mariogroundpond2'],
+      spin:  ['mariopunch1', 'mariopunch2'],
+      pain:  ['mariopain1', 'mariopain2', 'mariopain3']
+    },
+    sonic: {
+      homing:  ['sonicattak', 'sonicattak2', 'sonicattak3', 'sonicattak4', 'sonicattak5', 'sonicattak6'],
+      release: ['sonicattak', 'sonicattak2', 'sonicattak3', 'sonicattak4', 'sonicattak5', 'sonicattak6'],
+      stomp:   ['sonicattak', 'sonicattak2', 'sonicattak3', 'sonicattak4', 'sonicattak5', 'sonicattak6'],
+      kill:    ['sonickill1', 'sonickill2', 'sonickill3', 'sonickill4', 'sonickill5', 'sonickill6', 'sonickill7'],
+      pain:    ['sonicpain1', 'sonicpain2', 'sonicpain3', 'sonicpain4', 'sonicpain5', 'sonicpain6']
+    }
+  };
+  var els = {}, bad = {}, last = {}, lastPain = 0;
+  function get(ch, name){
+    var k = ch + '/' + name;
+    if(els[k] || bad[k]) return els[k] || null;
+    try{
+      var a = new Audio(BASE[ch] + name + '.wav');
+      a.preload = 'auto';
+      a.addEventListener('error', function(){ bad[k] = true; delete els[k]; }, { once: true });
+      els[k] = a;
+      return a;
+    }catch(e){ bad[k] = true; return null; }
+  }
+  function vol(){
+    var v = 0.8;
+    try{ var r = document.getElementById('sfxVolumeRange'); if(r) v = parseFloat(r.value); }catch(e){}
+    return isNaN(v) ? 0.8 : Math.max(0, Math.min(1, v));
+  }
+  function preload(ch){
+    var g = GROUPS[ch]; if(!g) return;
+    for(var grp in g) for(var i = 0; i < g[grp].length; i++) get(ch, g[grp][i]);
+  }
+  // Toca uma variação do grupo. Devolve true se tocou (o chamador então pula o bipe antigo).
+  function play(ch, group){
+    try{
+      var list = GROUPS[ch] && GROUPS[ch][group]; if(!list || !list.length) return false;
+      if(group === 'pain'){ var t = performance.now(); if(t - lastPain < 300) return true; lastPain = t; }
+      var tries = list.length, name = null, a = null;
+      while(tries-- > 0){
+        var n = list[Math.floor(Math.random() * list.length)];
+        if(list.length > 1 && n === last[ch + group]) continue;
+        a = get(ch, n); if(a){ name = n; break; }
+      }
+      if(!a) for(var i = 0; i < list.length && !a; i++){ a = get(ch, list[i]); if(a) name = list[i]; }
+      if(!a || a.error) return false;
+      last[ch + group] = name;
+      var c = a.cloneNode(true); c.volume = vol();
+      var p = c.play(); if(p && p.catch) p.catch(function(){});
+      return true;
+    }catch(e){ return false; }
+  }
+  // Qual personagem está ativo (só offline, igual aos modos). Vale também na hora da morte.
+  function active(){
+    try{
+      if(typeof NET !== 'undefined' && NET.mode) return null;
+      if(debugOptions.sonic) return 'sonic';
+      if(debugOptions.mario) return 'mario';
+    }catch(e){}
+    return null;
+  }
+  return { play: play, preload: preload, active: active };
+})();
+// Dano no jogador: nos modos Sonic/Mario o grito de dor do personagem substitui o chiado sintetizado do SFX.hurt
+(function(){
+  try{
+    var _hurt = SFX.hurt;
+    SFX.hurt = function(){
+      var ch = CHARSND.active();
+      if(ch && CHARSND.play(ch, 'pain')) return;
+      return _hurt.apply(SFX, arguments);
+    };
+  }catch(e){}
+})();
+
 // ============ MODO SONIC (overlay · só no menu DEBUG) ============
 // Liga em DEBUG > JOGADOR > "Modo Sonic". O jogo continua o mesmo (mapas, modos, bots, placar): só o jogador vira o Sonic, em 3ª pessoa.
 // A câmera fica atrás do personagem (mesma direção da 1ª pessoa, só que à distância) e o Sonic é desenhado como um sprite 3D animado por cima do mapa.
@@ -18552,6 +18624,7 @@ function sonicAir(){ return socJump.z > 0.02 || socJump.v > 0.01; }
 function sonicAngDiff(a, b){ let d = a - b; while(d > Math.PI) d -= 2 * Math.PI; while(d < -Math.PI) d += 2 * Math.PI; return d; }
 
 function sonicSfx(kind, a){
+  if(CHARSND.play('sonic', kind)) return;
   try{
     if(!SN.ac) SN.ac = new (window.AudioContext || window.webkitAudioContext)();
     const ac = SN.ac; if(ac.state === 'suspended') ac.resume();
@@ -18577,6 +18650,7 @@ function sonicHit(en, dmg){
   en.health -= dmg;
   if(en.health <= 0){
     en.alive = false;
+    if(debugOptions.sonic) CHARSND.play('sonic', 'kill');   // voz do Sonic ao abater
     gpRumble(0.3, 0.8, 110);
     if(en.testDummy){
       en.respawnAt = performance.now() + TEST_DUMMY_RESPAWN_MS;
@@ -18781,6 +18855,7 @@ function sonicPose(){
 }
 function sonicEnsureGfx(){
   if(SN.gfxAsked) return; SN.gfxAsked = true;
+  try{ CHARSND.preload('sonic'); }catch(e){}
   try{ if(window.dzCharGfx) window.dzCharGfx.load('sonic', ['assets/sonic/sonic_rig.glb', 'assets/sonic_rig.glb', 'sonic_rig.glb']); }catch(e){}
 }
 function drawSonicSprite(sx, horizon, size, dist, zShift){
@@ -18877,6 +18952,7 @@ function charOn(){ return sonicOn() || marioOn(); }
 function charInvuln(){ return sonicInvuln() || marioInvuln(); }
 
 function marioSfx(kind){
+  if(CHARSND.play('mario', kind)) return;
   try{
     if(!MR.ac) MR.ac = new (window.AudioContext || window.webkitAudioContext)();
     const ac = MR.ac; if(ac.state === 'suspended') ac.resume();
@@ -19106,6 +19182,7 @@ function marioPose(){
 }
 function marioEnsureGfx(){
   if(MR.gfxAsked) return; MR.gfxAsked = true;
+  try{ CHARSND.preload('mario'); }catch(e){}
   try{ if(window.dzCharGfx) window.dzCharGfx.load('mario', ['assets/mario/mario_rig.glb', 'assets/mario_rig.glb', 'mario_rig.glb']); }catch(e){}
 }
 function drawMarioFireball(f, sx, horizon, size, dist, zShift){
@@ -33766,567 +33843,6 @@ function cycleWins(d){   /* LB / RB no controle: alterna entre as janelas aberta
 
 window.dzXp = { fakeApp: id => window.dzXpFake && window.dzXpFake.open(id), cycle: d => cycleWins(d), setWallpaper, binChanged, pictureViewer, ico, setIc, xps, I, section, open, close, setStyle, isOpen: () => root.classList.contains('xp-desk'), style: () => style };
 })();
-</script>
-
-<script id="dzGm3dScript">
-(function(){
-'use strict';
-var BASE = 'assets/gm_car_park/';
-var pt = /^pt/i.test(navigator.language || 'pt');
-var T = function(a, b){ return pt ? a : b; };
-var ov, cv, gl, hud, bar, msg, st = null, loading = false, open = false, raf = 0;
-var cam = { x:0, y:0, z:0, yaw:0, pitch:0, vy:0, fly:false };
-var keys = {}, look = { dx:0, dy:0 }, lastT = 0, padPrev = [], settingsWasOpen = false, showHud = true;
-
-function css(){
-  var s = document.createElement('style');
-  s.textContent = '#gmOverlay{position:fixed;inset:0;z-index:400;background:#000;display:none;color:#fff;font:13px/1.35 monospace;user-select:none;-webkit-user-select:none}' +
-  '#gmOverlay canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}' +
-  '#gmHud{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.55);padding:8px 10px;border:1px solid #39ff14;color:#39ff14;max-width:min(92vw,430px);pointer-events:none;white-space:pre-line}' +
-  '#gmClose{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.65);color:#39ff14;border:1px solid #39ff14;padding:8px 14px;font:inherit;cursor:pointer;z-index:2}' +
-  '#gmCredit{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:10px;color:#9a9;opacity:.8;pointer-events:none;padding:0 8px}' +
-  '#gmMsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000;font-size:15px;text-align:center;padding:20px}' +
-  '#gmBarW{width:min(70vw,360px);height:10px;border:1px solid #39ff14}#gmBar{height:100%;width:0;background:#39ff14}' +
-  '#gmCross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none;background:linear-gradient(#39ff14,#39ff14) center/2px 100% no-repeat,linear-gradient(#39ff14,#39ff14) center/100% 2px no-repeat;opacity:.85}' +
-  '#gmStat{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:16px;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none;white-space:pre-line}' +
-  '#gmFlash{position:absolute;inset:0;background:#f00;opacity:0;pointer-events:none}#gmBig{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:30px;color:#ff4a3a;text-shadow:0 0 6px #000;pointer-events:none;white-space:pre-line}' +
-  '#gmTouch{position:absolute;left:0;right:0;bottom:70px;display:none;justify-content:space-between;padding:0 14px;z-index:2}' +
-  '#gmTouchX{display:none}' + '#gmTouchOld{position:absolute;left:0;right:0;bottom:22px;display:none;justify-content:space-between;padding:0 14px;z-index:2}' +
-  '#gmTouch button{background:rgba(0,0,0,.55);color:#39ff14;border:1px solid #39ff14;font:inherit;padding:14px 18px}';
-  document.head.appendChild(s);
-}
-
-function build(){
-  ov = document.createElement('div'); ov.id = 'gmOverlay';
-  ov.innerHTML = '<canvas id="gmCanvas"></canvas><div id="gmCross"></div><div id="gmStat"></div><div id="gmBig"></div><div id="gmFlash"></div><div id="gmHud"></div><button id="gmClose" type="button"></button>' +
-    '<div id="gmMsg"><div id="gmMsgT"></div><div id="gmBarW"><div id="gmBar"></div></div></div>' +
-    '<div id="gmTouch"><button type="button" data-k="fly"></button><button type="button" data-k="fire">FIRE</button><button type="button" data-k="up">▲</button><button type="button" data-k="down">▼</button></div>' +
-    '<div id="gmCredit">"Gm_car_park" by CHANO (sketchfab.com/pedroribeiro.1104) — CC-BY-4.0</div>';
-  document.body.appendChild(ov);
-  cv = ov.querySelector('#gmCanvas'); hud = ov.querySelector('#gmHud'); bar = ov.querySelector('#gmBar'); msg = ov.querySelector('#gmMsg');
-  var cl = ov.querySelector('#gmClose'); cl.textContent = T('FECHAR (Esc / B)', 'CLOSE (Esc / B)'); cl.addEventListener('click', close);
-  var tb = ov.querySelector('#gmTouch');
-  if ('ontouchstart' in window) tb.style.display = 'flex';
-  tb.querySelector('[data-k=fly]').textContent = T('VOAR', 'FLY');
-  tb.addEventListener('click', function(e){ var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k === 'fly') cam.fly = !cam.fly; });
-  ['up','down','fire'].forEach(function(k){
-    var b = tb.querySelector('[data-k=' + k + ']');
-    b.addEventListener('touchstart', function(e){ keys['t' + k] = 1; e.preventDefault(); }, { passive:false });
-    b.addEventListener('touchend', function(){ keys['t' + k] = 0; });
-  });
-  // mouse look (pointer lock) + arrastar com o dedo/mouse
-  cv.addEventListener('mousedown', function(e){ if (e.button === 0) keys.Mouse = 1; if (!('ontouchstart' in window) && cv.requestPointerLock) { try { cv.requestPointerLock(); } catch(e){} } });
-  document.addEventListener('mouseup', function(){ keys.Mouse = 0; });
-  document.addEventListener('mousemove', function(e){ if (!open) return; if (document.pointerLockElement === cv) { look.dx += e.movementX; look.dy += e.movementY; } });
-  var tid = null, tx = 0, ty = 0, mx = 0, my = 0, mid = null;
-  cv.addEventListener('touchstart', function(e){
-    for (var i = 0; i < e.changedTouches.length; i++) {
-      var t = e.changedTouches[i];
-      if (t.clientX < innerWidth * .45 && mid === null) { mid = t.identifier; mx = t.clientX; my = t.clientY; }
-      else if (tid === null) { tid = t.identifier; tx = t.clientX; ty = t.clientY; }
-    }
-    e.preventDefault();
-  }, { passive:false });
-  cv.addEventListener('touchmove', function(e){
-    for (var i = 0; i < e.changedTouches.length; i++) {
-      var t = e.changedTouches[i];
-      if (t.identifier === tid) { look.dx += (t.clientX - tx) * 1.2; look.dy += (t.clientY - ty) * 1.2; tx = t.clientX; ty = t.clientY; }
-      else if (t.identifier === mid) { var dx = (t.clientX - mx) / 50, dy = (t.clientY - my) / 50; keys.tx = Math.max(-1, Math.min(1, dx)); keys.ty = Math.max(-1, Math.min(1, dy)); }
-    }
-    e.preventDefault();
-  }, { passive:false });
-  function tend(e){ for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i]; if (t.identifier === tid) tid = null; if (t.identifier === mid) { mid = null; keys.tx = 0; keys.ty = 0; } } }
-  cv.addEventListener('touchend', tend); cv.addEventListener('touchcancel', tend);
-  window.addEventListener('keydown', function(e){
-    if (!open) return;
-    e.stopPropagation(); e.preventDefault();
-    if (e.code === 'Escape') { close(); return; }
-    if (e.code === 'KeyF' && !e.repeat) cam.fly = !cam.fly;
-    if (e.code === 'KeyH' && !e.repeat) showHud = !showHud;
-    if (e.code === 'KeyT' && !e.repeat) newGame();
-    if (e.code === 'KeyQ' && !e.repeat) reload();
-    keys[e.code] = 1;
-  }, true);
-  window.addEventListener('keyup', function(e){ if (!open) return; e.stopPropagation(); keys[e.code] = 0; }, true);
-  window.addEventListener('keypress', function(e){ if (open) e.stopPropagation(); }, true);
-  document.addEventListener('pointerlockchange', function(){ /* Esc sai do lock; o 2º Esc fecha */ });
-}
-
-/* ---------- carregamento ---------- */
-function mul(a, b){
-  var o = new Float32Array(16);
-  for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) {
-    var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
-    o[c * 4 + r] = s;
-  }
-  return o;
-}
-function nodeMat(n){
-  if (n.matrix) return new Float32Array(n.matrix);
-  var m = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
-  var t = n.translation || [0,0,0], q = n.rotation || [0,0,0,1], s = n.scale || [1,1,1];
-  var x = q[0], y = q[1], z = q[2], w = q[3];
-  m[0] = (1 - 2 * (y * y + z * z)) * s[0]; m[1] = 2 * (x * y + z * w) * s[0]; m[2] = 2 * (x * z - y * w) * s[0];
-  m[4] = 2 * (x * y - z * w) * s[1]; m[5] = (1 - 2 * (x * x + z * z)) * s[1]; m[6] = 2 * (y * z + x * w) * s[1];
-  m[8] = 2 * (x * z + y * w) * s[2]; m[9] = 2 * (y * z - x * w) * s[2]; m[10] = (1 - 2 * (x * x + y * y)) * s[2];
-  m[12] = t[0]; m[13] = t[1]; m[14] = t[2];
-  return m;
-}
-function setMsg(t, p){ var el = msg.firstChild; el.textContent = t; if (p != null) bar.style.width = Math.round(p * 100) + '%'; }
-
-function fetchBuf(u){ return fetch(u).then(function(r){ if (!r.ok) throw new Error(u + ' → ' + r.status); return r.arrayBuffer(); }); }
-function fetchJson(u){ return fetch(u).then(function(r){ if (!r.ok) throw new Error(u + ' → ' + r.status); return r.json(); }); }
-
-function loadImg(u){
-  return new Promise(function(res){
-    var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = u;
-  });
-}
-function pow2(n){ var p = 1; while (p * 2 <= n) p *= 2; return p; }
-
-var VS = 'attribute vec3 aP;attribute vec3 aN;attribute vec2 aT;uniform mat4 uVP;uniform mat4 uM;uniform mat3 uNM;varying vec2 vT;varying vec3 vN;varying float vD;' +
-  'void main(){vec4 w=uM*vec4(aP,1.);gl_Position=uVP*w;vT=aT;vN=normalize(uNM*aN);vD=gl_Position.w;}';
-var FS = 'precision mediump float;uniform sampler2D uTex;uniform float uFog;uniform float uHas;uniform vec3 uCol;varying vec2 vT;varying vec3 vN;varying float vD;' +
-  'void main(){vec4 c=uHas>.5?texture2D(uTex,vT):vec4(uCol,1.);vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;' +
-  'float l=.52+.28*max(n.y,0.)+.16*abs(n.x*.6+n.z*.3)+.14*max(-n.y,0.);float f=clamp(vD*uFog,0.,1.);vec3 col=c.rgb*l;col=mix(col,vec3(.05,.06,.07),f);gl_FragColor=vec4(col,1.);}';
-
-function sh(t, s){ var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
-
-function initGL(){
-  gl = cv.getContext('webgl2', { antialias:true }) || cv.getContext('webgl', { antialias:true }) || cv.getContext('experimental-webgl');
-  if (!gl) throw new Error('WebGL');
-  var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-  var s = { prog:p, aP:gl.getAttribLocation(p, 'aP'), aN:gl.getAttribLocation(p, 'aN'), aT:gl.getAttribLocation(p, 'aT') };
-  ['uVP','uM','uNM','uTex','uFog','uHas','uCol'].forEach(function(n){ s[n] = gl.getUniformLocation(p, n); });
-  s.u32 = (typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext) || gl.getExtension('OES_element_index_uint');
-  return s;
-}
-
-function load(){
-  if (st || loading) return;
-  loading = true; setMsg(T('Carregando mapa 3D...', 'Loading 3D map...'), 0);
-  var G = initGL(), gj, bin, texs = [];
-  fetchJson(BASE + 'scene.gltf').then(function(j){
-    gj = j; setMsg(T('Baixando geometria...', 'Downloading geometry...'), .05);
-    return fetchBuf(BASE + j.buffers[0].uri);
-  }).then(function(b){
-    bin = b; var n = gj.images.length, done = 0;
-    return Promise.all(gj.images.map(function(im, i){
-      return loadImg(BASE + im.uri).then(function(img){ done++; setMsg(T('Texturas ', 'Textures ') + done + '/' + n, .15 + .8 * done / n); return img; });
-    }));
-  }).then(function(imgs){
-    setMsg(T('Montando cena...', 'Building scene...'), .97);
-    // texturas -> GL (potência de 2 para funcionar também em WebGL1)
-    var gtex = gj.textures.map(function(t){
-      var img = imgs[t.source]; if (!img) return null;
-      var w = pow2(img.width), h = pow2(img.height), c = document.createElement('canvas'); c.width = w; c.height = h;
-      c.getContext('2d').drawImage(img, 0, 0, w, h);
-      var tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-      return tx;
-    });
-    var bvs = gj.bufferViews.map(function(v){
-      var tg = v.target === 34963 ? gl.ELEMENT_ARRAY_BUFFER : gl.ARRAY_BUFFER, b = gl.createBuffer();
-      gl.bindBuffer(tg, b); gl.bufferData(tg, new Uint8Array(bin, v.byteOffset || 0, v.byteLength), gl.STATIC_DRAW);
-      return { b:b, tg:tg, stride:v.byteStride || 0 };
-    });
-    var draws = [], tris = [];
-    var bmin = [1e9, 1e9, 1e9], bmax = [-1e9, -1e9, -1e9];
-    function visit(ni, pm){
-      var n = gj.nodes[ni], m = mul(pm, nodeMat(n));
-      if (n.mesh != null) gj.meshes[n.mesh].primitives.forEach(function(p){
-        var ap = gj.accessors[p.attributes.POSITION], an = gj.accessors[p.attributes.NORMAL], at = gj.accessors[p.attributes.TEXCOORD_0], ai = gj.accessors[p.indices];
-        var mat = gj.materials[p.material] || {}, pb = mat.pbrMetallicRoughness || {};
-        var ti = pb.baseColorTexture ? pb.baseColorTexture.index : -1;
-        var nm = new Float32Array([m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]]);
-        draws.push({ m:m, nm:nm, ap:ap, an:an, at:at, ai:ai, tex: ti >= 0 ? gtex[ti] : null, col: pb.baseColorFactor || [.7, .7, .7, 1] });
-        // triângulos em coordenadas de mundo (para chão/paredes)
-        var pv = bvs[ap.bufferView], bo = (gj.bufferViews[ap.bufferView].byteOffset || 0) + (ap.byteOffset || 0), stp = (gj.bufferViews[ap.bufferView].byteStride || 12) / 4;
-        var pf = new Float32Array(bin, bo - (bo % 4), 0); void pf;
-        var f = new Float32Array(bin, gj.bufferViews[ap.bufferView].byteOffset || 0, gj.bufferViews[ap.bufferView].byteLength / 4);
-        var off = (ap.byteOffset || 0) / 4, W = new Float32Array(ap.count * 3);
-        for (var i = 0; i < ap.count; i++) {
-          var x = f[off + i * stp], y = f[off + i * stp + 1], z = f[off + i * stp + 2];
-          var wx = m[0] * x + m[4] * y + m[8] * z + m[12], wy = m[1] * x + m[5] * y + m[9] * z + m[13], wz = m[2] * x + m[6] * y + m[10] * z + m[14];
-          W[i * 3] = wx; W[i * 3 + 1] = wy; W[i * 3 + 2] = wz;
-          if (wx < bmin[0]) bmin[0] = wx; if (wy < bmin[1]) bmin[1] = wy; if (wz < bmin[2]) bmin[2] = wz;
-          if (wx > bmax[0]) bmax[0] = wx; if (wy > bmax[1]) bmax[1] = wy; if (wz > bmax[2]) bmax[2] = wz;
-        }
-        var iv = gj.bufferViews[ai.bufferView], ia = new Uint32Array(bin, (iv.byteOffset || 0) + (ai.byteOffset || 0), ai.count);
-        tris.push({ W:W, I:ia });
-      });
-      (n.children || []).forEach(function(c){ visit(c, m); });
-    }
-    var I4 = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
-    gj.scenes[gj.scene || 0].nodes.forEach(function(n){ visit(n, I4); });
-    st = { G:G, bvs:bvs, draws:draws, bmin:bmin, bmax:bmax, tris:tris, bin:bin };
-    buildColl();
-    msg.style.display = 'none'; loading = false;
-    respawn(); newGame();
-  }).catch(function(e){
-    loading = false; st = null;
-    var el = msg.firstChild;
-    el.innerHTML = '';
-    el.appendChild(document.createTextNode(T('Não foi possível carregar o mapa 3D.', 'Could not load the 3D map.')));
-    el.appendChild(document.createElement('br'));
-    el.appendChild(document.createTextNode(T('Os arquivos ficam em assets/gm_car_park/ (precisa abrir o jogo por servidor/GitHub Pages, não direto do arquivo). ', 'Files live in assets/gm_car_park/ (open the game from a server/GitHub Pages, not straight from the file). ') + (e && e.message ? '[' + e.message + ']' : '')));
-    msg.querySelector('#gmBarW').style.display = 'none';
-    try { console.error(e); } catch(x){}
-  });
-}
-
-/* ---------- colisão: grade 2D de triângulos ---------- */
-var CELL = 2, grid = null, gx0 = 0, gz0 = 0, gw = 0, gh = 0, S = 1;
-function buildColl(){
-  var b0 = st.bmin, b1 = st.bmax;
-  // escala: se a cena tem mais de ~120 de largura, provavelmente está em unidades de Source/cm; senão metros
-  var size = Math.max(b1[0] - b0[0], b1[2] - b0[2]);
-  S = size > 400 ? 40 : size > 120 ? 8 : 1;   // "S" = unidades por metro (aproximado)
-  CELL = 2 * S;
-  gx0 = b0[0]; gz0 = b0[2]; gw = Math.ceil((b1[0] - b0[0]) / CELL) + 1; gh = Math.ceil((b1[2] - b0[2]) / CELL) + 1;
-  grid = new Array(gw * gh);
-  var all = [];
-  st.tris.forEach(function(t){
-    var W = t.W, I = t.I;
-    for (var i = 0; i < I.length; i += 3) {
-      var a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3;
-      var ux = W[b] - W[a], uy = W[b + 1] - W[a + 1], uz = W[b + 2] - W[a + 2], vx = W[c] - W[a], vy = W[c + 1] - W[a + 1], vz = W[c + 2] - W[a + 2];
-      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.sqrt(nx * nx + ny * ny + nz * nz);
-      if (l < 1e-9) continue;
-      ny /= l;
-      var tr = { a:[W[a], W[a + 1], W[a + 2]], b:[W[b], W[b + 1], W[b + 2]], c:[W[c], W[c + 1], W[c + 2]], floor: Math.abs(ny) > .55 };
-      var x0 = Math.min(tr.a[0], tr.b[0], tr.c[0]), x1 = Math.max(tr.a[0], tr.b[0], tr.c[0]), z0 = Math.min(tr.a[2], tr.b[2], tr.c[2]), z1 = Math.max(tr.a[2], tr.b[2], tr.c[2]);
-      var cx0 = Math.floor((x0 - gx0) / CELL), cx1 = Math.floor((x1 - gx0) / CELL), cz0 = Math.floor((z0 - gz0) / CELL), cz1 = Math.floor((z1 - gz0) / CELL);
-      for (var cz = cz0; cz <= cz1; cz++) for (var cx = cx0; cx <= cx1; cx++) {
-        if (cx < 0 || cz < 0 || cx >= gw || cz >= gh) continue;
-        var k = cz * gw + cx; (grid[k] || (grid[k] = [])).push(tr);
-      }
-    }
-  });
-  st.tris = null;   // libera as cópias; só a grade fica
-}
-function rayTri(o, d, t, maxT){
-  var e1x = t.b[0] - t.a[0], e1y = t.b[1] - t.a[1], e1z = t.b[2] - t.a[2], e2x = t.c[0] - t.a[0], e2y = t.c[1] - t.a[1], e2z = t.c[2] - t.a[2];
-  var px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x, det = e1x * px + e1y * py + e1z * pz;
-  if (Math.abs(det) < 1e-12) return -1;
-  var inv = 1 / det, tx = o[0] - t.a[0], ty = o[1] - t.a[1], tz = o[2] - t.a[2], u = (tx * px + ty * py + tz * pz) * inv;
-  if (u < 0 || u > 1) return -1;
-  var qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, v = (d[0] * qx + d[1] * qy + d[2] * qz) * inv;
-  if (v < 0 || u + v > 1) return -1;
-  var tt = (e2x * qx + e2y * qy + e2z * qz) * inv;
-  return tt >= 0 && tt <= maxT ? tt : -1;
-}
-function cellAt(x, z){ var cx = Math.floor((x - gx0) / CELL), cz = Math.floor((z - gz0) / CELL); return (cx < 0 || cz < 0 || cx >= gw || cz >= gh) ? null : grid[cz * gw + cx]; }
-// altura do chão logo abaixo de (x, yFrom); -Infinity se não houver
-function groundY(x, yFrom, z){
-  var c = cellAt(x, z); if (!c) return -Infinity;
-  var best = -Infinity, o = [x, yFrom, z], d = [0, -1, 0];
-  for (var i = 0; i < c.length; i++) { var t = c[i]; if (!t.floor) continue; var r = rayTri(o, d, t, 1e9); if (r >= 0) { var y = yFrom - r; if (y > best) best = y; } }
-  return best;
-}
-// há parede entre (x,z) e (x+dx,z+dz) na altura y? (raio horizontal com folga "rad")
-function blocked(x, y, z, dx, dz, rad){
-  var L = Math.sqrt(dx * dx + dz * dz); if (L < 1e-9) return false;
-  var d = [dx / L, 0, dz / L], reach = L + rad, hit = false;
-  var hs = [-.35 * S * 1.7, 0, .0]; void hs;
-  var ys = [y - .55 * S, y + .1 * S];
-  for (var q = 0; q < ys.length && !hit; q++) {
-    var o = [x, ys[q], z];
-    for (var s = 0; s <= 1 && !hit; s++) {
-      var px = x + d[0] * reach * s, pz = z + d[2] * reach * s, c = cellAt(px, pz); if (!c) continue;
-      for (var i = 0; i < c.length; i++) { var t = c[i]; if (t.floor) continue; var r = rayTri(o, d, t, reach); if (r >= 0) { hit = true; break; } }
-    }
-  }
-  return hit;
-}
-
-function respawn(){
-  if (!st) return;
-  var b0 = st.bmin, b1 = st.bmax, cx = (b0[0] + b1[0]) / 2, cz = (b0[2] + b1[2]) / 2, found = false;
-  // procura um ponto com chão perto do centro, em espiral
-  for (var r = 0; r < 40 && !found; r++) for (var a = 0; a < 12 && !found; a++) {
-    var x = cx + Math.cos(a / 12 * 6.283) * r * CELL, z = cz + Math.sin(a / 12 * 6.283) * r * CELL;
-    var g = groundY(x, b0[1] + 1.4 * S, z);
-    if (g > -1e8) { cam.x = x; cam.z = z; cam.y = g + 1.65 * S; found = true; }
-  }
-  if (!found) { cam.x = cx; cam.z = cz; cam.y = (b0[1] + b1[1]) / 2; }
-  cam.yaw = 0; cam.pitch = 0; cam.vy = 0;
-}
-
-/* ---------- matrizes ---------- */
-function persp(fov, asp, n, f){
-  var t = 1 / Math.tan(fov / 2), m = new Float32Array(16);
-  m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f); return m;
-}
-function viewM(){
-  var cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-  var f = [sy * cp, sp, -cy * cp], r = [cy, 0, sy], u = [-sy * sp, cp, cy * sp];
-  // r × f = u (dir. direita); monta lookAt
-  var m = new Float32Array(16);
-  m[0] = r[0]; m[4] = r[1]; m[8] = r[2];
-  m[1] = u[0]; m[5] = u[1]; m[9] = u[2];
-  m[2] = -f[0]; m[6] = -f[1]; m[10] = -f[2];
-  m[12] = -(r[0] * cam.x + r[1] * cam.y + r[2] * cam.z); m[13] = -(u[0] * cam.x + u[1] * cam.y + u[2] * cam.z); m[14] = (f[0] * cam.x + f[1] * cam.y + f[2] * cam.z);
-  m[15] = 1; return m;
-}
-
-/* ---------- loop ---------- */
-function pads(){
-  var out = { lx:0, ly:0, rx:0, ry:0, lt:0, rt:0, pressed:[], any:false };
-  var gps = navigator.getGamepads ? navigator.getGamepads() : [];
-  for (var i = 0; i < gps.length; i++) {
-    var g = gps[i]; if (!g || !g.connected) continue;
-    var dz = function(v){ return Math.abs(v) < .18 ? 0 : v; };
-    out.lx = dz(g.axes[0] || 0); out.ly = dz(g.axes[1] || 0); out.rx = dz(g.axes[2] || 0); out.ry = dz(g.axes[3] || 0);
-    out.a = !!(g.buttons[0] && g.buttons[0].pressed); out.x = !!(g.buttons[2] && g.buttons[2].pressed); out.lt = g.buttons[6] ? g.buttons[6].value : 0; out.rt = g.buttons[7] ? g.buttons[7].value : 0;
-    var prev = padPrev[i] || [];
-    for (var b = 0; b < g.buttons.length; b++) { var pr = g.buttons[b].pressed; if (pr && !prev[b]) out.pressed.push(b); prev[b] = pr; }
-    padPrev[i] = prev; out.any = true; break;
-  }
-  return out;
-}
-function frame(t){
-  if (!open) return;
-  raf = requestAnimationFrame(frame);
-  var dt = Math.min(.05, (t - lastT) / 1000 || .016); lastT = t;
-  var P = pads();
-  P.pressed.forEach(function(b){
-    if (b === 1) close();                         // B
-    else if (b === 4) cam.fly = !cam.fly;         // LB
-    else if (b === 3) showHud = !showHud;         // Y
-    else if (b === 8 || b === 9) { }              // select/start: nada
-    else if (b === 5) newGame();                  // RB
-    else if (b === 2 && !cam.fly) reload();       // X
-  });
-  if (!open) return;
-  if (!st) return;
-  var turn = 2.3 * dt;
-  cam.yaw += look.dx * .0024 + P.rx * turn; cam.pitch -= look.dy * .0024 + P.ry * turn; look.dx = look.dy = 0;
-  cam.pitch = Math.max(-1.5, Math.min(1.5, cam.pitch));
-  if (keys.ArrowLeft) cam.yaw -= turn; if (keys.ArrowRight) cam.yaw += turn;
-  if (st) {
-    var fw = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - P.ly - (keys.ty || 0);
-    var sd = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + P.lx + (keys.tx || 0);
-    var l = Math.sqrt(fw * fw + sd * sd); if (l > 1) { fw /= l; sd /= l; }
-    var run = keys.ShiftLeft || keys.ShiftRight || P.lt > .5 ? 1.9 : 1;
-    var sp = (cam.fly ? 9 : 4.2) * S * run * (cam.fly ? 1.6 : 1);
-    var cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
-    var mx = (sy * fw + cy * sd) * sp * dt, mz = (-cy * fw + sy * sd) * sp * dt;
-    if (cam.fly) {
-      cam.x += mx; cam.z += mz; cam.y += Math.sin(cam.pitch) * fw * sp * dt;
-      cam.y += ((keys.Space || keys.tup || P.a ? 1 : 0) - (keys.ControlLeft || keys.KeyC || keys.tdown || (cam.fly && P.x) ? 1 : 0)) * sp * .6 * dt;
-    } else {
-      var rad = .35 * S;
-      if (!blocked(cam.x, cam.y, cam.z, mx, 0, rad)) cam.x += mx;
-      if (!blocked(cam.x, cam.y, cam.z, 0, mz, rad)) cam.z += mz;
-      var eye = 1.65 * S, g = groundY(cam.x, cam.y - eye + .6 * S, cam.z);
-      var want = g > -1e8 ? g + eye : null;
-      if (want == null) { cam.vy -= 20 * S * dt; cam.y += cam.vy * dt; if (cam.y < st.bmin[1] - 30 * S) respawn(); }
-      else if (cam.y > want + .02 * S) { cam.vy -= 20 * S * dt; cam.y = Math.max(want, cam.y + cam.vy * dt); if (cam.y === want) cam.vy = 0; }
-      else { cam.y += (want - cam.y) * Math.min(1, dt * 18); cam.vy = 0; if ((keys.Space) && false) cam.vy = 0; }
-    }
-  }
-  gameTick(dt, P);
-  draw();
-  hudGame();
-  if (showHud) {
-    hud.style.display = 'block';
-    hud.textContent = 'GM CAR PARK · ' + (cam.fly ? T('VOO', 'FLY') : T('ANDANDO', 'WALK')) + '\n' +
-      T('WASD mover · mouse olhar · CLIQUE atira · Q recarrega · Shift corre · F voa · T recomeça · H esconde · Esc sai', 'WASD move · mouse look · CLICK shoots · Q reload · Shift run · F fly · T restart · H hide · Esc exit') + '\n' +
-      T('Controle: analógicos mover/olhar · RT atira · LT corre · X recarrega · LB voa · RB recomeça · Y esconde · B sai', 'Pad: sticks move/look · RT shoot · LT run · X reload · LB fly · RB restart · Y hide · B exit');
-  } else hud.style.display = 'none';
-}
-function draw(){
-  var G = st.G, w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var pw = Math.max(2, Math.round(w * dpr * (window.DZ_CONSOLE ? .75 : 1))), ph = Math.max(2, Math.round(h * dpr * (window.DZ_CONSOLE ? .75 : 1)));
-  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
-  gl.viewport(0, 0, cv.width, cv.height);
-  gl.clearColor(.05, .06, .07, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
-  gl.useProgram(G.prog);
-  var vp = mul(persp(1.2, cv.width / cv.height, .05 * S, 400 * S), viewM());
-  gl.uniformMatrix4fv(G.uVP, false, vp); gl.uniform1f(G.uFog, 1 / (140 * S)); gl.uniform1i(G.uTex, 0);
-  var last = null;
-  for (var i = 0; i < st.draws.length; i++) {
-    var d = st.draws[i];
-    gl.uniformMatrix4fv(G.uM, false, d.m); gl.uniformMatrix3fv(G.uNM, false, d.nm);
-    gl.uniform1f(G.uHas, d.tex ? 1 : 0); gl.uniform3f(G.uCol, d.col[0], d.col[1], d.col[2]);
-    if (d.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, d.tex); }
-    bind(G.aP, d.ap, 3); bind(G.aN, d.an, 3); bind(G.aT, d.at, 2);
-    var iv = st.bvs[d.ai.bufferView]; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iv.b);
-    gl.drawElements(gl.TRIANGLES, d.ai.count, gl.UNSIGNED_INT, d.ai.byteOffset || 0);
-  }
-  void last;
-  drawZombies(G);
-}
-function bind(loc, acc, n){
-  if (loc < 0) return; var v = st.bvs[acc.bufferView];
-  gl.bindBuffer(gl.ARRAY_BUFFER, v.b); gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, n, gl.FLOAT, false, v.stride, acc.byteOffset || 0);
-}
-
-/* ---------- jogo dentro do mapa: zumbis, tiro, ondas ---------- */
-var G3 = { hp:100, score:0, wave:0, zs:[], ammo:30, mag:30, reloadT:0, fireT:0, over:false, toSpawn:0, spawnT:0, flash:0, waveT:0, t:0, kills:0, msg:'', msgT:0 };
-var cube = null;
-function rnd(a, b){ return a + Math.random() * (b - a); }
-function newGame(){
-  G3.hp = 100; G3.score = 0; G3.wave = 0; G3.zs = []; G3.ammo = G3.mag; G3.reloadT = 0; G3.over = false; G3.kills = 0; G3.flash = 0;
-  respawn(); nextWave();
-}
-function nextWave(){
-  G3.wave++; G3.toSpawn = 4 + G3.wave * 3; G3.spawnT = 1.5;
-  G3.msg = T('ONDA ', 'WAVE ') + G3.wave; G3.msgT = 2.5; G3.hp = Math.min(100, G3.hp + 25);
-}
-function reload(){ if (G3.over || G3.reloadT > 0 || G3.ammo >= G3.mag) return; G3.reloadT = 1.5; }
-function spawnZ(){
-  if (!st) return;
-  var b0 = st.bmin, b1 = st.bmax, fl = cam.y - 1.65 * S;
-  for (var i = 0; i < 60; i++) {
-    var x = rnd(b0[0], b1[0]), z = rnd(b0[2], b1[2]), g = groundY(x, b0[1] + 1.4 * S, z);
-    if (g < -1e8) continue;
-    var dx = x - cam.x, dz = z - cam.z, d = Math.sqrt(dx * dx + dz * dz);
-    if (d < 12 * S || d > 70 * S) continue;
-    if (i < 45 && Math.abs(g - fl) > 1.5 * S) continue;
-    G3.zs.push({ x:x, y:g, z:z, hp:100 + G3.wave * 12, sp:Math.min(3.4, 1.5 + G3.wave * .12 + Math.random() * .4) * S, atk:0, ph:Math.random() * 6, yaw:0, hurt:0 });
-    return;
-  }
-}
-function rayWorld(o, d, maxT){
-  var best = maxT, seen = {}, step = CELL * .5;
-  for (var t = 0; t <= maxT; t += step) {
-    var px = o[0] + d[0] * t, pz = o[2] + d[2] * t, cx = Math.floor((px - gx0) / CELL), cz = Math.floor((pz - gz0) / CELL), k = cz * gw + cx;
-    if (cx < 0 || cz < 0 || cx >= gw || cz >= gh || seen[k]) continue; seen[k] = 1;
-    var c = grid[k]; if (!c) continue;
-    for (var i = 0; i < c.length; i++) { var r = rayTri(o, d, c[i], best); if (r >= 0 && r < best) best = r; }
-  }
-  return best;
-}
-function shoot(){
-  var cp = Math.cos(cam.pitch), d = [Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), -Math.cos(cam.yaw) * cp], o = [cam.x, cam.y, cam.z];
-  var wall = rayWorld(o, d, 80 * S), bz = null, bt = wall;
-  G3.zs.forEach(function(z){
-    var h = .35 * S, lo = [z.x - h, z.y, z.z - h], hi = [z.x + h, z.y + 1.8 * S, z.z + h], t0 = 0, t1 = bt, ok = true;
-    for (var a = 0; a < 3; a++) {
-      if (Math.abs(d[a]) < 1e-9) { if (o[a] < lo[a] || o[a] > hi[a]) ok = false; }
-      else { var u = (lo[a] - o[a]) / d[a], v = (hi[a] - o[a]) / d[a]; if (u > v) { var q = u; u = v; v = q; } if (u > t0) t0 = u; if (v < t1) t1 = v; if (t0 > t1) ok = false; }
-    }
-    if (ok && t0 < bt) { bt = t0; bz = z; bz._hy = o[1] + d[1] * t0 - z.y; }
-  });
-  if (bz) {
-    var dm = bz._hy > 1.45 * S ? 70 : 34; bz.hp -= dm; bz.hurt = .12;
-    if (bz.hp <= 0) { G3.zs.splice(G3.zs.indexOf(bz), 1); G3.kills++; G3.score += bz._hy > 1.45 * S ? 150 : 100; }
-  }
-}
-function gameTick(dt, P){
-  G3.t += dt; if (G3.msgT > 0) G3.msgT -= dt; if (G3.flash > 0) G3.flash -= dt * 1.6;
-  if (G3.over) { if (P.a && cam.fly === false && false) newGame(); return; }
-  if (G3.reloadT > 0) { G3.reloadT -= dt; if (G3.reloadT <= 0) G3.ammo = G3.mag; }
-  if (G3.fireT > 0) G3.fireT -= dt;
-  var fire = keys.Mouse && document.pointerLockElement === cv || keys.KeyJ || keys.tfire || P.rt > .5;
-  if (fire && G3.fireT <= 0 && G3.reloadT <= 0) {
-    if (G3.ammo > 0) { G3.ammo--; G3.fireT = .11; shoot(); cam.pitch += .004; if (G3.ammo === 0) reload(); }
-    else reload();
-  }
-  if (G3.toSpawn > 0 && G3.zs.length < 14) { G3.spawnT -= dt; if (G3.spawnT <= 0) { spawnZ(); G3.toSpawn--; G3.spawnT = Math.max(.5, 2 - G3.wave * .1); } }
-  else if (G3.toSpawn <= 0 && G3.zs.length === 0) { G3.waveT += dt; if (G3.waveT > 3) { G3.waveT = 0; nextWave(); } }
-  var rad = .3 * S;
-  for (var i = G3.zs.length - 1; i >= 0; i--) {
-    var z = G3.zs[i], dx = cam.x - z.x, dz = cam.z - z.z, d = Math.sqrt(dx * dx + dz * dz) || 1;
-    if (z.hurt > 0) z.hurt -= dt;
-    z.yaw = Math.atan2(dx, dz); z.ph += dt * 6;
-    if (d > 1.0 * S) {
-      var ux = dx / d, uz = dz / d, mx = ux * z.sp * dt, mz = uz * z.sp * dt, ey = z.y + 1.65 * S, mv = false;
-      if (!blocked(z.x, ey, z.z, mx, 0, rad)) { z.x += mx; mv = true; }
-      if (!blocked(z.x, ey, z.z, 0, mz, rad)) { z.z += mz; mv = true; }
-      if (!mv) { var sx = -uz * z.sp * dt * (i % 2 ? 1 : -1), sz = ux * z.sp * dt * (i % 2 ? 1 : -1); if (!blocked(z.x, ey, z.z, sx, sz, rad)) { z.x += sx; z.z += sz; } }
-    }
-    var g = groundY(z.x, z.y + .6 * S, z.z);
-    if (g > -1e8) z.y += (g - z.y) * Math.min(1, dt * 14); else { z.y -= 9 * S * dt; if (z.y < st.bmin[1] - 25 * S) { G3.zs.splice(i, 1); G3.toSpawn++; continue; } }
-    if (d < 1.2 * S && Math.abs(cam.y - 1.65 * S - z.y) < 1.4 * S) {
-      z.atk -= dt;
-      if (z.atk <= 0) { z.atk = .9; G3.hp -= 8 + G3.wave; G3.flash = .5; if (G3.hp <= 0) { G3.hp = 0; G3.over = true; } }
-    } else z.atk = Math.min(z.atk, .3);
-  }
-}
-function hudGame(){
-  var st2 = document.getElementById('gmStat'), big = document.getElementById('gmBig'), fl = document.getElementById('gmFlash');
-  st2.textContent = '♥ ' + Math.round(G3.hp) + '   ' + (G3.reloadT > 0 ? T('RECARREGANDO...', 'RELOADING...') : '⁍ ' + G3.ammo + '/' + G3.mag) + '   ' + T('ONDA ', 'WAVE ') + G3.wave + '   ' + T('ZUMBIS ', 'ZOMBIES ') + (G3.zs.length + G3.toSpawn) + '   ' + T('PONTOS ', 'SCORE ') + G3.score;
-  big.textContent = G3.over ? T('VOCÊ MORREU\nOnda ', 'YOU DIED\nWave ') + G3.wave + ' · ' + G3.score + T(' pontos\nT ou RB para recomeçar', ' pts\nT or RB to restart') : (G3.msgT > 0 ? G3.msg : '');
-  fl.style.opacity = G3.over ? .35 : Math.max(0, Math.min(.5, G3.flash));
-}
-function initCube(){
-  var f = [[0,0,1,[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],[0,0,-1,[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]],[1,0,0,[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]],[-1,0,0,[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]],[0,1,0,[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],[0,-1,0,[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]];
-  var v = [];
-  f.forEach(function(q){ [0,1,2,0,2,3].forEach(function(i){ var p = q[3 + i]; v.push(p[0] * .5, p[1] * .5, p[2] * .5, q[0], q[1], q[2]); }); });
-  var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
-  cube = b;
-}
-function box(Gp, bx, by, bz, yaw, ox, oy, oz, sx, sy, sz, col, tint){
-  var c = Math.cos(yaw), s = Math.sin(yaw);
-  var m = new Float32Array([c * sx, 0, -s * sx, 0, 0, sy, 0, 0, s * sz, 0, c * sz, 0, bx + c * ox + s * oz, by + oy, bz - s * ox + c * oz, 1]);
-  gl.uniformMatrix4fv(Gp.uM, false, m); gl.uniformMatrix3fv(Gp.uNM, false, new Float32Array([c, 0, -s, 0, 1, 0, s, 0, c]));
-  gl.uniform3f(Gp.uCol, col[0] + tint, col[1] + tint * .3, col[2] + tint * .3); gl.drawArrays(gl.TRIANGLES, 0, 36);
-}
-function drawZombies(Gp){
-  if (!G3.zs.length) return;
-  if (!cube) initCube();
-  gl.uniform1f(Gp.uHas, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, cube);
-  gl.enableVertexAttribArray(Gp.aP); gl.vertexAttribPointer(Gp.aP, 3, gl.FLOAT, false, 24, 0);
-  gl.enableVertexAttribArray(Gp.aN); gl.vertexAttribPointer(Gp.aN, 3, gl.FLOAT, false, 24, 12);
-  if (Gp.aT >= 0) { gl.disableVertexAttribArray(Gp.aT); gl.vertexAttrib2f(Gp.aT, 0, 0); }
-  var k = S;
-  G3.zs.forEach(function(z){
-    var tn = z.hurt > 0 ? .5 : 0, sw = Math.sin(z.ph) * .18 * k, y = z.yaw;
-    box(Gp, z.x, z.y, z.z, y, -.12 * k, .4 * k, sw, .2 * k, .8 * k, .22 * k, [.16, .2, .4], tn);
-    box(Gp, z.x, z.y, z.z, y, .12 * k, .4 * k, -sw, .2 * k, .8 * k, .22 * k, [.16, .2, .4], tn);
-    box(Gp, z.x, z.y, z.z, y, 0, 1.12 * k, 0, .52 * k, .66 * k, .28 * k, [.36, .42, .3], tn);
-    box(Gp, z.x, z.y, z.z, y, -.34 * k, 1.3 * k, .3 * k, .14 * k, .14 * k, .62 * k, [.3, .5, .28], tn);
-    box(Gp, z.x, z.y, z.z, y, .34 * k, 1.3 * k, .3 * k, .14 * k, .14 * k, .62 * k, [.3, .5, .28], tn);
-    box(Gp, z.x, z.y, z.z, y, 0, 1.64 * k, 0, .3 * k, .3 * k, .3 * k, [.34, .52, .3], tn);
-    box(Gp, z.x, z.y, z.z, y, -.07 * k, 1.68 * k, .16 * k, .06 * k, .06 * k, .04 * k, [.9, .1, .1], 0);
-    box(Gp, z.x, z.y, z.z, y, .07 * k, 1.68 * k, .16 * k, .06 * k, .06 * k, .04 * k, [.9, .1, .1], 0);
-  });
-}
-
-function openMap(){
-  if (!ov) { css(); build(); }
-  var sm = document.getElementById('settingsModal');
-  settingsWasOpen = !!(sm && sm.style.display !== 'none' && sm.style.display !== '');
-  if (sm) sm.style.display = 'none';
-  ov.style.display = 'block'; open = true; window.dzGmOpen = true;
-  keys = {}; look.dx = look.dy = 0; lastT = performance.now(); padPrev = [];
-  try { document.exitPointerLock(); } catch(e){}
-  if (!st && !loading) { msg.style.display = 'flex'; msg.querySelector('#gmBarW').style.display = ''; try { load(); } catch(e){ msg.firstChild.textContent = 'WebGL: ' + e.message; } }
-  cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
-}
-function close(){
-  if (!open) return;
-  open = false; window.dzGmOpen = false; cancelAnimationFrame(raf);
-  try { document.exitPointerLock(); } catch(e){}
-  ov.style.display = 'none';
-  var sm = document.getElementById('settingsModal');
-  if (sm && settingsWasOpen) sm.style.display = 'flex';
-}
-window.dzGm3d = { g3: G3, spawn: spawnZ, tick: function(d){ gameTick(d, {rt:0,lt:0}); }, open: openMap, close: close, state: function(){ return { st: !!st, cam: cam, S: S, bmin: st && st.bmin, bmax: st && st.bmax }; }, cam: cam, keys: keys };
-
-function wire(){
-  var g = document.getElementById('dbgGoMapBtn'); if (!g || document.getElementById('dbgGm3dBtn')) return;
-  var b = document.createElement('button'); b.type = 'button'; b.id = 'dbgGm3dBtn'; b.className = 'btn btn-secondary';
-  b.style.cssText = 'width:100%;margin-top:6px;border-color:#39ff14;color:#39ff14;';
-  b.textContent = T('MAPA 3D: GM CAR PARK (ESTACIONAMENTO)', '3D MAP: GM CAR PARK (PARKING GARAGE)');
-  b.addEventListener('click', openMap);
-  var t = document.getElementById('dbgTestLevelBtn'); (t || g).insertAdjacentElement('afterend', b);
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
-})();
-
 </script>
 
 <script id="dzCharGfxScript">
