@@ -34403,7 +34403,7 @@ function readAcc(g, bin, i){
 /* ---------- configuração por personagem ---------- */
 var DEF = {};
 DEF.sonic = { head: /^Head_M/, feet: [/^Ankle_L/, /^Ankle_R/], toes: [/^Toes_L/, /^Toes_R/], H: 1.2, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'idle_breathe', yaw0: 0, ballGroup: 'ball', maxTex: 512, lockRoot: null };
-DEF.mario = { head: /^mixamorig:Head_06/, feet: [/LeftFoot/, /RightFoot/], toes: [/LeftToeBase/, /RightToeBase/], H: 1.12, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'Wait', yaw0: 0, lockRoot: null };
+DEF.mario = { head: /^Head$/, feet: [/^FootL$/, /^FootR$/], toes: [/^ToeL$/, /^ToeR$/], H: 1.12, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'Wait', yaw0: 0, lockRoot: null, blink: { clip: 'Blink', min: 2.0, max: 5.0 } };
 
 function load(key, url){
   var C = CH[key]; if (!C) C = CH[key] = { def: DEF[key], loaded: false, failed: false, loading: null };
@@ -34647,6 +34647,17 @@ function render(key, px, P){
   if (P.clipT != null && an.clip) an.t = P.clipT % (an.clip.dur || 1);
   var ball = !!ctl.ball;
   setPose(C, an.clip, an.t, an.prev, an.pt, an.fade);
+  // piscar: o clipe 'Blink' do modelo (só pálpebras) é tocado por cima de qualquer animação, a cada 2-5 s (às vezes piscada dupla)
+  var bdef = C.def.blink, bclip = bdef && C.clips[bdef.clip];
+  if (bclip) {
+    var bk = C.blink || (C.blink = { next: now + 1 + Math.random() * 2, t: -1, dbl: false });
+    if (bk.t < 0 && now >= bk.next) { bk.t = 0; bk.dbl = Math.random() < 0.18; }
+    if (bk.t >= 0) {
+      bk.t += dt;
+      if (bk.t >= bclip.dur) { if (bk.dbl) { bk.dbl = false; bk.t = 0; } else { bk.t = -1; bk.next = now + bdef.min + Math.random() * (bdef.max - bdef.min); } }
+      if (bk.t >= 0) sampleClip(C, bclip, bk.t, C.T, C.R, C.S);
+    }
+  }
   skinAll(C, null);
   gl.viewport(0, 0, px, px);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
