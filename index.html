@@ -1472,8 +1472,6 @@ body.fx-crt #crtOverlay{opacity:.6;}
 .set-sec.dbg-acc::after{content:'\25BE';font-size:14px;opacity:.8;}
 .set-sec.dbg-acc.closed::after{content:'\25B8';}
 .dbg-body.closed{display:none;}
-#debugSection .dbg-body input,#debugSection .dbg-body select,#debugSection .dbg-body button{scroll-margin-top:110px;}
-.set-sec.dbg-acc:focus-visible{outline:2px solid #39ff14;outline-offset:-2px;}
 .set-sec.dbg-acc{scroll-margin-top:96px;}
 .dbg-hide{display:none!important;}
 .set-hint{margin-top:6px;font-size:11px;line-height:1.4;letter-spacing:.3px;color:#8f8f8f;}
@@ -2179,6 +2177,13 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
         <option value="88">PONTES_DA_MORTE</option>
         <option value="89">SURF_VELOCIDADE</option>
         <option value="90">ILHAS_NO_CEU</option>
+        <option value="91">BHOP_ESCADA</option>
+        <option value="92">PARKOUR_TELHADOS</option>
+        <option value="93">SURF_CASCATA</option>
+        <option value="94">SURF_MONTANHA</option>
+        <option value="95">BHOP_ZIGUEZAGUE</option>
+        <option value="96">CORREDOR_DA_MORTE</option>
+        <option value="97">FABRICA_MORTAL</option>
       </select>
     </div>
 
@@ -2651,29 +2656,9 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
           </div>
         </div>
 
-        <div class="set-sec">PERSONAGENS ESPECIAIS</div>
-        <div class="set-hint">Ative o modo e escolha o modelo. O modo só liga ao clicar em APLICAR; o modelo troca na hora. Funciona com o controle (A = marcar / trocar opção).</div>
-        <div class="setting-group">
-          <label class="checkbox-label"><input type="checkbox" id="dbgSonic2"><span>MODO SONIC</span></label>
-          <label for="dbgSonicModel" style="display:block;margin-top:6px;">Modelo do Sonic</label>
-          <select id="dbgSonicModel">
-            <option value="dreamteam">Atual (Sonic Dream Team)</option>
-            <option value="adventure">Sonic Adventure (low poly)</option>
-          </select>
-        </div>
-        <div class="setting-group">
-          <label class="checkbox-label"><input type="checkbox" id="dbgMario2"><span>MODO MARIO</span></label>
-          <label for="dbgMarioModel" style="display:block;margin-top:6px;">Modelo do Mario</label>
-          <select id="dbgMarioModel">
-            <option value="odyssey">Atual (Super Mario Odyssey)</option>
-            <option value="sm64">Super Mario 64</option>
-          </select>
-        </div>
-
         <div class="set-sec" data-i18n="dbgSecPlayer">JOGADOR</div>
         <div class="setting-group">
           <label class="checkbox-label"><input type="checkbox" id="dbgSonic"><span>MODO SONIC (overlay 3ª pessoa · sem armas · pulo 2x homing · tiro boost · R spin dash · F stomp)</span></label>
-          <label class="checkbox-label"><input type="checkbox" id="dbgHyper3D"><span>MODO HYPER 3D (braços + armas 3D · nomes e miniaturas novos · armas sem modelo ficam ocultas)</span></label>
         </div>
         <div class="setting-group">
           <label class="checkbox-label"><input type="checkbox" id="dbgMario"><span>MODO MARIO (overlay 3ª pessoa · sem armas · pulo 1-2-3 · tiro bola de fogo · R giro · F pulo longo / ground pound)</span></label>
@@ -2766,6 +2751,8 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
             <option value="0">Dia / Day 1</option><option value="1">Dia / Day 2</option><option value="2">Dia / Day 3</option><option value="3">Dia / Day 4</option>
             <option value="4">Noite / Night 1</option><option value="5">Noite / Night 2</option>
             <option value="6">Pôr do sol / Sunset 1</option><option value="7">Pôr do sol / Sunset 2</option>
+            <option value="8">Espaço / Space</option><option value="9">Nebulosa / Nebula</option><option value="10">Synthwave</option><option value="11">Buraco negro / Black hole</option>
+            <option value="12">Mundo onírico / Dreamscape</option><option value="13">Aurora</option><option value="14">Inferno</option>
           </select>
         </div>
 
@@ -2827,547 +2814,6 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
   <button id="backToMenuBtn" class="btn btn-secondary" data-i18n="mainMenuBtn">MENU PRINCIPAL</button>
 </div>
 
-
-<!-- ===== HYPER 3D: motor + dados (braços e armas, deflate+base64) ===== -->
-<script id="hyper3dEngine">
-/* ===== HYPER 3D — viewmodel 3D (braços + armas) em WebGL2 próprio, sem bibliotecas =====
- * Uso:  Hyper3D.init(pack)  ->  Hyper3D.createViewmodel(canvas)  ->  vm.setGun(key) / vm.update(dt, ctx) / vm.render()
- *       Hyper3D.thumb(key, w, h)  ->  dataURL (arma de lado, para menus)
- * Convenções: modelo da arma = x frente, y cima, z direita (unidades do pacote Quaternius); espaço de vista = câmera (frente -Z).
- */
-(function(global){
-'use strict';
-const D2R = Math.PI / 180;
-/* ---------- matemática ---------- */
-const v3 = {
-  add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
-  mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
-  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
-  len:a=>Math.hypot(a[0],a[1],a[2]),
-  norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];},
-  lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
-};
-function qmul(a,b){const x1=a[0],y1=a[1],z1=a[2],w1=a[3],x2=b[0],y2=b[1],z2=b[2],w2=b[3];
-  return [w1*x2+x1*w2+y1*z2-z1*y2, w1*y2-x1*z2+y1*w2+z1*x2, w1*z2+x1*y2-y1*x2+z1*w2, w1*w2-x1*x2-y1*y2-z1*z2];}
-function qconj(q){return [-q[0],-q[1],-q[2],q[3]];}
-function qnorm(q){const l=Math.hypot(q[0],q[1],q[2],q[3])||1;return [q[0]/l,q[1]/l,q[2]/l,q[3]/l];}
-function qrot(q,v){const qv=[q[0],q[1],q[2]],w=q[3];const t=v3.mul(v3.cross(qv,v),2);return v3.add(v3.add(v,v3.mul(t,w)),v3.cross(qv,t));}
-function qaxis(ax,ang){const s=Math.sin(ang/2),n=v3.norm(ax);return [n[0]*s,n[1]*s,n[2]*s,Math.cos(ang/2)];}
-function qslerp(a,b,t){
-  let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3]; let bb=b;
-  if(d<0){d=-d;bb=[-b[0],-b[1],-b[2],-b[3]];}
-  if(d>0.9995){return qnorm([a[0]+(bb[0]-a[0])*t,a[1]+(bb[1]-a[1])*t,a[2]+(bb[2]-a[2])*t,a[3]+(bb[3]-a[3])*t]);}
-  const th=Math.acos(d),s=Math.sin(th),w1=Math.sin((1-t)*th)/s,w2=Math.sin(t*th)/s;
-  return [a[0]*w1+bb[0]*w2,a[1]*w1+bb[1]*w2,a[2]*w1+bb[2]*w2,a[3]*w1+bb[3]*w2];
-}
-// base ortonormal (colunas x,y,z) -> quaternion
-function qfromBasis(x,y,z){
-  const m00=x[0],m01=y[0],m02=z[0],m10=x[1],m11=y[1],m12=z[1],m20=x[2],m21=y[2],m22=z[2];
-  const tr=m00+m11+m22; let q;
-  if(tr>0){const s=Math.sqrt(tr+1)*2;q=[(m21-m12)/s,(m02-m20)/s,(m10-m01)/s,0.25*s];}
-  else if(m00>m11&&m00>m22){const s=Math.sqrt(1+m00-m11-m22)*2;q=[0.25*s,(m01+m10)/s,(m02+m20)/s,(m21-m12)/s];}
-  else if(m11>m22){const s=Math.sqrt(1+m11-m00-m22)*2;q=[(m01+m10)/s,0.25*s,(m12+m21)/s,(m02-m20)/s];}
-  else{const s=Math.sqrt(1+m22-m00-m11)*2;q=[(m02+m20)/s,(m12+m21)/s,0.25*s,(m10-m01)/s];}
-  return qnorm(q);
-}
-function qbasis(q){return [qrot(q,[1,0,0]),qrot(q,[0,1,0]),qrot(q,[0,0,1])];}
-// ortonormaliza (d,n) -> base [d, n', d×n']
-function frameDN(d,n){const dd=v3.norm(d);let nn=v3.sub(n,v3.mul(dd,v3.dot(n,dd)));if(v3.len(nn)<1e-5)nn=[0,1,0];nn=v3.norm(nn);return [dd,nn,v3.cross(dd,nn)];}
-// matrizes 4x4 coluna-maior
-function m4(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);}
-function m4mul(a,b,o){o=o||new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
-function m4qt(q,t,s,o){o=o||new Float32Array(16);const x=q[0],y=q[1],z=q[2],w=q[3];s=s||1;
-  o[0]=(1-2*(y*y+z*z))*s;o[1]=2*(x*y+z*w)*s;o[2]=2*(x*z-y*w)*s;o[3]=0;
-  o[4]=2*(x*y-z*w)*s;o[5]=(1-2*(x*x+z*z))*s;o[6]=2*(y*z+x*w)*s;o[7]=0;
-  o[8]=2*(x*z+y*w)*s;o[9]=2*(y*z-x*w)*s;o[10]=(1-2*(x*x+y*y))*s;o[11]=0;
-  o[12]=t[0];o[13]=t[1];o[14]=t[2];o[15]=1;return o;}
-function m4persp(fovy,asp,n,f,o){o=o||new Float32Array(16);const t=1/Math.tan(fovy/2);o.fill(0);o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o;}
-function m4ortho(l,r,b,t,n,f,o){o=o||new Float32Array(16);o.fill(0);o[0]=2/(r-l);o[5]=2/(t-b);o[10]=-2/(f-n);o[12]=-(r+l)/(r-l);o[13]=-(t+b)/(t-b);o[14]=-(f+n)/(f-n);o[15]=1;return o;}
-function m4inv(m){const o=new Float32Array(16),a=m;
-  const a00=a[0],a01=a[1],a02=a[2],a03=a[3],a10=a[4],a11=a[5],a12=a[6],a13=a[7],a20=a[8],a21=a[9],a22=a[10],a23=a[11],a30=a[12],a31=a[13],a32=a[14],a33=a[15];
-  const b00=a00*a11-a01*a10,b01=a00*a12-a02*a10,b02=a00*a13-a03*a10,b03=a01*a12-a02*a11,b04=a01*a13-a03*a11,b05=a02*a13-a03*a12,
-        b06=a20*a31-a21*a30,b07=a20*a32-a22*a30,b08=a20*a33-a23*a30,b09=a21*a32-a22*a31,b10=a21*a33-a23*a31,b11=a22*a33-a23*a32;
-  let d=b00*b11-b01*b10+b02*b09+b03*b08-b04*b07+b05*b06; if(!d)return m4(); d=1/d;
-  o[0]=(a11*b11-a12*b10+a13*b09)*d;o[1]=(a02*b10-a01*b11-a03*b09)*d;o[2]=(a31*b05-a32*b04+a33*b03)*d;o[3]=(a22*b04-a21*b05-a23*b03)*d;
-  o[4]=(a12*b08-a10*b11-a13*b07)*d;o[5]=(a00*b11-a02*b08+a03*b07)*d;o[6]=(a32*b02-a30*b05-a33*b01)*d;o[7]=(a20*b05-a22*b02+a23*b01)*d;
-  o[8]=(a10*b10-a11*b08+a13*b06)*d;o[9]=(a01*b08-a00*b10-a03*b06)*d;o[10]=(a30*b04-a31*b02+a33*b00)*d;o[11]=(a21*b02-a20*b04-a23*b00)*d;
-  o[12]=(a11*b07-a10*b09-a12*b06)*d;o[13]=(a00*b09-a01*b07+a02*b06)*d;o[14]=(a31*b01-a30*b03-a32*b00)*d;o[15]=(a20*b03-a21*b01+a22*b00)*d;return o;}
-function m4pt(m,p){return [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];}
-function m4dir(m,p){return [m[0]*p[0]+m[4]*p[1]+m[8]*p[2],m[1]*p[0]+m[5]*p[1]+m[9]*p[2],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]];}
-function m4q(m){return qfromBasis([m[0],m[1],m[2]],[m[4],m[5],m[6]],[m[8],m[9],m[10]]);}
-const clamp=(x,a,b)=>x<a?a:x>b?b:x, sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
-function b64buf(s){const bin=atob(s),n=bin.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=bin.charCodeAt(i);return u.buffer;}
-
-/* ---------- dados ---------- */
-let PACK = null, GUNDEF = {}, ARMS = null;
-const gunCache = {};
-function loadGunMesh(key){
-  if(gunCache[key]) return gunCache[key];
-  const g = PACK.guns[key]; if(!g) return null;
-  const pos16 = new Int16Array(b64buf(g.pos)), mat = new Uint8Array(b64buf(g.mat)), idx = new Uint16Array(b64buf(g.idx));
-  const n = g.n, pos = new Float32Array(n*3), col = new Uint8Array(n*3);
-  for(let i=0;i<n;i++){
-    pos[i*3]=pos16[i*3]*g.q; pos[i*3+1]=pos16[i*3+1]*g.q; pos[i*3+2]=pos16[i*3+2]*g.q;
-    const c=g.pal[mat[i]]; col[i*3]=c[0]; col[i*3+1]=c[1]; col[i*3+2]=c[2];
-  }
-  // ponta do cano: média dos vértices mais à frente (x máx)
-  let xmax=-1e9; for(let i=0;i<n;i++) if(pos[i*3]>xmax) xmax=pos[i*3];
-  let sy=0,sz=0,c=0; for(let i=0;i<n;i++) if(pos[i*3]>xmax-0.06){sy+=pos[i*3+1];sz+=pos[i*3+2];c++;}
-  const m={key,n,ni:g.ni,pos,col,idx,bb:g.bb,muzzle:[xmax,sy/c,sz/c]};
-  gunCache[key]=m; return m;
-}
-function loadArms(){
-  if(ARMS) return ARMS;
-  const a=PACK.arms, nb=a.bones.length;
-  const A={n:a.n,pos:new Float32Array(b64buf(a.pos)),nrm:new Float32Array(b64buf(a.nrm)),uv:new Float32Array(b64buf(a.uv)),
-    jnt:new Uint8Array(b64buf(a.jnt)),wgt:new Float32Array(b64buf(a.wgt)),idx:new Uint16Array(b64buf(a.idx)),
-    nb, bones:a.bones, ibm:new Float32Array(b64buf(a.ibm)), poses:{}, name:{}};
-  a.bones.forEach((b,i)=>A.name[b.n]=i);
-  for(const k in a.poses) A.poses[k]=new Float32Array(b64buf(a.poses[k]));
-  ARMS=A; return A;
-}
-
-/* ---------- esqueleto ---------- */
-function Skel(A){
-  this.A=A; this.nb=A.nb; this.wq=new Array(A.nb); this.wp=new Array(A.nb); this.lt=new Array(A.nb); this.lq=new Array(A.nb);
-}
-Skel.prototype.setPose=function(pose){ // pose: Float32Array nb*10
-  for(let i=0;i<this.nb;i++){this.lt[i]=[pose[i*10],pose[i*10+1],pose[i*10+2]];this.lq[i]=[pose[i*10+3],pose[i*10+4],pose[i*10+5],pose[i*10+6]];}
-};
-Skel.prototype.fk=function(from){
-  const B=this.A.bones;
-  for(let i=from||0;i<this.nb;i++){
-    const p=B[i].p;
-    if(p<0){this.wq[i]=this.lq[i];this.wp[i]=this.lt[i];}
-    else{this.wq[i]=qmul(this.wq[p],this.lq[i]);this.wp[i]=v3.add(this.wp[p],qrot(this.wq[p],this.lt[i]));}
-  }
-};
-// índices dos ossos por lado
-const FING=['index','middle','ring','pinky','thumb'];
-function armIdx(A,side){
-  const S=side, n=(s)=>A.name[s+'.'+S];
-  const o={shoulder:n('shoulder'),upper:n('upper_arm'),fore:n('forearm'),hand:n('hand'),palm:[n('palm.01'),n('palm.02'),n('palm.03'),n('palm.04')],f:[]};
-  const nm=['f_index','f_middle','f_ring','f_pinky','thumb'];
-  for(let f=0;f<5;f++) o.f.push([A.name[nm[f]+'.01.'+S],A.name[nm[f]+'.02.'+S],A.name[nm[f]+'.03.'+S]]);
-  return o;
-}
-
-/* ---------- parâmetros de pose das armas (unidades do modelo) ---------- */
-const CAT_DEF = {
-  pistol:  {rg:[0.28,0.10,0.10], lg:[0.40,0.02,-0.10], lmode:'wrap',  place:[0.15,-0.11,-0.42], kick:1.0, scale:1.45},
-  revolver:{rg:[0.20,0.05,0.10], lg:[0.30,0.00,-0.10], lmode:'wrap',  place:[0.15,-0.11,-0.42], kick:1.4, scale:1.4},
-  smg:     {rg:[0.30,0.10,0.10], lg:[1.40,-0.35,0.0],  lmode:'under', place:[0.16,-0.13,-0.43], kick:0.7, scale:1.15},
-  rifle:   {rg:[0.30,0.10,0.10], lg:[1.80,-0.30,0.0],  lmode:'under', place:[0.17,-0.14,-0.45], kick:0.8, scale:1.0},
-  shotgun: {rg:[0.30,0.05,0.10], lg:[2.00,-0.30,0.0],  lmode:'under', place:[0.17,-0.14,-0.45], kick:1.4, scale:1.0},
-  sniper:  {rg:[0.30,0.05,0.10], lg:[2.20,-0.25,0.0],  lmode:'under', place:[0.18,-0.14,-0.46], kick:1.5, scale:1.0}
-};
-function gunDef(key){ // junta categoria + ajustes por arma
-  const e=GUNDEF[key]||{}; const c=CAT_DEF[e.cat||'rifle'];
-  const o=Object.assign({},c,e); return o;
-}
-
-/* ---------- GL ---------- */
-const VS_ARMS=`#version 300 es
-in vec3 aPos; in vec3 aNrm; in vec2 aUV; uniform mat4 uMV; uniform mat4 uP;
-out vec3 vN; out vec2 vUV; out vec3 vPos;
-void main(){ vec4 p=uMV*vec4(aPos,1.0); vPos=p.xyz; vN=mat3(uMV)*aNrm; vUV=aUV; gl_Position=uP*p; }`;
-const FS_ARMS=`#version 300 es
-precision mediump float; in vec3 vN; in vec2 vUV; in vec3 vPos; uniform sampler2D uTex; uniform vec3 uTint; out vec4 o;
-void main(){ vec3 n=normalize(vN); vec3 L=normalize(vec3(-0.35,0.7,0.65));
-  float d=max(dot(n,L),0.0); vec3 c=texture(uTex,vUV).rgb;
-  float rim=pow(1.0-max(dot(n,normalize(-vPos)),0.0),3.0)*0.12;
-  o=vec4(c*(0.5+0.62*d)*uTint+rim,1.0); }`;
-const VS_GUN=`#version 300 es
-in vec3 aPos; in vec3 aCol; uniform mat4 uMV; uniform mat4 uP; out vec3 vC; out vec3 vPos;
-void main(){ vec4 p=uMV*vec4(aPos,1.0); vPos=p.xyz; vC=aCol; gl_Position=uP*p; }`;
-const FS_GUN=`#version 300 es
-precision mediump float; in vec3 vC; in vec3 vPos; uniform vec3 uTint; uniform float uFlash; out vec4 o;
-void main(){ vec3 n=normalize(cross(dFdx(vPos),dFdy(vPos))); vec3 L=normalize(vec3(-0.35,0.7,0.65));
-  float d=max(dot(n,L),0.0); vec3 V=normalize(-vPos); vec3 H=normalize(L+V);
-  float sp=pow(max(dot(n,H),0.0),28.0)*0.22; float rim=pow(1.0-max(dot(n,V),0.0),3.0)*0.10;
-  vec3 c=vC*(0.55+0.7*d)*uTint+sp+rim; c+=vec3(1.0,0.75,0.35)*uFlash*0.25; o=vec4(c,1.0); }`;
-const VS_FX=`#version 300 es
-in vec2 aQ; uniform mat4 uMV; uniform mat4 uP; uniform float uSize; uniform float uRot; out vec2 vUV;
-void main(){ float c=cos(uRot),s=sin(uRot); vec2 q=vec2(aQ.x*c-aQ.y*s,aQ.x*s+aQ.y*c)*uSize; vec4 p=uMV*vec4(0.0,0.0,0.0,1.0); p.xy+=q; vUV=aQ*0.5+0.5; gl_Position=uP*p; }`;
-const FS_FX=`#version 300 es
-precision mediump float; in vec2 vUV; uniform sampler2D uTex; uniform float uA; out vec4 o;
-void main(){ vec4 t=texture(uTex,vUV); o=vec4(t.rgb*uA,t.a*uA); }`;
-function mkShader(gl,t,s){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh;}
-function mkProg(gl,vs,fs){const p=gl.createProgram();gl.attachShader(p,mkShader(gl,gl.VERTEX_SHADER,vs));gl.attachShader(p,mkShader(gl,gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
-  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
-  const u={},na=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<na;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name);}return {p,u};}
-
-function flashTexture(){
-  const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
-  const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,230,1)');g.addColorStop(0.25,'rgba(255,200,90,0.95)');g.addColorStop(0.6,'rgba(255,120,20,0.35)');g.addColorStop(1,'rgba(255,80,0,0)');
-  x.fillStyle=g;x.fillRect(0,0,64,64);
-  x.globalCompositeOperation='lighter';x.fillStyle='rgba(255,230,160,0.9)';
-  for(let i=0;i<6;i++){x.save();x.translate(32,32);x.rotate(i*Math.PI/3);x.beginPath();x.moveTo(0,-2);x.lineTo(30,0);x.lineTo(0,2);x.fill();x.restore();}
-  return c;
-}
-
-/* contexto GL com tudo que o viewmodel e a miniatura precisam */
-function Renderer(canvas,opts){
-  const gl=canvas.getContext('webgl2',Object.assign({alpha:true,premultipliedAlpha:true,antialias:true,depth:true,stencil:false,preserveDrawingBuffer:false},opts||{}));
-  if(!gl) throw new Error('WebGL2 indisponivel');
-  this.gl=gl; this.canvas=canvas;
-  this.pArms=mkProg(gl,VS_ARMS,FS_ARMS); this.pGun=mkProg(gl,VS_GUN,FS_GUN); this.pFx=mkProg(gl,VS_FX,FS_FX);
-  const A=loadArms(); this.A=A;
-  // malha dos braços (dinâmica, skin na CPU)
-  this.armVBO=gl.createBuffer(); this.armVerts=new Float32Array(A.n*8);
-  this.armIBO=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.armIBO); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,A.idx,gl.STATIC_DRAW);
-  gl.bindBuffer(gl.ARRAY_BUFFER,this.armVBO); gl.bufferData(gl.ARRAY_BUFFER,this.armVerts.byteLength,gl.DYNAMIC_DRAW);
-  this.armVAO=gl.createVertexArray(); gl.bindVertexArray(this.armVAO);
-  gl.bindBuffer(gl.ARRAY_BUFFER,this.armVBO);
-  const la=(p,n,off)=>{const l=gl.getAttribLocation(p.p,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n==='aUV'?2:3,gl.FLOAT,false,32,off);};
-  la(this.pArms,'aPos',0); la(this.pArms,'aNrm',12); la(this.pArms,'aUV',24);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.armIBO); gl.bindVertexArray(null);
-  // texturas
-  this.tex={}; this.curTex='gloves';
-  const mkTex=(src,name)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([200,160,130,255]));
-    const im=new Image();im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);this.texReady=(this.texReady||0)+1;};
-    im.src=src;gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);this.tex[name]=t;};
-  for(const k in PACK.arms.tex) mkTex(PACK.arms.tex[k],k);
-  // flash
-  this.flashTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.flashTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,flashTexture());
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  this.quadVBO=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.quadVBO);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  this.gunGL={};
-  this.P=m4(); this.tint=[1,1,1];
-}
-Renderer.prototype.gunBuf=function(key){
-  if(this.gunGL[key]) return this.gunGL[key];
-  const gl=this.gl,m=loadGunMesh(key); if(!m) return null;
-  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
-  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,m.pos,gl.STATIC_DRAW);
-  let l=gl.getAttribLocation(this.pGun.p,'aPos');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,0,0);
-  const cb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,cb);gl.bufferData(gl.ARRAY_BUFFER,m.col,gl.STATIC_DRAW);
-  l=gl.getAttribLocation(this.pGun.p,'aCol');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.UNSIGNED_BYTE,true,0,0);
-  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.idx,gl.STATIC_DRAW);
-  gl.bindVertexArray(null);
-  return (this.gunGL[key]={vao,ni:m.ni,m});
-};
-Renderer.prototype.drawGun=function(key,MV,flash){
-  const gl=this.gl,g=this.gunBuf(key); if(!g) return;
-  gl.useProgram(this.pGun.p);gl.uniformMatrix4fv(this.pGun.u.uMV,false,MV);gl.uniformMatrix4fv(this.pGun.u.uP,false,this.P);
-  gl.uniform3fv(this.pGun.u.uTint,this.tint);gl.uniform1f(this.pGun.u.uFlash,flash||0);
-  gl.bindVertexArray(g.vao);gl.drawElements(gl.TRIANGLES,g.ni,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(null);
-};
-Renderer.prototype.drawArms=function(skinVerts,MV){
-  const gl=this.gl;
-  gl.bindBuffer(gl.ARRAY_BUFFER,this.armVBO);gl.bufferSubData(gl.ARRAY_BUFFER,0,skinVerts);
-  gl.useProgram(this.pArms.p);gl.uniformMatrix4fv(this.pArms.u.uMV,false,MV);gl.uniformMatrix4fv(this.pArms.u.uP,false,this.P);gl.uniform3fv(this.pArms.u.uTint,this.tint);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.tex[this.curTex]);gl.uniform1i(this.pArms.u.uTex,0);
-  gl.bindVertexArray(this.armVAO);gl.drawElements(gl.TRIANGLES,this.A.idx.length,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(null);
-};
-Renderer.prototype.drawFlash=function(MV,size,rot,a){
-  const gl=this.gl;gl.useProgram(this.pFx.p);
-  gl.uniformMatrix4fv(this.pFx.u.uMV,false,MV);gl.uniformMatrix4fv(this.pFx.u.uP,false,this.P);gl.uniform1f(this.pFx.u.uSize,size);gl.uniform1f(this.pFx.u.uRot,rot);gl.uniform1f(this.pFx.u.uA,a);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.flashTex);gl.uniform1i(this.pFx.u.uTex,0);
-  const l=gl.getAttribLocation(this.pFx.p,'aQ');gl.bindBuffer(gl.ARRAY_BUFFER,this.quadVBO);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.depthMask(true);gl.disable(gl.BLEND);gl.disableVertexAttribArray(l);
-};
-
-/* ---------- viewmodel ---------- */
-function Viewmodel(canvas,opts){
-  opts=opts||{};
-  this.R=new Renderer(canvas,opts.gl); this.canvas=canvas; const A=this.R.A; this.A=A;
-  this.sk=new Skel(A); this.ix={R:armIdx(A,'R'),L:armIdx(A,'L')};
-  this.fov=opts.fov||46;
-  // pose base / punho
-  this.base=A.poses.relax; this.fist=A.poses.guard_idle; this.open=A.poses.rest;
-  this.sk.setPose(this.base); this.sk.fk();
-  // câmera do rig -> espaço de vista
-  const ci=A.name.camera; this.camQ=[0,1,0,0]; this.camP=this.sk.wp[ci];   // o rig olha para +Z (direita do personagem = -X): vista = giro de 180° em Y
-  // rig->view: v = Rc^-1 (p - camP); Rc rotação do nó da câmera (camera olha -Z local)
-  this.rs=opts.rigScale||1.2;   // escala do rig (alcance maior dos braços)
-  this.rigToView=m4mul(m4qt([0,0,0,1],[0,0,0],this.rs),m4mul(m4qt(qconj(this.camQ),[0,0,0]),m4qt([0,0,0,1],v3.mul(this.camP,-1))));
-  this.viewToRig=m4inv(this.rigToView);
-  // referência dos braços (pose base) para o IK
-  this.ref={};
-  for(const S of ['R','L']){
-    const x=this.ix[S];
-    const r={Su:this.sk.wp[x.upper],Eu:this.sk.wp[x.fore],Wu:this.sk.wp[x.hand],qU:this.sk.wq[x.upper],qF:this.sk.wq[x.fore],qH:this.sk.wq[x.hand],qS:this.sk.wq[x.shoulder]};
-    r.L1=v3.len(v3.sub(r.Eu,r.Su)); r.L2=v3.len(v3.sub(r.Wu,r.Eu));
-    r.n0=v3.norm(v3.cross(v3.sub(r.Eu,r.Su),v3.sub(r.Wu,r.Eu)));
-    this.ref[S]=r;
-  }
-  this.calibrateHands();
-  this.state={gun:null,def:null,mesh:null,t:0,rec:0,recSide:0,flashT:0,flashRot:0,rel0:-1,reldur:0,draw:1,pump:0,trig:0,swayX:0,swayY:0,sx:0,sy:0,bobPh:0,moving:0,amp:0.3};
-  this.skinOut=this.R.armVerts;
-}
-// descobre, em coordenadas locais do osso da mão, o vetor "dedos" e o vetor "palma" (numérico, sem depender do roll dos ossos)
-Viewmodel.prototype.calibrateHands=function(){
-  const A=this.A,sk=this.sk; this.hcal={};
-  for(const S of ['R','L']){
-    const x=this.ix[S];
-    sk.setPose(this.open); sk.fk();
-    const hq=sk.wq[x.hand],hp=sk.wp[x.hand];
-    const dirW=v3.norm(v3.sub(sk.wp[x.f[1][0]],hp));              // pulso -> base do dedo médio
-    const mid2=sk.wp[x.f[1][1]];
-    // curva os dedos até o punho e vê para onde a ponta vai
-    const pose=new Float32Array(this.open); this.applyFingers(pose,S,[1,1,1,1,0],this.fist);
-    sk.setPose(pose); sk.fk();
-    const tipO=mid2, tipF=sk.wp[x.f[1][1]];
-    const mv=v3.sub(tipF,tipO); let nW=v3.sub(mv,v3.mul(dirW,v3.dot(mv,dirW))); nW=v3.norm(nW);
-    // vetores no frame local da mão (da pose aberta)
-    const inv=qconj(hq);
-    const dL=qrot(inv,dirW), nL=qrot(inv,nW);
-    // ponto de agarre (palma) em local da mão
-    sk.setPose(this.open); sk.fk();
-    const midp=v3.lerp(sk.wp[x.palm[1]],sk.wp[x.f[1][0]],0.35);
-    const gpW=v3.add(midp,v3.mul(nW,0.022));
-    this.hcal[S]={dL:dL,nL:nL,gpL:qrot(inv,v3.sub(gpW,hp))};
-  }
-  sk.setPose(this.base); sk.fk();
-};
-// aplica curvatura (0 aberto .. 1 punho) nos dedos de uma pose (Float32Array nb*10); w=[idx,mid,ring,pinky,thumb] (pode ser [a,b,c] por junta)
-Viewmodel.prototype.applyFingers=function(pose,S,w,fistPose){
-  const x=this.ix[S], open=this.open;
-  for(let f=0;f<5;f++){
-    const wf=Array.isArray(w[f])?w[f]:[w[f],w[f],w[f]];
-    for(let j=0;j<3;j++){
-      const b=x.f[f][j], t=wf[j];
-      const q0=[open[b*10+3],open[b*10+4],open[b*10+5],open[b*10+6]], q1=[fistPose[b*10+3],fistPose[b*10+4],fistPose[b*10+5],fistPose[b*10+6]];
-      const q=qslerp(q0,q1,clamp(t,0,1.3));
-      pose[b*10+3]=q[0];pose[b*10+4]=q[1];pose[b*10+5]=q[2];pose[b*10+6]=q[3];
-    }
-  }
-};
-Viewmodel.prototype.setGun=function(key,tex){
-  const st=this.state;
-  if(!key||!PACK.guns[key]){st.gun=null;st.mesh=null;return false;}
-  st.gun=key; st.def=gunDef(key); st.mesh=loadGunMesh(key); st.draw=0; st.rec=0; st.rel0=-1; st.flashT=0;
-  this.R.gunBuf(key);
-  return true;
-};
-Viewmodel.prototype.shoot=function(kick){
-  const st=this.state; st.rec=1; st.recKick=kick||1; st.recSide=(Math.random()-0.5)*2; st.flashT=1; st.flashRot=Math.random()*6.28; st.trig=1;
-  if(st.def&&st.def.pump) st.pump=0.0001;
-};
-Viewmodel.prototype.reload=function(ms){const st=this.state;st.rel0=st.t;st.reldur=Math.max(0.25,ms/1000);};
-Viewmodel.prototype.cancelReload=function(){this.state.rel0=-1;};
-// ---- animação (parâmetros do jogo em ctx: moving, amp, bobPhase, dAng, dPitch) ----
-Viewmodel.prototype.update=function(dt,ctx){
-  const st=this.state; dt=Math.min(dt,0.05); st.t+=dt; ctx=ctx||{};
-  st.draw=Math.min(1,st.draw+dt/0.38);
-  st.rec=Math.max(0,st.rec-dt*(st.def&&st.def.cat==='sniper'?3:7));
-  st.flashT=Math.max(0,st.flashT-dt*22);
-  st.trig=Math.max(0,st.trig-dt*6);
-  if(st.pump>0){st.pump+=dt/0.42;if(st.pump>1)st.pump=0;}
-  st.moving+=((ctx.moving?1:0)-st.moving)*Math.min(1,dt*8);
-  st.bobPh=ctx.bobPhase!==undefined?ctx.bobPhase:st.bobPh+dt*(ctx.moving?10:2);
-  st.amp=(ctx.moving?1:0.32)+(ctx.stair||0)*0.5;
-  // balanço pela rotação da câmera (inércia)
-  const tx=clamp(-(ctx.dAng||0)*2.2,-0.05,0.05), ty=clamp(-(ctx.dPitch||0)*2.2,-0.04,0.04);
-  st.sx+=(tx-st.sx)*Math.min(1,dt*9); st.sy+=(ty-st.sy)*Math.min(1,dt*9);
-  this.breath=Math.sin(st.t*1.7)*0.0025;
-};
-Viewmodel.prototype.reloadProgress=function(){const st=this.state;if(st.rel0<0)return -1;const p=(st.t-st.rel0)/st.reldur;if(p>=1){st.rel0=-1;return -1;}return p;};
-// monta a matriz da arma (modelo->vista) e alvos de mão
-Viewmodel.prototype.computePose=function(){
-  const st=this.state,d=st.def,S=this.R; if(!d||!st.mesh) return null;
-  const SC=0.10*(d.scale||1);
-  const rg=d.rg, lg=d.lg;
-  // movimento base
-  let pos=d.place.slice(), pitch=0, yaw=0, roll=0;
-  // ponto de convergência: apontar levemente para o centro
-  yaw+=(d.yaw!==undefined?d.yaw:24)*D2R; pitch+=(d.pitch!==undefined?d.pitch:1)*D2R;
-  // bob
-  const bx=Math.sin(st.bobPh*0.5)*0.0075*st.amp, by=-Math.abs(Math.sin(st.bobPh))*0.006*st.amp;
-  pos[0]+=bx+st.sx; pos[1]+=by+this.breath+st.sy;
-  // recuo
-  const k=(st.recKick||1)*(d.kick||1)*st.rec*st.rec*0.6+st.rec*0.4*(st.recKick||1)*(d.kick||1);
-  pos[2]+=k*0.035; pos[1]+=k*0.006; pitch+=k*3.5*D2R; yaw+=st.recSide*k*0.6*D2R; roll+=st.recSide*k*1.0*D2R;
-  // troca (sobe de baixo)
-  const dr=1-sstep(st.draw); pos[1]-=dr*0.28; pos[2]+=dr*0.05; pitch-=dr*30*D2R; roll+=dr*12*D2R;
-  // recarga
-  let rp=this.reloadProgress(), lOff=[0,0,0], lMode=0;
-  if(rp>=0){
-    const e=sstep(rp/0.2)*(1-sstep((rp-0.82)/0.18));                       // arma inclinada para mostrar o pente
-    const isP=(d.cat==='pistol'||d.cat==='revolver');
-    pos[1]-=e*0.03; pos[0]-=e*0.04; pos[2]+=e*0.02; pitch-=e*(isP?10:12)*D2R; roll+=e*(isP?18:22)*D2R; yaw+=e*8*D2R;
-    const out=sstep((rp-0.15)/0.15)*(1-sstep((rp-0.68)/0.15));              // mão esquerda vai ao pente
-    const dip=Math.sin(clamp((rp-0.30)/0.32,0,1)*Math.PI);                  // tira o pente / coloca outro (desce e sobe)
-    const mag=d.mag||[rg[0]+(isP?0.05:0.9),rg[1]-(isP?0.55:0.45),0];
-    lOff=[(mag[0]-lg[0])*out,(mag[1]-lg[1])*out-1.1*dip,(mag[2]-lg[2])*out];
-    lMode=out;
-    pos[2]+=Math.sin(clamp((rp-0.88)/0.1,0,1)*Math.PI)*0.012;              // tapa final
-  }
-  // matriz modelo->vista:  v = T(pos) * R(yaw,pitch,roll) * M(model->gun) * S * T(-rg)
-  let q=qaxis([0,1,0],yaw); q=qmul(q,qaxis([1,0,0],pitch)); q=qmul(q,qaxis([0,0,-1],roll));
-  // model(x f,y u,z r) -> view( X=z, Y=y, Z=-x )
-  const mg=[0,0,0,1]; // usamos base explícita
-  const bx3=[0,0,-1],by3=[0,1,0],bz3=[1,0,0]; // imagem dos eixos x,y,z do modelo
-  const qm=qfromBasis(bx3,by3,bz3);
-  const qq=qmul(q,qm);
-  const pivot=[rg[0],rg[1],rg[2]];
-  const pv=qrot(qm,v3.mul(pivot,SC));        // pivô no espaço "gun" já rotacionado
-  const tg=v3.sub(pos, qrot(q,pv));            // posiciona de modo que o pivô fique em 'pos'
-  const G=m4qt(qq,tg,SC);
-  // alvo das mãos (vista)
-  const Gp=(p)=>m4pt(G,p), Gd=(v)=>qrot(qq,v);
-  const fwd=Gd([1,0,0]),up=Gd([0,1,0]),right=Gd([0,0,1]);
-  const out={G,SC,qq,fwd,up,right,rp,lMode};
-  out.R={p:Gp([rg[0],rg[1],rg[2]])};
-  let lgp=[lg[0],lg[1],lg[2]];
-  if(st.pump>0&&d.pump){const s=Math.sin(st.pump*Math.PI*2); lgp[0]+= -0.0+ (s<0?0:0) ; lgp[0]+=-0.9*Math.sin(clamp(st.pump,0,1)*Math.PI)*(st.pump<0.5?1:1);}
-  lgp=v3.add(lgp,lOff);
-  out.L={p:Gp(lgp)};
-  return out;
-};
-Viewmodel.prototype.armFrame=function(S,hand){ // monta rotação alvo da mão a partir de d,n em vista -> quaternion rig
-  const cal=this.hcal[S];
-  const d=v3.norm(hand.d), nn=hand.n;
-  const fw=frameDN(d,nn);                       // mundo (vista)
-  const fl=frameDN(cal.dL,cal.nL);              // local
-  // R = Bw * Bl^T  (colunas)
-  const qW=qfromBasis(fw[0],fw[1],fw[2]), qL=qfromBasis(fl[0],fl[1],fl[2]);
-  const qv=qmul(qW,qconj(qL));                  // rotação mundo(vista) da osso mão
-  // vista -> rig:  rig = Rc * view + ...
-  return qmul(this.camQ,qv);
-};
-Viewmodel.prototype.solveArm=function(S,wristView,handQ,pole){
-  const sk=this.sk,x=this.ix[S],r=this.ref[S];
-  const W=m4pt(this.viewToRig,wristView);
-  const Su=sk.wp[x.upper];
-  let d=v3.sub(W,Su); let dist=v3.len(d); const maxR=(r.L1+r.L2)*0.995; const minR=Math.abs(r.L1-r.L2)*1.05+0.01;
-  const dir=v3.mul(d,1/(dist||1)); dist=clamp(dist,minR,maxR);
-  const Wc=v3.add(Su,v3.mul(dir,dist));
-  const cosA=(r.L1*r.L1+dist*dist-r.L2*r.L2)/(2*r.L1*dist); const ang=Math.acos(clamp(cosA,-1,1));
-  let pl=m4dir(this.viewToRig,pole); let perp=v3.sub(pl,v3.mul(dir,v3.dot(pl,dir))); perp=v3.norm(perp);
-  const E=v3.add(Su,v3.add(v3.mul(dir,r.L1*Math.cos(ang)),v3.mul(perp,r.L1*Math.sin(ang))));
-  const n1=v3.norm(v3.cross(v3.sub(E,Su),v3.sub(Wc,E)));
-  const dU0=v3.norm(v3.sub(r.Eu,r.Su)), dU1=v3.norm(v3.sub(E,Su));
-  const dF0=v3.norm(v3.sub(r.Wu,r.Eu)), dF1=v3.norm(v3.sub(Wc,E));
-  const bU0=frameDN(dU0,r.n0), bU1=frameDN(dU1,n1), bF0=frameDN(dF0,r.n0), bF1=frameDN(dF1,n1);
-  const dq=(b1,b0)=>qmul(qfromBasis(b1[0],b1[1],b1[2]),qconj(qfromBasis(b0[0],b0[1],b0[2])));
-  const qU=qnorm(qmul(dq(bU1,bU0),r.qU)), qF=qnorm(qmul(dq(bF1,bF0),r.qF));
-  const qSh=sk.wq[x.shoulder];
-  sk.lq[x.upper]=qnorm(qmul(qconj(qSh),qU));
-  sk.lq[x.fore]=qnorm(qmul(qconj(qU),qF));
-  sk.lq[x.hand]=qnorm(qmul(qconj(qF),handQ));
-  sk.fk(x.upper);  // recalcula do braço pra baixo (ossos seguintes na ordem)
-};
-Viewmodel.prototype.skinMesh=function(){
-  const A=this.A,sk=this.sk,nb=A.nb;
-  const M=new Array(nb);
-  for(let i=0;i<nb;i++){const w=m4qt(sk.wq[i],sk.wp[i]);const ib=A.ibm.subarray(i*16,i*16+16);M[i]=m4mul(w,ib);}
-  const o=this.skinOut;
-  for(let v=0;v<A.n;v++){
-    const px=A.pos[v*3],py=A.pos[v*3+1],pz=A.pos[v*3+2],nx=A.nrm[v*3],ny=A.nrm[v*3+1],nz=A.nrm[v*3+2];
-    let X=0,Y=0,Z=0,NX=0,NY=0,NZ=0;
-    for(let k=0;k<4;k++){
-      const w=A.wgt[v*4+k]; if(w<=0) continue; const m=M[A.jnt[v*4+k]];
-      X+=w*(m[0]*px+m[4]*py+m[8]*pz+m[12]); Y+=w*(m[1]*px+m[5]*py+m[9]*pz+m[13]); Z+=w*(m[2]*px+m[6]*py+m[10]*pz+m[14]);
-      NX+=w*(m[0]*nx+m[4]*ny+m[8]*nz); NY+=w*(m[1]*nx+m[5]*ny+m[9]*nz); NZ+=w*(m[2]*nx+m[6]*ny+m[10]*nz);
-    }
-    const j=v*8; o[j]=X;o[j+1]=Y;o[j+2]=Z;o[j+3]=NX;o[j+4]=NY;o[j+5]=NZ;o[j+6]=A.uv[v*2];o[j+7]=A.uv[v*2+1];
-  }
-};
-Viewmodel.prototype.resize=function(w,h){
-  const c=this.canvas; if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
-  this.R.gl.viewport(0,0,w,h); this.R.P=m4persp(this.fov*D2R,w/h,0.02,20,this.R.P);
-};
-Viewmodel.prototype.render=function(opts){
-  opts=opts||{};
-  const PRE=this.pre||null;
-  const R=this.R,gl=R.gl,st=this.state;
-  gl.viewport(0,0,this.canvas.width,this.canvas.height);
-  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  if(!st.mesh) return;
-  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);
-  R.tint=opts.tint||[1,1,1];
-  const P=this.computePose(); if(!P) return;
-  const d=st.def;
-  // ---- poses de dedos ----
-  const pose=new Float32Array(this.base);
-  const trig=st.trig, rel=P.rp>=0;
-  const cat=d.cat;
-  // mão direita: empunhadura
-  const rIdx=0.28+0.5*trig;
-  this.applyFingers(pose,'R',[ [rIdx*0.8,rIdx,rIdx],[0.9,0.95,0.95],[0.92,0.95,0.95],[0.9,0.95,0.95],[0.45,0.4,0.35] ],this.fist);
-  // mão esquerda
-  const lw = P.lMode>0.2 ? [[0.35,0.4,0.35],[0.4,0.4,0.35],[0.4,0.4,0.35],[0.4,0.4,0.35],[0.3,0.3,0.3]] : [[0.9,0.95,0.95],[0.92,0.95,0.95],[0.92,0.95,0.95],[0.9,0.95,0.95],[0.5,0.45,0.4]];
-  this.applyFingers(pose,'L',lw,this.fist);
-  this.sk.setPose(pose); this.sk.fk();
-  if(this.dbg==='base'){this.skinMesh();R.drawArms(this.skinOut,PRE?m4mul(PRE,this.rigToView):this.rigToView);return;}
-  // ---- alvo das mãos ----
-  const gq=P.qq; const F=P.fwd,U=P.up,Rg=P.right;
-  const cal=this.hcal;
-  // mão direita: dedos para frente/baixo (acompanha o cabo), palma voltada para a esquerda da arma
-  const ra=(d.rang!==undefined?d.rang:12)*D2R;
-  const dR=v3.add(v3.mul(F,Math.cos(ra)),v3.mul(U,-Math.sin(ra)));
-  const nR=v3.mul(Rg,-1);
-  let qHR=this.armFrame('R',{d:dR,n:nR});
-  let gpR=qrot(qHR,cal.R.gpL); gpR=v3.add(P.R.p,v3.mul(m4dir(this.viewToRig,[0,0,0]),0));
-  // converte: o ponto de agarre está em local da mão (rig); alvo do pulso (vista)=P.R.p - Rview*(gp)
-  const handViewQ=(S,hq)=>qmul(qconj(this.camQ),hq);   // rig -> vista
-  const wrist=(S,hq,p)=>v3.sub(p,v3.mul(qrot(handViewQ(S,hq),this.hcal[S].gpL),this.rs));
-  const wR=wrist('R',qHR,P.R.p);
-  this.solveArm('R',wR,qHR,[0.6,-1,0.1]);
-  // mão esquerda
-  let dL,nL;
-  if(d.lmode==='wrap'){ dL=v3.add(v3.mul(F,Math.cos(ra)),v3.mul(U,-Math.sin(ra))); nL=Rg; }
-  else{ const la=(d.lang!==undefined?d.lang:25)*D2R; dL=v3.add(v3.mul(Rg,Math.cos(la)),v3.mul(F,Math.sin(la))); nL=U; }
-  if(P.lMode>0){ // na recarga a mão esquerda "pega o pente": palma para cima/frente
-    dL=v3.lerp(dL,v3.add(v3.mul(F,0.4),v3.mul(Rg,0.9)),P.lMode); nL=v3.lerp(nL,v3.add(U,v3.mul(F,0.5)),P.lMode);
-  }
-  const qHL=this.armFrame('L',{d:dL,n:nL});
-  const wL=wrist('L',qHL,P.L.p);
-  this.solveArm('L',wL,qHL,[-0.6,-1,0.1]);
-  this.skinMesh();
-  // ---- desenho ----
-  R.drawArms(this.skinOut,PRE?m4mul(PRE,this.rigToView):this.rigToView);
-  R.drawGun(st.gun,PRE?m4mul(PRE,P.G):P.G,st.flashT);
-  if(st.flashT>0.02){
-    const mz=st.mesh.muzzle, p=m4pt(P.G,[mz[0]+0.12,mz[1],mz[2]]);
-    const M=PRE?m4mul(PRE,m4qt([0,0,0,1],p)):m4qt([0,0,0,1],p);
-    R.drawFlash(M,0.07*(d.flash||1)*(0.6+0.7*st.flashT),st.flashRot,Math.min(1,st.flashT*1.4));
-  }
-  this.lastPose=P;
-};
-
-/* ---------- miniatura lateral ---------- */
-let _thumbR=null,_thumbCv=null;
-function thumb(key,w,h,opts){
-  opts=opts||{};
-  if(!PACK||!PACK.guns[key]) return null;
-  if(!_thumbCv){_thumbCv=document.createElement('canvas');}
-  _thumbCv.width=w;_thumbCv.height=h;
-  if(!_thumbR){_thumbR=new Renderer(_thumbCv,{preserveDrawingBuffer:true});}
-  const R=_thumbR,gl=R.gl,m=loadGunMesh(key); const bb=m.bb;
-  const cx=(bb[0][0]+bb[1][0])/2, cy=(bb[0][1]+bb[1][1])/2; const gw=bb[1][0]-bb[0][0], gh=bb[1][1]-bb[0][1];
-  let sc=Math.min((w*0.92)/gw,(h*0.86)/gh);
-  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
-  // vista lateral direita: câmera em +z olhando -z; x do modelo para a direita
-  const hw=w/2/sc,hh=h/2/sc;
-  R.P=m4ortho(-hw,hw,-hh,hh,-10,10);
-  // gira levemente para dar volume (ângulo opts.yaw graus)
-  const yaw=(opts.yaw!==undefined?opts.yaw:-14)*D2R, pit=(opts.pitch!==undefined?opts.pitch:6)*D2R;
-  let q=qaxis([0,1,0],yaw);q=qmul(qaxis([1,0,0],pit),q);
-  const MV=m4qt(q,v3.mul(qrot(q,[cx,cy,0]),-1),1);
-  R.tint=[1.08,1.08,1.08];
-  R.drawGun(key,MV,0);
-  return _thumbCv.toDataURL('image/png');
-}
-
-/* ---------- API ---------- */
-global.Hyper3D={
-  init(pack,gundefs){PACK=pack;GUNDEF=gundefs||{};ARMS=null;},
-  has(key){return !!(PACK&&PACK.guns[key]);},
-  createViewmodel(canvas,opts){return new Viewmodel(canvas,opts);},
-  thumb:thumb,
-  setDefs(g){GUNDEF=g;},
-  defs(){return GUNDEF;},
-  _math:{v3,qmul,qrot,qaxis,m4qt,m4mul,m4inv,m4pt},
-  _loadGunMesh:loadGunMesh
-};
-})(typeof window!=='undefined'?window:this);
-
-</script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (function(){ const i=new Image(); i.onerror=()=>document.getElementById('mainMenu').classList.add('no-art'); i.src='https://i.postimg.cc/280RcNP5/Menu-Background.jpg'; })();
@@ -3497,8 +2943,6 @@ Object.values(MODE_ICONS).forEach(url => {
 })();
 
 const debugOptions = {
-  sonicModel: 'dreamteam',   // debug: modelo do Sonic -> 'dreamteam' (atual) | 'adventure' (Sonic Adventure low poly)
-  marioModel: 'odyssey',     // debug: modelo do Mario -> 'odyssey' (atual) | 'sm64' (Super Mario 64)
   sonic: false,       // debug: Modo Sonic (overlay em 3ª pessoa, sem armas)
   mario: false,       // debug: Modo Mario (overlay em 3ª pessoa, sem armas) — não liga junto com o Sonic
   freeRoam: false,    // debug: mapa escolhido sem partida/bots
@@ -3517,7 +2961,6 @@ const debugOptions = {
   rapidFire: false,   // cadência de tiro 4x mais rápida
   infMoney: false     // loja sem gastar dinheiro
 };
-try{ const _cm = JSON.parse(localStorage.getItem('dz_charModels') || 'null'); if(_cm){ if(_cm.s === 'adventure') debugOptions.sonicModel = 'adventure'; if(_cm.m === 'sm64') debugOptions.marioModel = 'sm64'; } }catch(e){}
 function dbgDmg(d){ return debugOptions.oneShot ? 99999 : d; }
 let viewBob = true;     // balanço da arma/câmera
 let showFps = false;    // contador de FPS
@@ -5410,6 +4853,161 @@ SKY_URLS.forEach((url, i) => {
   img.onerror = done;
   img.src = url;
 });
+// ===== FUNDOS PROCEDURAIS DO PARKOUR / SURF / DEATH RACE (céus 8-14) =====
+// Desenhados por código (nada para baixar), só quando o mapa é aberto. Panorama 1024×512 que repete na horizontal; o horizonte fica na linha 256,
+// então o que importa fica entre y≈110 e y≈256. Esses céus desligam o horizonte de cidade (noHz) para o fundo aparecer limpo.
+//   8 ESPAÇO · 9 NEBULOSA · 10 SYNTHWAVE · 11 BURACO NEGRO · 12 MUNDO ONÍRICO · 13 AURORA · 14 INFERNO
+function skyRng(seed){ let a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const SKYF = {
+  wrap(W, x, r, fn){ fn(x); if(x - r < 0) fn(x + W); if(x + r > W) fn(x - W); },
+  grad(c, W, H, stops){ const g = c.createLinearGradient(0, 0, 0, H); stops.forEach(s => g.addColorStop(s[0], s[1])); c.fillStyle = g; c.fillRect(0, 0, W, H); },
+  stars(c, W, rnd, n, y0, y1, a0){
+    for(let i = 0; i < n; i++){
+      const x = rnd() * W, y = y0 + Math.pow(rnd(), 0.85) * (y1 - y0), b = rnd(), a = (a0 || 0.25) + (1 - (a0 || 0.25)) * b * b, s = b > 0.97 ? 2 : 1;
+      c.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')'; c.fillRect(x, y, s, s);
+      if(b > 0.985){ c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(x - 3, y + 0.5, 7, 1); c.fillRect(x + 0.5, y - 3, 1, 7); }
+    }
+  },
+  glow(c, x, y, r, col, a){ const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(' + col + ',' + a + ')'); g.addColorStop(1, 'rgba(' + col + ',0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); },
+  // nuvens de ruído suave que se repetem na horizontal (grade pequena esticada com suavização)
+  cloud(c, W, rnd, gw, gh, col, alpha, y0, y1, comp, th){
+    const t = document.createElement('canvas'); t.width = gw; t.height = gh; const tc = t.getContext('2d'), im = tc.createImageData(gw, gh), v = new Float32Array(gw * gh);
+    for(let i = 0; i < v.length; i++) v[i] = rnd();
+    for(let y = 0; y < gh; y++) v[y * gw + gw - 1] = v[y * gw];
+    for(let y = 0; y < gh; y++) for(let x = 0; x < gw; x++){
+      const o = (y * gw + x) * 4, edge = Math.min(1, y / 3, (gh - 1 - y) / 3), a = Math.max(0, (v[y * gw + x] - (th === undefined ? 0.42 : th)) * 1.9) * edge;
+      im.data[o] = col[0]; im.data[o + 1] = col[1]; im.data[o + 2] = col[2]; im.data[o + 3] = Math.min(255, a * alpha * 255);
+    }
+    tc.putImageData(im, 0, 0);
+    c.save(); c.globalCompositeOperation = comp || 'screen'; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(t, 0, y0, W, y1 - y0); c.restore();
+  },
+  ridge(c, W, rnd, base, amp, step, fill, edge, spiky){
+    const n = Math.floor(W / step), ys = []; for(let i = 0; i < n; i++) ys.push(base - (spiky ? (rnd() < 0.5 ? rnd() * amp : rnd() * amp * 0.25) : rnd() * amp)); ys.push(ys[0]);
+    c.beginPath(); c.moveTo(0, base + 8); for(let i = 0; i <= n; i++) c.lineTo(i * step, ys[i]); c.lineTo(W, base + 8); c.closePath(); c.fillStyle = fill; c.fill();
+    if(edge){ c.beginPath(); for(let i = 0; i <= n; i++){ if(i) c.lineTo(i * step, ys[i]); else c.moveTo(0, ys[0]); } c.strokeStyle = edge; c.lineWidth = 1; c.stroke(); }
+  }
+};
+const SKY_GEN = {};
+SKY_GEN[8] = function(c, W, H){   // ESPAÇO: Via Láctea, planeta com anéis, luas
+  const rnd = skyRng(8); SKYF.grad(c, W, H, [[0, '#01010a'], [0.5, '#0a0d2e'], [0.5001, '#0a0d2e'], [0.62, '#02030a'], [1, '#02030a']]);
+  SKYF.cloud(c, W, rnd, 64, 24, [90, 60, 200], 0.5, 10, 256); SKYF.cloud(c, W, rnd, 48, 20, [40, 170, 200], 0.3, 40, 256);
+  for(let i = 0; i < 70; i++){ const x = i * W / 70; SKYF.glow(c, x, 185 + Math.sin(i * 0.31) * 30, 64, '200,205,255', 0.09); }
+  SKYF.stars(c, W, rnd, 1700, 0, 256);
+  SKYF.wrap(W, 300, 80, x => {
+    c.save(); c.translate(x, 205); c.rotate(-0.33);
+    c.strokeStyle = 'rgba(235,205,150,0.55)'; c.lineWidth = 6; c.beginPath(); c.ellipse(0, 0, 68, 15, 0, Math.PI, 2 * Math.PI); c.stroke();
+    const g = c.createRadialGradient(-12, -12, 4, 0, 0, 38); g.addColorStop(0, '#ffe2a8'); g.addColorStop(0.6, '#d08a4a'); g.addColorStop(1, '#3d1c0c');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, 38, 0, 7); c.fill();
+    c.save(); c.beginPath(); c.arc(0, 0, 38, 0, 7); c.clip(); for(let k = -3; k <= 3; k++){ c.fillStyle = 'rgba(120,60,20,' + (0.18 + 0.05 * (k & 1)) + ')'; c.fillRect(-40, k * 9 - 2, 80, 4); } c.restore();
+    c.strokeStyle = 'rgba(235,205,150,0.8)'; c.lineWidth = 6; c.beginPath(); c.ellipse(0, 0, 68, 15, 0, 0, Math.PI); c.stroke(); c.restore();
+  });
+  SKYF.wrap(W, 760, 60, x => { SKYF.glow(c, x, 195, 50, '90,160,255', 0.25); const g = c.createRadialGradient(x - 6, 189, 2, x, 195, 22); g.addColorStop(0, '#bfe0ff'); g.addColorStop(1, '#16306a'); c.fillStyle = g; c.beginPath(); c.arc(x, 195, 22, 0, 7); c.fill(); });
+  SKYF.wrap(W, 975, 30, x => { const g = c.createRadialGradient(x - 3, 222, 1, x, 225, 12); g.addColorStop(0, '#fff'); g.addColorStop(1, '#6a6a7a'); c.fillStyle = g; c.beginPath(); c.arc(x, 225, 12, 0, 7); c.fill(); });
+};
+SKY_GEN[9] = function(c, W, H){   // NEBULOSA: nuvens magenta, ciano e laranja
+  const rnd = skyRng(9); SKYF.grad(c, W, H, [[0, '#07021a'], [0.5, '#1b0a3a'], [0.5001, '#1b0a3a'], [0.62, '#05010f'], [1, '#05010f']]);
+  SKYF.cloud(c, W, rnd, 64, 22, [225, 40, 150], 0.65, 0, 256); SKYF.cloud(c, W, rnd, 56, 20, [30, 190, 235], 0.5, 30, 256); SKYF.cloud(c, W, rnd, 80, 24, [255, 140, 40], 0.35, 60, 256, 'screen', 0.5);
+  SKYF.stars(c, W, rnd, 1500, 0, 256);
+  for(let i = 0; i < 6; i++){ const x = rnd() * W, y = 160 + rnd() * 85; SKYF.wrap(W, x, 60, xx => { SKYF.glow(c, xx, y, 46, '255,240,255', 0.5); c.fillStyle = '#fff'; c.fillRect(xx - 1, y - 1, 3, 3); }); }
+};
+SKY_GEN[10] = function(c, W, H){   // SYNTHWAVE: sol listrado, montanhas de neon
+  const rnd = skyRng(10); SKYF.grad(c, W, H, [[0, '#0a0030'], [0.2, '#2a0a62'], [0.38, '#8a1a96'], [0.46, '#ff3d8f'], [0.5, '#ffa24a'], [0.5001, '#14002e'], [1, '#14002e']]);
+  SKYF.stars(c, W, rnd, 500, 0, 170);
+  const px = c.getImageData(300, 218, 1, 1).data, sub = 'rgb(' + px[0] + ',' + px[1] + ',' + px[2] + ')';
+  SKYF.wrap(W, 512, 90, x => {
+    SKYF.glow(c, x, 216, 120, '255,80,160', 0.35);
+    const g = c.createLinearGradient(0, 156, 0, 276); g.addColorStop(0, '#fff36b'); g.addColorStop(0.55, '#ff7a6b'); g.addColorStop(1, '#ff2d95');
+    c.fillStyle = g; c.beginPath(); c.arc(x, 216, 60, 0, 7); c.fill();
+    c.fillStyle = sub; for(let k = 0; k < 6; k++) c.fillRect(x - 62, 216 + 2 + k * 7.5, 124, 1 + k * 0.9);
+  });
+  SKYF.wrap(W, 120, 40, x => { c.fillStyle = 'rgba(255,235,255,0.9)'; c.beginPath(); c.arc(x, 185, 9, 0, 7); c.fill(); SKYF.glow(c, x, 185, 30, '255,150,255', 0.3); });
+  SKYF.ridge(c, W, rnd, 256, 34, 24, '#1a0538', 'rgba(61,240,255,0.75)', false);
+  c.lineWidth = 1;   // grade de neon abaixo do horizonte
+  for(let k = 0; k < 9; k++){ const y = 258 + k * k * 1.5 + k; c.strokeStyle = 'rgba(255,61,143,' + Math.max(0.15, 0.8 - k * 0.08).toFixed(2) + ')'; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  for(let x = 0; x < W; x += 16){ c.strokeStyle = 'rgba(61,240,255,0.35)'; c.beginPath(); c.moveTo(x, 257); c.lineTo(x, 330); c.stroke(); }
+};
+SKY_GEN[11] = function(c, W, H){   // BURACO NEGRO com disco de acreção
+  const rnd = skyRng(11); SKYF.grad(c, W, H, [[0, '#000004'], [0.5, '#0c0618'], [0.5001, '#0c0618'], [0.6, '#000004'], [1, '#000004']]);
+  SKYF.cloud(c, W, rnd, 64, 22, [255, 110, 40], 0.22, 80, 256); SKYF.cloud(c, W, rnd, 64, 22, [60, 90, 255], 0.2, 20, 256);
+  SKYF.stars(c, W, rnd, 900, 0, 256, 0.15);
+  SKYF.wrap(W, 512, 150, x => {
+    SKYF.glow(c, x, 210, 130, '255,150,60', 0.38);
+    c.save(); c.translate(x, 210); c.rotate(-0.16);
+    const ring = (a0, a1) => { for(let k = 0; k < 16; k++){ const rx = 44 + k * 4.6, t = k / 15, col = 'rgba(' + Math.round(255) + ',' + Math.round(235 - 150 * t) + ',' + Math.round(180 - 150 * t) + ',' + (0.85 - 0.6 * t).toFixed(2) + ')'; c.strokeStyle = col; c.lineWidth = 2.4; c.beginPath(); c.ellipse(0, 0, rx, rx * 0.2, 0, a0, a1); c.stroke(); } };
+    ring(Math.PI, 2 * Math.PI);
+    c.fillStyle = '#000'; c.beginPath(); c.arc(0, 0, 35, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,215,150,0.95)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 36, 0, 7); c.stroke();
+    ring(0, Math.PI); c.restore();
+  });
+  SKYF.wrap(W, 120, 50, x => { SKYF.glow(c, x, 230, 40, '255,70,50', 0.5); c.fillStyle = '#ff9a7a'; c.beginPath(); c.arc(x, 230, 9, 0, 7); c.fill(); });
+};
+SKY_GEN[12] = function(c, W, H){   // MUNDO ONÍRICO: olho gigante, lua enorme, formas flutuando
+  const rnd = skyRng(12); SKYF.grad(c, W, H, [[0, '#5b4fc4'], [0.22, '#b07af0'], [0.38, '#ffa8cf'], [0.5, '#ffe6c7'], [0.5001, '#ffe6c7'], [0.62, '#f0b8d8'], [1, '#c58af9']]);
+  SKYF.cloud(c, W, rnd, 48, 16, [255, 255, 255], 0.55, 60, 256, 'source-over', 0.5);
+  SKYF.stars(c, W, rnd, 160, 0, 120, 0.4);
+  SKYF.wrap(W, 700, 70, x => { SKYF.glow(c, x, 205, 80, '255,255,240', 0.5); const g = c.createRadialGradient(x - 14, 193, 6, x, 205, 44); g.addColorStop(0, '#fffef6'); g.addColorStop(1, '#d9d3ef'); c.fillStyle = g; c.beginPath(); c.arc(x, 205, 44, 0, 7); c.fill(); c.fillStyle = 'rgba(160,150,200,0.35)'; [[-14, 10, 9], [12, -12, 6], [14, 16, 7], [-6, -20, 5]].forEach(q => { c.beginPath(); c.arc(x + q[0], 205 + q[1], q[2], 0, 7); c.fill(); }); });
+  SKYF.wrap(W, 210, 70, x => {   // olho gigante
+    c.save(); c.translate(x, 206);
+    c.fillStyle = '#fffaf2'; c.beginPath(); c.moveTo(-52, 0); c.quadraticCurveTo(0, -42, 52, 0); c.quadraticCurveTo(0, 42, -52, 0); c.fill();
+    c.save(); c.clip();
+    const ig = c.createRadialGradient(0, 0, 3, 0, 0, 24); ig.addColorStop(0, '#0b2a4a'); ig.addColorStop(0.5, '#1fb0b8'); ig.addColorStop(1, '#2a4ab8'); c.fillStyle = ig; c.beginPath(); c.arc(0, 0, 24, 0, 7); c.fill();
+    c.fillStyle = '#000'; c.beginPath(); c.arc(0, 0, 9, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.arc(-8, -8, 4, 0, 7); c.fill(); c.restore();
+    c.strokeStyle = '#3a2250'; c.lineWidth = 3; c.beginPath(); c.moveTo(-52, 0); c.quadraticCurveTo(0, -42, 52, 0); c.quadraticCurveTo(0, 42, -52, 0); c.stroke();
+    c.lineWidth = 2; for(let k = -4; k <= 4; k++){ const px = k * 11, py = -(36 - Math.abs(k) * 2.2) * 0.62 + 2; c.beginPath(); c.moveTo(px, py); c.lineTo(px + k * 1.6, py - 9); c.stroke(); }
+    c.restore();
+  });
+  const pal = ['#ff7eb6', '#7ee8fa', '#fff176', '#b39ddb', '#80ffb0', '#ffab91'];
+  for(let i = 0; i < 14; i++){
+    const x = (i + 0.5) * W / 14 + (rnd() - 0.5) * 30, y = 160 + rnd() * 80, s = 7 + rnd() * 13, col = pal[i % pal.length], t = i % 4;
+    SKYF.wrap(W, x, 40, xx => {
+      c.save(); c.translate(xx, y); c.fillStyle = 'rgba(80,40,120,0.18)'; c.beginPath(); c.ellipse(0, s * 1.6, s, s * 0.25, 0, 0, 7); c.fill();
+      if(t === 0){ const g = c.createRadialGradient(-s * 0.3, -s * 0.3, 1, 0, 0, s); g.addColorStop(0, '#fff'); g.addColorStop(1, col); c.fillStyle = g; c.beginPath(); c.arc(0, 0, s, 0, 7); c.fill(); }
+      else if(t === 1){ c.fillStyle = col; c.beginPath(); c.moveTo(0, -s * 1.3); c.lineTo(s, s * 0.8); c.lineTo(-s, s * 0.8); c.closePath(); c.fill(); c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.moveTo(0, -s * 1.3); c.lineTo(s, s * 0.8); c.lineTo(0, s * 0.8); c.closePath(); c.fill(); }
+      else if(t === 2){ c.strokeStyle = col; c.lineWidth = Math.max(2, s * 0.3); c.beginPath(); c.ellipse(0, 0, s * 1.3, s * 0.5, -0.4, 0, 7); c.stroke(); }
+      else { c.fillStyle = col; c.fillRect(-s, -s, s * 2, s * 2); c.fillStyle = 'rgba(255,255,255,0.4)'; c.fillRect(-s, -s, s * 2, s * 0.6); c.fillStyle = 'rgba(0,0,0,0.15)'; c.fillRect(s * 0.3, -s, s * 0.7, s * 2); }
+      c.restore();
+    });
+  }
+};
+SKY_GEN[13] = function(c, W, H){   // AURORA sobre montanhas geladas
+  const rnd = skyRng(13), TP = Math.PI * 2; SKYF.grad(c, W, H, [[0, '#010510'], [0.3, '#04162a'], [0.5, '#0a3140'], [0.5001, '#0a3140'], [0.62, '#02060c'], [1, '#02060c']]);
+  SKYF.stars(c, W, rnd, 1200, 0, 230);
+  const cols = ['80,255,170', '60,220,230', '170,110,255', '90,255,140', '60,200,255'];
+  for(let r = 0; r < 5; r++){
+    const ph = rnd() * 6, ph2 = rnd() * 6, ph3 = rnd() * 6, base = 175 + r * 11;
+    for(let x = 0; x < W; x += 2){
+      const y0 = base + Math.sin(TP * 3 * x / W + ph) * 20 + Math.sin(TP * 7 * x / W + ph2) * 8, h = 36 + 34 * (0.5 + 0.5 * Math.sin(TP * 5 * x / W + ph3));
+      const g = c.createLinearGradient(0, y0 - h, 0, y0); g.addColorStop(0, 'rgba(' + cols[r] + ',0)'); g.addColorStop(0.75, 'rgba(' + cols[r] + ',0.34)'); g.addColorStop(1, 'rgba(' + cols[r] + ',0.6)');
+      c.fillStyle = g; c.fillRect(x, y0 - h, 2, h);
+    }
+  }
+  SKYF.wrap(W, 840, 50, x => { SKYF.glow(c, x, 200, 56, '200,230,255', 0.35); c.fillStyle = '#eef6ff'; c.beginPath(); c.arc(x, 200, 17, 0, 7); c.fill(); });
+  SKYF.ridge(c, W, rnd, 256, 30, 20, '#02050a', 'rgba(150,200,255,0.35)', true);
+};
+SKY_GEN[14] = function(c, W, H){   // INFERNO: eclipse, raios e brasas
+  const rnd = skyRng(14), TP = Math.PI * 2; SKYF.grad(c, W, H, [[0, '#0b0000'], [0.2, '#3b0300'], [0.4, '#9c1400'], [0.5, '#ff6a00'], [0.5001, '#ff6a00'], [0.56, '#8a1000'], [0.67, '#150200'], [1, '#150200']]);
+  SKYF.cloud(c, W, rnd, 56, 18, [255, 90, 0], 0.35, 120, 256);
+  SKYF.cloud(c, W, rnd, 56, 18, [8, 0, 0], 0.8, 0, 220, 'source-over', 0.38);
+  SKYF.wrap(W, 512, 110, x => {
+    SKYF.glow(c, x, 212, 120, '255,120,20', 0.55);
+    c.strokeStyle = 'rgba(255,150,40,0.32)'; c.lineWidth = 1.5; for(let k = 0; k < 28; k++){ const a = k * TP / 28; c.beginPath(); c.moveTo(x + Math.cos(a) * 48, 212 + Math.sin(a) * 48); c.lineTo(x + Math.cos(a) * (66 + (k % 3) * 14), 212 + Math.sin(a) * (66 + (k % 3) * 14)); c.stroke(); }
+    c.fillStyle = '#050000'; c.beginPath(); c.arc(x, 212, 44, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,175,60,0.95)'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, 212, 45, 0, 7); c.stroke();
+  });
+  c.save(); c.shadowColor = '#ff6a00'; c.shadowBlur = 8; c.strokeStyle = '#ffd9a0'; c.lineWidth = 1.5;
+  for(let b = 0; b < 4; b++){ let x = 130 + b * 250 + rnd() * 60, y = 10; c.beginPath(); c.moveTo(x, y); while(y < 235){ x += (rnd() - 0.5) * 22; y += 12 + rnd() * 14; c.lineTo(x, y); } c.stroke(); }
+  c.restore();
+  for(let i = 0; i < 320; i++){ const x = rnd() * W, y = 60 + rnd() * 196; c.fillStyle = 'rgba(255,' + (120 + (rnd() * 120 | 0)) + ',40,' + (0.3 + rnd() * 0.6).toFixed(2) + ')'; c.fillRect(x, y, 1 + (rnd() < 0.2), 1); }
+  SKYF.ridge(c, W, rnd, 256, 38, 14, '#070000', 'rgba(255,90,0,0.55)', true);
+};
+for(let i = 8; i <= 14; i++) skies.push({ data: null, w: 0, h: 0, ready: false, gen: i, noHz: true });
+function skyEnsure(i){
+  const s = skies[i]; if(!s || !s.gen || s.ready) return;
+  try{
+    const W = 1024, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d'); SKY_GEN[s.gen](c, W, H);
+    s.data = new Uint32Array(c.getImageData(0, 0, W, H).data.buffer); s.w = W; s.h = H; s.ready = true;
+  }catch(e){ s.gen = 0; }
+}
+
 let currentSky = 0;
 let levelNoCeiling = false;
 const SKY_V_SCALE = 1.6;   // quanto do céu aparece na vertical (maior = mais céu visível)
@@ -5918,12 +5516,19 @@ const I18N = {
     lvl82: "CS_DOWNHILL", lvl82Desc: "Estilo Counter-Strike: Montanha estreita e bem comprida, em 5 patamares ligados por rampas em zigue-zague. T no topo, CT na base. Dá para pular os penhascos e descer rápido (dano leve), mas para subir só pelas rampas. (Deathmatch / CTF)",
     lvl83: "CS_POOL_DAY", lvl83Desc: "Estilo Counter-Strike: Piscinão interno minúsculo, inspirado em Pool Day. Lado vermelho (T) a oeste, azul (CT) a leste e uma piscina grande no salão do meio. Tiroteio curto e frenético. (Deathmatch / CTF)",
     lvl84: "SURF_INICIANTE", lvl84Desc: "Surf para iniciantes: desça o toboggan para ganhar velocidade, atravesse os vales e salte os vãos com os pads de lançamento. Segure ESPAÇO para manter a velocidade.",
-    lvl85: "BHOP_BLOCOS", lvl85Desc: "Blocos suspensos com vãos de 1 a 3 tiles: bunnyhop, strafe e pulo da ponta da borda. Checkpoints nos descansos.",
+    lvl85: "BHOP_BLOCOS", lvl85Desc: "Blocos grandes suspensos com vãos de 1 a 2 tiles: bunnyhop, strafe e pulo da ponta da borda. Checkpoints nos descansos.",
     lvl86: "TORRE_PARKOUR", lvl86Desc: "Espiral quadrada de plataformas que sobe e fecha para dentro, com descansos nos cantos. Não caia!",
     lvl87: "ARENA_DA_MORTE", lvl87Desc: "Death Race: serpentina larga com portões, serras e espetos contra 5 rivais.",
     lvl88: "PONTES_DA_MORTE", lvl88Desc: "Death Race: pontes estreitas sobre o abismo; vãos pequenos se pulam, os grandes têm pads de lançamento.",
     lvl89: "SURF_VELOCIDADE", lvl89Desc: "Surf avançado: descidas longas e vãos enormes. Só a velocidade das rampas e dos pads leva você ao outro lado.",
     lvl90: "ILHAS_NO_CEU", lvl90Desc: "Ilhas flutuantes ligadas por rampas, blocos e pads de lançamento: parkour e velocidade juntos.",
+    lvl91: "BHOP_ESCADA", lvl91Desc: "Escadas de blocos que sobem e descem, com rampa de descida entre os trechos. Vãos de 1 a 2 tiles.",
+    lvl92: "PARKOUR_TELHADOS", lvl92Desc: "Telhados de alturas diferentes, rampas e plataformas variadas. Sem pads: só pulo, precisão e checkpoints.",
+    lvl93: "SURF_CASCATA", lvl93Desc: "Quatro descidas com curvas: ganhe velocidade nas rampas e use os pads para atravessar os vãos.",
+    lvl94: "SURF_MONTANHA", lvl94Desc: "Cinco descidas em zigue-zague, cada vez mais longas. Segure ESPAÇO para manter a velocidade.",
+    lvl95: "BHOP_ZIGUEZAGUE", lvl95Desc: "Blocos deslocados de lado com curvas: bunnyhop e strafe com vãos de 2 tiles.",
+    lvl96: "CORREDOR_DA_MORTE", lvl96Desc: "Death Race: pista larga em espiral com portões, serras, espetos e abismos contra 5 rivais.",
+    lvl97: "FABRICA_MORTAL", lvl97Desc: "Death Race: pista estreita cheia de armadilhas; os abismos grandes têm pads de lançamento.",
     socHomeLabel: "SEU TIME (BRASILEIRÃO):", socAwayLabel: "ADVERSÁRIO:", ctlKick: "Chutar (Futebol)", ctlJump: "Pular", ctlTouchKick: "BOTÃO CHUTE", ctlTouchJump: "BOTÃO PULO", ctlScope: "Zoom (snipers)", ctlFireMode: "Modo de tiro (auto / semi / rajada)", ctlKbScope: "CLIQUE DIR. / Z", ctlTouchScope: "BOTÃO ZOOM", ctlTouchMode: "BOTÃO MODO",
     dmTeamLabel: "SEU LADO:", dmTeamCT: "CONTRA-TERRORISTAS", dmTeamT: "TERRORISTAS", dmTeamRandom: "🎲 ALEATÓRIO",
     matchEndLabel: "FIM DA PARTIDA:", menuColorLabel: "COR DO MENU:", hudSeparateLabel: "COR DA HUD DIFERENTE DO MENU", hudColorLabel: "COR DA HUD:", mcBlue: "AZUL", mcOrange: "LARANJA", mcWhite: "BRANCO", mcBlack: "PRETO", mcGreen: "VERDE", mcPink: "ROSA CHOQUE", mc_red: "VERMELHO", mc_purple: "ROXO", mc_cyan: "CIANO", mc_yellow: "AMARELO", mc_olive: "OLIVA (CS:S)", mc_lime: "LIMÃO NEON", matchEndScore: "POR PONTUAÇÃO", matchEndTime: "POR TEMPO", matchEndNone: "SEM LIMITE", matchGoalKills: "META DE ABATES", matchGoalCaps: "META DE CAPTURAS", matchGoalLoss: "BAIXAS CT PARA OS T VENCEREM", matchTimeLbl: "TEMPO DA PARTIDA", matchMinUnit: "MIN",
@@ -6081,12 +5686,19 @@ const I18N = {
     lvl82: "CS_DOWNHILL", lvl82Desc: "Counter-Strike style: A narrow, very long mountain in 5 terraces linked by zig-zag ramps. T on the summit, CT at the base. You can jump off the cliffs to go down fast (light damage), but climbing back is only by the ramps. (Deathmatch / CTF)",
     lvl83: "CS_POOL_DAY", lvl83Desc: "Counter-Strike style: A tiny indoor swimming hall inspired by Pool Day. Red side (T) in the west, blue side (CT) in the east and a big pool in the middle hall. Short, frantic fights. (Deathmatch / CTF)",
     lvl84: "SURF_INICIANTE", lvl84Desc: "Beginner surf: slide down the toboggan to build speed, cross the valleys and clear the gaps with launch pads. Hold SPACE to keep your speed.",
-    lvl85: "BHOP_BLOCOS", lvl85Desc: "Floating blocks with 1 to 3 tile gaps: bunnyhop, strafe and edge jumps. Checkpoints on the rest platforms.",
+    lvl85: "BHOP_BLOCOS", lvl85Desc: "Large floating blocks with 1 to 2 tile gaps: bunnyhop, strafe and edge jumps. Checkpoints on the rest platforms.",
     lvl86: "TORRE_PARKOUR", lvl86Desc: "A square spiral of platforms that climbs inward, with rest stops at the corners. Do not fall!",
     lvl87: "ARENA_DA_MORTE", lvl87Desc: "Death Race: wide serpentine with gates, saws and spikes against 5 rivals.",
     lvl88: "PONTES_DA_MORTE", lvl88Desc: "Death Race: narrow bridges over the abyss; small gaps you jump, big ones have launch pads.",
     lvl89: "SURF_VELOCIDADE", lvl89Desc: "Advanced surf: long slides and huge gaps. Only the speed from the ramps and pads gets you across.",
     lvl90: "ILHAS_NO_CEU", lvl90Desc: "Floating islands linked by ramps, blocks and launch pads: parkour and speed together.",
+    lvl91: "BHOP_ESCADA", lvl91Desc: "Block staircases that climb and descend, with a downhill ramp between sections. Gaps of 1 to 2 tiles.",
+    lvl92: "PARKOUR_TELHADOS", lvl92Desc: "Rooftops of different heights, ramps and varied platforms. No pads: just jumping, precision and checkpoints.",
+    lvl93: "SURF_CASCATA", lvl93Desc: "Four curving slides: build speed on the ramps and use the pads to cross the gaps.",
+    lvl94: "SURF_MONTANHA", lvl94Desc: "Five zig-zag slides, each longer than the last. Hold SPACE to keep your speed.",
+    lvl95: "BHOP_ZIGUEZAGUE", lvl95Desc: "Side-shifted blocks with turns: bunnyhop and strafe across 2 tile gaps.",
+    lvl96: "CORREDOR_DA_MORTE", lvl96Desc: "Death Race: wide spiral track with gates, saws, spikes and pits against 5 rivals.",
+    lvl97: "FABRICA_MORTAL", lvl97Desc: "Death Race: narrow track packed with traps; the big pits have launch pads.",
     socHomeLabel: "YOUR TEAM (BRASILEIRÃO):", socAwayLabel: "OPPONENT:", ctlKick: "Kick (Soccer)", ctlJump: "Jump", ctlTouchKick: "KICK BUTTON", ctlTouchJump: "JUMP BUTTON", ctlScope: "Zoom (snipers)", ctlFireMode: "Fire mode (auto / semi / burst)", ctlKbScope: "RIGHT CLICK / Z", ctlTouchScope: "ZOOM BUTTON", ctlTouchMode: "MODE BUTTON",
     dmTeamLabel: "YOUR SIDE:", dmTeamCT: "COUNTER-TERRORISTS", dmTeamT: "TERRORISTS", dmTeamRandom: "🎲 RANDOM",
     matchEndLabel: "MATCH END:", menuColorLabel: "MENU COLOR:", hudSeparateLabel: "HUD COLOR DIFFERENT FROM MENU", hudColorLabel: "HUD COLOR:", mcBlue: "BLUE", mcOrange: "ORANGE", mcWhite: "WHITE", mcBlack: "BLACK", mcGreen: "GREEN", mcPink: "HOT PINK", mc_red: "RED", mc_purple: "PURPLE", mc_cyan: "CYAN", mc_yellow: "YELLOW", mc_olive: "OLIVE (CS:S)", mc_lime: "NEON LIME", matchEndScore: "BY SCORE", matchEndTime: "BY TIME", matchEndNone: "NO LIMIT", matchGoalKills: "KILL TARGET", matchGoalCaps: "CAPTURE TARGET", matchGoalLoss: "CT LOSSES FOR T TO WIN", matchTimeLbl: "MATCH TIME", matchMinUnit: "MIN",
@@ -9965,7 +9577,7 @@ function pkCourse(key, spec){
   let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9, maxLv = 0, minLv = 1e9;
   all.forEach(b => { minX = Math.min(minX, b.x0); minY = Math.min(minY, b.y0); maxX = Math.max(maxX, b.x1); maxY = Math.max(maxY, b.y1); maxLv = Math.max(maxLv, b.lv !== undefined ? b.lv : b.hi); minLv = Math.min(minLv, b.lv !== undefined ? b.lv : b.lo); });
   const M = 8, ox = M - minX, oy = M - minY, W = maxX - minX + 1 + 2 * M, H = maxY - minY + 1 + 2 * M;
-  const m = pkM.make(W, H, PK_VOID); pkM.border(m, maxLv + 8);
+  const m = pkM.make(W, H, PK_VOID);   // sem muro de borda: céu aberto (cair no vazio volta ao checkpoint)
   rects.forEach(r => pkM.rect(m, r.x0 + ox, r.y0 + oy, r.x1 + ox, r.y1 + oy, r.lv));
   ramps.forEach(r => pkM.ramp(m, r.x0 + ox, r.y0 + oy, r.x1 + ox, r.y1 + oy, r.dir, r.lo, r.hi));
   const sh = p => Object.assign({}, p, { x: p.x + ox, y: p.y + oy });
@@ -9983,12 +9595,13 @@ function pkSurfSteps(secs, lv0){
   let lv = lv0;
   secs.forEach((s, i) => {
     const len = Math.max(4, Math.round(s.drop / 4.8));
+    if(s.t) steps.push({ t: s.t });
     steps.push({ r: len, w: W, to: lv - s.drop }); lv -= s.drop;
     const padT = (s.floor - 1.6) / s.floor, v = s.v || pkLaunchSpeed(1.6 + s.gap + 1.0, s.gd);
     const pads = [];
     [-4, -2, 0, 2, 4].forEach(lat => { pads.push({ k: 'launch', t: padT, lat, v, vz: PK_AIR.jump, r: 1.2 }); });
     [-3, 0, 3].forEach(lat => { pads.push({ k: 'boost', t: 0.18, lat, v: 9, r: 1.4 }); });
-    steps.push({ p: s.floor, w: W, banks: 5, cp: true, pads });
+    steps.push({ p: s.floor, w: W, cp: true, pads });
     steps.push({ g: s.gap });
     steps.push({ p: 8, w: W, dl: -s.gd }); lv -= s.gd;
   });
@@ -9999,26 +9612,28 @@ function pkSurfSteps(secs, lv0){
 function pkSurfTotal(secs){ return secs.reduce((a, s) => a + s.drop + s.gd, 0) + 10; }   // nível inicial = soma das descidas + folga
 // ---------- 84 · SURF_INICIANTE: toboggan (ganha velocidade) + vales; velocidade + pads cobrem os vãos ----------
 (function(){
-  const S = [{ drop: 36, floor: 18, gap: 5, gd: 6 }, { drop: 24, floor: 18, gap: 6, gd: 8 }, { drop: 24, floor: 18, gap: 6, gd: 8 }];
-  pkCourse('lvl84', { sky: 2, diff: 2, par: 75, park: 'surf', lv: pkSurfTotal(S), steps: pkSurfSteps(S, pkSurfTotal(S)) });
+  const S = [{ drop: 36, floor: 18, gap: 3, gd: 4 }, { drop: 24, floor: 18, gap: 4, gd: 6, t: '+y' }, { drop: 24, floor: 18, gap: 4, gd: 6, t: '+x' }, { drop: 28, floor: 18, gap: 4, gd: 6, t: '+y' }];
+  pkCourse('lvl84', { sky: 10, diff: 2, par: 50, park: 'surf', lv: pkSurfTotal(S), steps: pkSurfSteps(S, pkSurfTotal(S)) });
 })();
 
-// ---------- 85 · BHOP_BLOCOS: blocos com vãos de 1 a 3 tiles (bunnyhop, strafe e precisão de borda) ----------
+// ---------- blocos de bunnyhop: n blocos de comprimento `len`, vão `gap`, variação de nível `dl` por bloco, largura `w`, deslocamentos laterais `offs` ----------
+function pkBlocks(n, len, gap, dl, w, offs){
+  const a = [];
+  for(let i = 0; i < n; i++){ a.push({ g: gap }); a.push({ p: len, w: w || len, dl: dl || 0, off: offs ? offs[i % offs.length] : 0 }); }
+  return a;
+}
+// ---------- 85 · BHOP_BLOCOS: blocos 4×4 com vãos de 1 a 2 tiles (bunnyhop, strafe e precisão de borda) ----------
 (function(){
-  const rest = { p: 6, w: 6, cp: true }, B = (n, len, gap, dl, w, offs) => {
-    const a = [];
-    for(let i = 0; i < n; i++){ a.push({ g: gap }); a.push({ p: len, w: w || len, dl: dl || 0, off: offs ? offs[i % offs.length] : 0 }); }
-    return a;
-  };
-  pkCourse('lvl85', { sky: 0, diff: 3, par: 100, park: 'bhop', lv: 20, steps: [].concat(
+  const rest = { p: 6, w: 6, cp: true };
+  pkCourse('lvl85', { sky: 9, diff: 3, par: 110, park: 'bhop', lv: 20, steps: [].concat(
     [{ p: 6, w: 6 }],
-    B(5, 3, 1, 0), [{ g: 1 }, rest],                       // 1: aquecimento: blocos 3×3, vão 1
-    B(6, 3, 2, 0), [{ g: 2 }, rest],                       // 2: vão 2
-    [{ t: '+y' }], B(6, 3, 2, 1), [{ g: 2 }, rest],        // 3: sobe 1 nível por bloco
-    [{ t: '+x' }], B(6, 3, 2, 0, 3, [0, 1, -1, 1, -1, 0]), [{ g: 2 }, rest],   // 4: zigue-zague (strafe)
-    [{ t: '+y' }], B(6, 3, 3, -1), [{ g: 2 }, rest],       // 5: vão 3 (pule da ponta da borda), descendo
-    [{ t: '-x' }], B(7, 2, 2, 0, 2, [0, 1, 0, -1, 0, 1, 0]), [{ g: 2 }, rest],   // 6: blocos 2×2 em fila alternada
-    [{ t: '+y' }], B(8, 3, 3, -1, 3, [0, 2, 0, -2]), [{ g: 2 }, { p: 8, w: 8, fin: true }]   // 7: final: vão 3 + zigue-zague
+    pkBlocks(5, 4, 1, 0, 4), [{ g: 1 }, rest],                                   // 1: aquecimento: vão 1
+    pkBlocks(6, 4, 2, 0, 4), [{ g: 2 }, rest],                                   // 2: vão 2
+    [{ t: '+y' }], pkBlocks(6, 4, 2, 1, 4), [{ g: 2 }, rest],                    // 3: sobe 1 nível por bloco
+    [{ t: '+x' }], pkBlocks(6, 4, 2, 0, 4, [0, 1, -1, 1, -1, 0]), [{ g: 2 }, rest],   // 4: zigue-zague (strafe)
+    [{ t: '+y' }], pkBlocks(6, 4, 2, -1, 4), [{ g: 2 }, rest],                   // 5: desce 1 nível por bloco
+    [{ t: '-x' }], pkBlocks(7, 3, 2, 0, 4, [0, 1, 0, -1, 0, 1, 0]), [{ g: 2 }, rest],   // 6: fila alternada
+    [{ t: '+y' }], pkBlocks(8, 4, 2, 0, 4, [0, 1, 0, -1]), [{ g: 2 }, { p: 8, w: 8, fin: true }]   // 7: final
   ) });
 })();
 
@@ -10031,7 +9646,7 @@ function pkSurfTotal(secs){ return secs.reduce((a, s) => a + s.drop + s.gd, 0) +
     steps.push({ g: 2 }); steps.push({ p: 5, w: 5, dl: 1, cp: i % 2 === 1 });
   });
   steps.push({ t: dirs[sides.length % 4] }); steps.push({ g: 2 }); steps.push({ p: 7, w: 7, dl: 1, fin: true });
-  pkCourse('lvl86', { sky: 3, diff: 3, par: 150, park: 'tower', lv: 12, steps });
+  pkCourse('lvl86', { sky: 13, diff: 3, par: 150, park: 'tower', lv: 12, steps });
 })();
 
 // ---------- DEATH RACE: pista com armadilhas + 5 rivais ----------
@@ -10039,8 +9654,8 @@ function pkSurfTotal(secs){ return secs.reduce((a, s) => a + s.drop + s.gd, 0) +
 // PIT: vão de n tiles. n ≤ 2 → pulo normal. n ≥ 3 → o mapa coloca sozinho uma fileira de pads 'launch' antes do vão (a velocidade cobre).
 function drBuild(key, spec){
   const lv = 20, m = pkM.make(spec.w, spec.h, PK_VOID), hw = spec.hw;
-  pkM.border(m, lv + 6);
-  const P = spec.path;
+  const P = spec.path;   // sem muro de borda
+
   for(let i = 0; i < P.length - 1; i++) pkM.lane(m, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], hw, lv);
   const at = (seg, t) => ({ x: P[seg][0] + (P[seg + 1][0] - P[seg][0]) * t, y: P[seg][1] + (P[seg + 1][1] - P[seg][1]) * t, vert: P[seg][0] === P[seg + 1][0] });
   const haz = [], pads = [], path = P.map(p => [p[0] + 0.5, p[1] + 0.5, 0]), danger = [];
@@ -10099,7 +9714,7 @@ function drBuild(key, spec){
 }
 
 // 87 · ARENA_DA_MORTE: serpentina larga com portões, serras e espetos (vãos 2 = pulo normal · 4 = pads launch)
-drBuild('lvl87', { w: 78, h: 58, hw: 2, sky: 1, par: 120,
+drBuild('lvl87', { w: 78, h: 58, hw: 2, sky: 14, par: 120,
   path: [[6, 6], [66, 6], [66, 20], [10, 20], [10, 34], [66, 34], [66, 50], [40, 50]],
   items: [
     { k: 'gate', seg: 0, t: 0.22, per: 3.4, closed: 1.2 }, { k: 'spikes', seg: 0, t: 0.5, n: 2 }, { k: 'saw', seg: 0, t: 0.66, per: 2.4 },
@@ -10114,41 +9729,124 @@ drBuild('lvl87', { w: 78, h: 58, hw: 2, sky: 1, par: 120,
   cps: [{ seg: 0, t: 0.97 }, { seg: 1, t: 0.97 }, { seg: 2, t: 0.97, a: Math.PI }, { seg: 3, t: 0.97, a: Math.PI / 2 }, { seg: 4, t: 0.97 }, { seg: 5, t: 0.97, a: Math.PI / 2 }]
 });
 // 88 · PONTES_DA_MORTE: ponte estreita sobre o abismo (vãos 2 = pulo normal · 3 a 6 = pads launch automáticos)
-drBuild('lvl88', { w: 70, h: 52, hw: 1, sky: 3, par: 105,
+drBuild('lvl88', { w: 70, h: 52, hw: 1, sky: 11, par: 105,
   path: [[6, 8], [56, 8], [56, 24], [12, 24], [12, 40], [58, 40]],
   items: [
-    { k: 'saw', seg: 0, t: 0.15, per: 2 }, { k: 'pit', seg: 0, t: 0.3, n: 2 }, { k: 'gate', seg: 0, t: 0.45, per: 2.8, closed: 1.1 }, { k: 'spikes', seg: 0, t: 0.6, n: 2 }, { k: 'pit', seg: 0, t: 0.8, n: 4 },
+    { k: 'saw', seg: 0, t: 0.12, per: 2 }, { k: 'pit', seg: 0, t: 0.26, n: 2 }, { k: 'gate', seg: 0, t: 0.4, per: 2.8, closed: 1.1 }, { k: 'pit', seg: 0, t: 0.55, n: 3 }, { k: 'spikes', seg: 0, t: 0.74, n: 2 },
     { k: 'gate', seg: 1, t: 0.3, per: 2.8, closed: 1.1, ph: 0.8 }, { k: 'saw', seg: 1, t: 0.6, per: 1.9 },
-    { k: 'pit', seg: 2, t: 0.15, n: 2 }, { k: 'spikes', seg: 2, t: 0.33, n: 2 }, { k: 'gate', seg: 2, t: 0.5, per: 2.6, closed: 1.1 }, { k: 'saw', seg: 2, t: 0.66, per: 2 }, { k: 'pit', seg: 2, t: 0.82, n: 5 },
+    { k: 'pit', seg: 2, t: 0.12, n: 2 }, { k: 'spikes', seg: 2, t: 0.27, n: 2 }, { k: 'gate', seg: 2, t: 0.4, per: 2.6, closed: 1.1 }, { k: 'pit', seg: 2, t: 0.55, n: 4 }, { k: 'saw', seg: 2, t: 0.76, per: 2 },
     { k: 'saw', seg: 3, t: 0.2, per: 2 }, { k: 'pit', seg: 3, t: 0.4, n: 2 }, { k: 'gate', seg: 3, t: 0.65, per: 2.6, closed: 1.1, ph: 1.2 },
-    { k: 'spikes', seg: 4, t: 0.15, n: 2 }, { k: 'saw', seg: 4, t: 0.35, per: 1.8 }, { k: 'pit', seg: 4, t: 0.55, n: 6 }, { k: 'gate', seg: 4, t: 0.8, per: 2.4, closed: 1.1 }
+    { k: 'spikes', seg: 4, t: 0.15, n: 2 }, { k: 'saw', seg: 4, t: 0.33, per: 1.8 }, { k: 'pit', seg: 4, t: 0.5, n: 4 }, { k: 'gate', seg: 4, t: 0.76, per: 2.4, closed: 1.1 }
   ],
   cps: [{ seg: 0, t: 0.97 }, { seg: 1, t: 0.97 }, { seg: 2, t: 0.97, a: Math.PI }, { seg: 3, t: 0.97, a: Math.PI / 2 }]
 });
 
 // ---------- 89 · SURF_VELOCIDADE: descidas longas e vãos grandes (a velocidade decide) ----------
 (function(){
-  const S = [{ drop: 40, floor: 14, gap: 8, gd: 8 }, { drop: 26, floor: 12, gap: 9, gd: 10 }, { drop: 30, floor: 12, gap: 9, gd: 10 }, { drop: 26, floor: 12, gap: 10, gd: 12 }];
-  pkCourse('lvl89', { sky: 1, diff: 4, par: 90, park: 'surf', lv: pkSurfTotal(S), steps: pkSurfSteps(S, pkSurfTotal(S)) });
+  const S = [{ drop: 40, floor: 14, gap: 4, gd: 6 }, { drop: 26, floor: 12, gap: 5, gd: 8 }, { drop: 30, floor: 12, gap: 5, gd: 8 }, { drop: 26, floor: 12, gap: 6, gd: 10, t: '+y' }, { drop: 30, floor: 12, gap: 6, gd: 10, t: '+x' }];
+  pkCourse('lvl89', { sky: 8, diff: 4, par: 60, park: 'surf', lv: pkSurfTotal(S), steps: pkSurfSteps(S, pkSurfTotal(S)) });
 })();
 
 // ---------- 90 · ILHAS_NO_CEU: ilhas ligadas por rampas, pads de lançamento e blocos ----------
 (function(){
   const W = 6;
-  pkCourse('lvl90', { sky: 2, diff: 4, par: 95, park: 'islands', lv: 30, steps: [
+  pkCourse('lvl90', { sky: 12, diff: 4, par: 95, park: 'islands', lv: 30, steps: [
     { p: 8, w: 8 },
     { g: 2 }, { p: 3, w: 3 }, { g: 2 }, { p: 3, w: 3, dl: 1 }, { g: 2 }, { p: 3, w: 3, dl: 1 }, { g: 2 }, { p: 8, w: 8, cp: true },
     { r: 6, w: 4, to: 42 },                                                           // rampa de subida (anda)
-    { p: 6, w: 6, pads: [{ k: 'launch', t: 0.75, lat: 0, v: pkLaunchSpeed(2.2 + 6 + 1, 3), r: 1.4 }] },
-    { g: 6 }, { p: 8, w: 8, dl: -3, cp: true },                                       // vão de 6 com pad launch
-    { t: '+y' }, { g: 2 }, { p: 3, w: 3, off: 0 }, { g: 2 }, { p: 3, w: 3, off: 2 }, { g: 2 }, { p: 3, w: 3, off: -2 }, { g: 2 }, { p: 3, w: 3, off: 2 }, { g: 2 }, { p: 8, w: 8, cp: true },
+    { p: 6, w: 6, pads: [{ k: 'launch', t: 0.75, lat: 0, v: pkLaunchSpeed(2.2 + 4 + 1, 3), r: 1.4 }] },
+    { g: 4 }, { p: 8, w: 8, dl: -3, cp: true },                                       // vão de 6 com pad launch
+    { t: '+y' }, { g: 2 }, { p: 4, w: 4, off: 0 }, { g: 2 }, { p: 4, w: 4, off: 1 }, { g: 2 }, { p: 4, w: 4, off: -1 }, { g: 2 }, { p: 4, w: 4, off: 1 }, { g: 2 }, { p: 8, w: 8, cp: true },
     { t: '-x' }, { r: 8, w: 6, to: 20 },                                              // descida suave
-    { p: 6, w: 6, pads: [{ k: 'boost', t: 0.3, lat: 0, v: 9 }, { k: 'launch', t: 0.8, lat: 0, v: pkLaunchSpeed(1.6 + 7 + 1, 4), r: 1.4 }] },
-    { g: 7 }, { p: 8, w: 8, dl: -4, cp: true },
+    { p: 6, w: 6, pads: [{ k: 'boost', t: 0.3, lat: 0, v: 9 }, { k: 'launch', t: 0.8, lat: 0, v: pkLaunchSpeed(1.6 + 4 + 1, 4), r: 1.4 }] },
+    { g: 4 }, { p: 8, w: 8, dl: -4, cp: true },
     { g: 2 }, { p: 3, w: 3, dl: 1 }, { g: 2 }, { p: 3, w: 3, dl: 1 }, { g: 2 }, { p: 3, w: 3, dl: 1 }, { g: 2 }, { p: 3, w: 3, dl: 1 }, { g: 2 }, { p: 9, w: 9, fin: true }
   ] });
 })();
 
+
+
+// ===== NOVOS MAPAS DE PARKOUR / BUNNY HOP / SURF / DEATH RACE (91-97) =====
+// Regras de qualidade destes mapas: vãos de no máx. 2 tiles sem pad (4-6 com pad launch), plataformas largas (≥ 3×3),
+// subidas de no máx. 1 nível por bloco (o jogador agarra a quina até 3), checkpoints a cada ~15-25 s, sem muro de borda.
+// 91 · BHOP_ESCADA: escadas de blocos que sobem e descem, com rampa de descida entre os trechos
+(function(){
+  const rest = { p: 6, w: 6, cp: true };
+  pkCourse('lvl91', { sky: 8, diff: 3, par: 110, park: 'bhop', lv: 12, steps: [].concat(
+    [{ p: 6, w: 6 }],
+    pkBlocks(6, 4, 1, 1, 4), [{ g: 1 }, rest],                                 // 1: sobe 6 níveis, vão 1
+    pkBlocks(6, 4, 2, 1, 4), [{ g: 2 }, rest],                                 // 2: sobe mais 6, vão 2
+    [{ t: '+y' }, { r: 10, w: 5, to: 14 }, { p: 6, w: 6, cp: true }],          // 3: rampa de descida (anda)
+    [{ t: '+x' }], pkBlocks(7, 3, 2, 0, 4, [0, 1, 0, -1, 0, 1, 0]), [{ g: 2 }, rest],   // 4: fila alternada
+    [{ t: '+y' }], pkBlocks(6, 4, 2, 1, 4), [{ g: 2 }, { p: 8, w: 8, fin: true }]       // 5: escada final
+  ) });
+})();
+// 92 · PARKOUR_TELHADOS: telhados de alturas diferentes, rampas e plataformas variadas
+(function(){
+  pkCourse('lvl92', { sky: 7, diff: 3, par: 120, park: 'course', lv: 26, steps: [
+    { p: 8, w: 8 },
+    { g: 2 }, { p: 5, w: 5, dl: -1 }, { g: 2 }, { p: 4, w: 4, off: 1 }, { g: 2 }, { p: 4, w: 4, dl: 1, off: -1 }, { g: 2 }, { p: 4, w: 4, off: 1 },
+    { g: 2 }, { p: 8, w: 6, cp: true },
+    { t: '+y' }, { r: 6, w: 4, to: 20 }, { p: 5, w: 5 },
+    { g: 2 }, { p: 4, w: 4, dl: 1, off: -1 }, { g: 2 }, { p: 4, w: 4, dl: 1, off: 1 }, { g: 2 }, { p: 4, w: 4, dl: 1, off: -1 },
+    { g: 2 }, { p: 8, w: 6, cp: true },
+    { t: '-x' }, { g: 2 }, { p: 4, w: 4, dl: -1 }, { g: 2 }, { p: 4, w: 4, off: 1 }, { g: 2 }, { p: 4, w: 4, off: -1 }, { g: 2 }, { p: 4, w: 4, dl: -1, off: 1 },
+    { g: 2 }, { p: 8, w: 6, cp: true },
+    { t: '+y' }, { r: 8, w: 4, to: 30 }, { p: 6, w: 6 },
+    { g: 2 }, { p: 4, w: 4, dl: -1, off: 1 }, { g: 2 }, { p: 4, w: 4, dl: -1, off: -1 }, { g: 2 }, { p: 4, w: 4, dl: -1, off: 1 },
+    { g: 2 }, { p: 9, w: 9, fin: true }
+  ] });
+})();
+// 93 · SURF_CASCATA: quatro descidas com curvas; os pads cobrem vãos de 3 a 5 tiles
+(function(){
+  const S = [{ drop: 30, floor: 16, gap: 3, gd: 4 }, { drop: 30, floor: 16, gap: 4, gd: 6, t: '+y' }, { drop: 34, floor: 14, gap: 4, gd: 6, t: '+x' }, { drop: 34, floor: 14, gap: 5, gd: 8, t: '-y' }];
+  pkCourse('lvl93', { sky: 13, diff: 3, par: 60, park: 'surf', lv: pkSurfTotal(S), steps: pkSurfSteps(S, pkSurfTotal(S)) });
+})();
+// 94 · SURF_MONTANHA: cinco descidas em zigue-zague, cada vez mais longas
+(function(){
+  const S = [{ drop: 24, floor: 14, gap: 3, gd: 4 }, { drop: 24, floor: 14, gap: 3, gd: 4, t: '+y' }, { drop: 28, floor: 14, gap: 4, gd: 6, t: '+x' }, { drop: 28, floor: 14, gap: 4, gd: 6, t: '+y' }, { drop: 32, floor: 12, gap: 5, gd: 8, t: '+x' }];
+  pkCourse('lvl94', { sky: 10, diff: 4, par: 70, park: 'surf', lv: pkSurfTotal(S), steps: pkSurfSteps(S, pkSurfTotal(S)) });
+})();
+// 95 · BHOP_ZIGUEZAGUE: blocos deslocados de lado (strafe) com curvas; vãos de 2 tiles
+(function(){
+  const rest = { p: 6, w: 6, cp: true }, zz = [1, -1];
+  pkCourse('lvl95', { sky: 9, diff: 4, par: 125, park: 'bhop', lv: 18, steps: [].concat(
+    [{ p: 6, w: 6 }],
+    pkBlocks(4, 4, 2, 0, 4, zz), [{ g: 2 }, rest],
+    [{ t: '+y' }], pkBlocks(4, 4, 2, 0, 4, zz), [{ g: 2 }, rest],
+    [{ t: '+x' }], pkBlocks(5, 4, 2, 1, 4, zz), [{ g: 2 }, rest],
+    [{ t: '-y' }], pkBlocks(5, 4, 2, -1, 4, zz), [{ g: 2 }, rest],
+    [{ t: '+x' }], pkBlocks(6, 3, 2, 0, 3, zz), [{ g: 2 }, { p: 8, w: 8, fin: true }]
+  ) });
+})();
+// 96 · CORREDOR_DA_MORTE: Death Race em espiral para dentro, pista larga
+drBuild('lvl96', { w: 70, h: 60, hw: 2, sky: 14, par: 120,
+  path: [[6, 6], [60, 6], [60, 50], [14, 50], [14, 16], [46, 16], [46, 38], [28, 38]],
+  items: [
+    { k: 'gate', seg: 0, t: 0.2, per: 3.4, closed: 1.2 }, { k: 'spikes', seg: 0, t: 0.4, n: 2 }, { k: 'saw', seg: 0, t: 0.58, per: 2.4 }, { k: 'pit', seg: 0, t: 0.78, n: 2 },
+    { k: 'saw', seg: 1, t: 0.2, per: 2.2 }, { k: 'gate', seg: 1, t: 0.4, per: 3.2, closed: 1.2 }, { k: 'pit', seg: 1, t: 0.58, n: 3 }, { k: 'spikes', seg: 1, t: 0.8, n: 2 },
+    { k: 'gate', seg: 2, t: 0.18, per: 3, closed: 1.2, ph: 1 }, { k: 'saw', seg: 2, t: 0.36, per: 2.2, ph: 0.6 }, { k: 'pit', seg: 2, t: 0.55, n: 4 }, { k: 'spikes', seg: 2, t: 0.8, n: 2 },
+    { k: 'saw', seg: 3, t: 0.25, per: 2.4 }, { k: 'gate', seg: 3, t: 0.5, per: 3.2, closed: 1.2 }, { k: 'pit', seg: 3, t: 0.74, n: 2 },
+    { k: 'gate', seg: 4, t: 0.25, per: 3, closed: 1.2 }, { k: 'spikes', seg: 4, t: 0.5, n: 2 }, { k: 'saw', seg: 4, t: 0.72, per: 2 },
+    { k: 'saw', seg: 5, t: 0.3, per: 2.2 }, { k: 'pit', seg: 5, t: 0.58, n: 3 },
+    { k: 'saw', seg: 6, t: 0.3, per: 2.4 }, { k: 'gate', seg: 6, t: 0.65, per: 2.8, closed: 1.3 }
+  ],
+  cps: [{ seg: 0, t: 0.97 }, { seg: 1, t: 0.97 }, { seg: 2, t: 0.97 }, { seg: 3, t: 0.97 }, { seg: 4, t: 0.97 }, { seg: 5, t: 0.97 }]
+});
+// 97 · FABRICA_MORTAL: Death Race em pista estreita (3 tiles) com muitas armadilhas, mas vãos de no máx. 4
+drBuild('lvl97', { w: 64, h: 54, hw: 1, sky: 11, par: 105,
+  path: [[6, 8], [52, 8], [52, 20], [10, 20], [10, 32], [52, 32], [52, 44], [18, 44]],
+  items: [
+    { k: 'saw', seg: 0, t: 0.12, per: 2 }, { k: 'pit', seg: 0, t: 0.28, n: 2 }, { k: 'gate', seg: 0, t: 0.44, per: 2.8, closed: 1.1 }, { k: 'spikes', seg: 0, t: 0.6, n: 2 }, { k: 'pit', seg: 0, t: 0.76, n: 3 },
+    { k: 'gate', seg: 1, t: 0.5, per: 2.8, closed: 1.1, ph: 0.8 },
+    { k: 'saw', seg: 2, t: 0.14, per: 1.9 }, { k: 'pit', seg: 2, t: 0.3, n: 2 }, { k: 'spikes', seg: 2, t: 0.46, n: 2 }, { k: 'gate', seg: 2, t: 0.62, per: 2.6, closed: 1.1 }, { k: 'saw', seg: 2, t: 0.8, per: 2 },
+    { k: 'gate', seg: 3, t: 0.5, per: 2.6, closed: 1.1, ph: 1.2 },
+    { k: 'pit', seg: 4, t: 0.16, n: 3 }, { k: 'saw', seg: 4, t: 0.36, per: 1.8 }, { k: 'gate', seg: 4, t: 0.54, per: 2.4, closed: 1.1 }, { k: 'spikes', seg: 4, t: 0.72, n: 2 },
+    { k: 'saw', seg: 5, t: 0.5, per: 2 },
+    { k: 'gate', seg: 6, t: 0.16, per: 2.6, closed: 1.1 }, { k: 'pit', seg: 6, t: 0.34, n: 4 }, { k: 'saw', seg: 6, t: 0.56, per: 1.9 }, { k: 'spikes', seg: 6, t: 0.76, n: 2 }
+  ],
+  cps: [{ seg: 0, t: 0.97 }, { seg: 1, t: 0.97 }, { seg: 2, t: 0.97 }, { seg: 3, t: 0.97 }, { seg: 4, t: 0.97 }, { seg: 5, t: 0.97 }]
+});
 
 
 // ===== MAPAS EM ASCII (estilo Counter-Strike / Call of Duty) — arenas 18–37 refeitas com o terreno novo =====
@@ -11130,7 +10828,7 @@ const TEX_NAMES = {
   floor: ['GRAMA 03', 'GRAMA 04', 'METAL 07', 'PISO 02', 'PISO 07', 'PISO 19', 'PISO 11', 'MADEIRA 06', 'MADEIRA 25', 'TERRA 09', 'TERRA 10', 'TERRA 12', 'ÁGUA', 'ASFALTO'],
   wall:  ['TIJOLO 08', 'TIJOLO 02', 'TIJOLO 24', 'TIJOLO 21', 'METAL 01', 'METAL 02', 'METAL 16', 'AZULEJO 12', 'MADEIRA 03', 'TIJOLO 15', 'TIJOLO 12', 'PANO', 'CONCRETO CINZA 02'],
   ceil:  ['MADEIRA 18', 'METAL 10', 'METAL 17', 'CONCRETO CINZA 02', 'CONCRETO BRANCO 01', 'CONCRETO BRANCO 04'],
-  sky:   ['DIA 1', 'DIA 2', 'DIA 3', 'DIA 4', 'NOITE 1', 'NOITE 2', 'PÔR DO SOL 1', 'PÔR DO SOL 2'],
+  sky:   ['DIA 1', 'DIA 2', 'DIA 3', 'DIA 4', 'NOITE 1', 'NOITE 2', 'PÔR DO SOL 1', 'PÔR DO SOL 2', 'ESPAÇO', 'NEBULOSA', 'SYNTHWAVE', 'BURACO NEGRO', 'MUNDO ONÍRICO', 'AURORA', 'INFERNO'],
   door:  ['PORTA 11', 'PORTA 1', 'PORTA 2', 'PORTA 5', 'PORTA 6', 'PORTA FNAF']
 };
 
@@ -15263,7 +14961,7 @@ let gpMenuRoot = null;      // tela de menu atualmente ativa
 let gpMenuEl = null;        // elemento com o foco do controle
 let gpMenuActive = false;   // true enquanto o jogador está usando o controle nos menus
 let gpNavKey = '', gpNavNext = 0;
-const GP_FOCUS_SEL = 'button, select, input[type="range"], input[type="checkbox"], input[type="text"], .set-sec.dbg-acc';   // .dbg-acc = cabeçalhos das caixas do menu DEBUG (antes o controle não conseguia focar nem abrir)
+const GP_FOCUS_SEL = 'button, select, input[type="range"], input[type="checkbox"], input[type="text"]';
 
 (function(){
   const hints = document.createElement('div');
@@ -16423,12 +16121,7 @@ function dbgSyncUI(){
   document.getElementById('dbgZomMarkers').checked = !!zomMarkersOn;
   dbgGodMode.checked = !!debugOptions.godMode;
   document.getElementById('dbgSonic').checked = !!debugOptions.sonic;
-  { const hb = document.getElementById('dbgHyper3D'); if(hb && window.Hyper3DMode) hb.checked = window.Hyper3DMode.isOn(); }
   document.getElementById('dbgMario').checked = !!debugOptions.mario;
-  document.getElementById('dbgSonic2').checked = !!debugOptions.sonic;
-  document.getElementById('dbgMario2').checked = !!debugOptions.mario;
-  document.getElementById('dbgSonicModel').value = debugOptions.sonicModel;
-  document.getElementById('dbgMarioModel').value = debugOptions.marioModel;
   dbgNoClip.checked = !!debugOptions.noClip;
   dbgInfAmmo.checked = !!debugOptions.infAmmo;
   dbgPauseEnemies.checked = !!debugOptions.pauseEnemies;
@@ -16445,23 +16138,6 @@ function dbgSyncUI(){
   const cur = (typeof started !== 'undefined' && started && player) ? player.weapon : null;
   document.querySelectorAll('#dbgWeaponGrid .weapon-chip').forEach(c => c.classList.toggle('active', c.dataset.w === cur));
 }
-
-// ----- Caixa especial: PERSONAGENS (modo + modelo). Os checkboxes daqui espelham os originais de JOGADOR (que continuam lá). -----
-(function dbgCharBox(){
-  const $ = id => document.getElementById(id);
-  const s1 = $('dbgSonic'), m1 = $('dbgMario'), s2 = $('dbgSonic2'), m2 = $('dbgMario2'), sm = $('dbgSonicModel'), mm = $('dbgMarioModel');
-  if(!s2 || !m2 || !sm || !mm) return;
-  const setSonic = v => { s1.checked = s2.checked = v; if(v) m1.checked = m2.checked = false; };
-  const setMario = v => { m1.checked = m2.checked = v; if(v) s1.checked = s2.checked = false; };
-  s2.addEventListener('change', () => setSonic(s2.checked));
-  m2.addEventListener('change', () => setMario(m2.checked));
-  s1.addEventListener('change', () => setSonic(s1.checked));
-  m1.addEventListener('change', () => setMario(m1.checked));
-  const save = () => { try{ localStorage.setItem('dz_charModels', JSON.stringify({ s: debugOptions.sonicModel === 'adventure' ? 'adventure' : 'dreamteam', m: debugOptions.marioModel === 'sm64' ? 'sm64' : 'odyssey' })); }catch(e){} };
-  sm.addEventListener('change', () => { debugOptions.sonicModel = sm.value === 'adventure' ? 'adventure' : 'dreamteam'; save(); try{ SFX.menuSelect(); }catch(e){} });
-  mm.addEventListener('change', () => { debugOptions.marioModel = mm.value === 'sm64' ? 'sm64' : 'odyssey'; save(); try{ SFX.menuSelect(); }catch(e){} });
-  sm.value = debugOptions.sonicModel; mm.value = debugOptions.marioModel;
-})();
 
 // ----- Menu DEBUG organizado: seções que abrem/fecham, atalhos (chips), busca e abrir/fechar tudo -----
 (function dbgOrganize(){
@@ -16483,8 +16159,6 @@ function dbgSyncUI(){
     let n = h.nextElementSibling;
     while(n && !n.classList.contains('set-sec')){ const nx = n.nextElementSibling; body.appendChild(n); n = nx; }
     h.after(body); bodies.set(h, body); h.classList.add('dbg-acc');
-    h.setAttribute('tabindex', '0'); h.setAttribute('role', 'button');
-    h.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); h.click(); } });
     const k = keyOf(h); state[k] = saved && k in saved ? !!saved[k] : i === 0;
     setOpen(h, state[k], false);
     h.addEventListener('click', () => { setOpen(h, h.classList.contains('closed')); });
@@ -16946,14 +16620,13 @@ const DBG_WEAPON_GROUPS = [
   { pt:'DEBUG',             en:'DEBUG',     ids:['gravgun'] }
 ];
 // Arma nova: coloque o id na categoria certa acima para ela aparecer organizada no menu debug.
-function dbgBuildWeaponGrid(){
+(function(){
   const grid = document.getElementById('dbgWeaponGrid');
   const sel = document.getElementById('dbgWeaponSelect');
-  grid.innerHTML = ''; sel.innerHTML = '';
   const used = {};
-  const groups = DBG_WEAPON_GROUPS.map(g => ({ pt:g.pt, en:g.en, ids:g.ids.filter(id => WEAPON_CONFIG[id] && !(window.HYPER3D_ON && WEAPON_CONFIG[id].hyperOff)) }));
+  const groups = DBG_WEAPON_GROUPS.map(g => ({ pt:g.pt, en:g.en, ids:g.ids.filter(id => WEAPON_CONFIG[id]) }));
   groups.forEach(g => g.ids.forEach(id => used[id] = true));
-  const extra = Object.keys(WEAPON_CONFIG).filter(id => !used[id] && !(window.HYPER3D_ON && WEAPON_CONFIG[id].hyperOff));      // armas fora das categorias caem em OUTRAS
+  const extra = Object.keys(WEAPON_CONFIG).filter(id => !used[id]);      // armas fora das categorias caem em OUTRAS
   if(extra.length) groups.push({ pt:'OUTRAS', en:'OTHER', ids:extra });
   groups.forEach(g => {
     if(!g.ids.length) return;
@@ -16986,8 +16659,7 @@ function dbgBuildWeaponGrid(){
       row.appendChild(b);
     });
   });
-}
-dbgBuildWeaponGrid();
+})();
 
 // Navegação por teclado nos menus (fase de captura, antes do handler do jogo)
 window.addEventListener('keydown', e=>{
@@ -17267,11 +16939,12 @@ function castAndDraw(){
   const TWO_PI = Math.PI * 2;
 
   // Skybox: tabelas de ângulo por coluna e de altura por linha
-  const sky = skies[currentSky];
+  skyEnsure(currentSky);
+  const sky = skies[currentSky], hzOk = hzEnabled && !sky.noHz;   // céus procedurais do Parkour não têm horizonte de cidade
   HZ.on = false;
   if (levelNoCeiling) {
-    if (hzEnabled) hzEnsure(sky);
-    if (hzEnabled && HZ.pan) { HZ.on = true; hzRowTable(h, horizon); }
+    if (hzOk) hzEnsure(sky);
+    if (hzOk && HZ.pan) { HZ.on = true; hzRowTable(h, horizon); }
     if (skyColAng.length !== w) {
       skyColAng = new Array(w);
       const tf = Math.tan(HALF_FOV);
@@ -19852,17 +19525,21 @@ function sonicMove(dt, moveF, strafe, mag){
 // distância e altura da câmera em 3ª pessoa (Sonic e Mario): se há parede atrás, aproxima na hora (não atravessa);
 // quando o espaço libera, afasta devagar (sem "pulo" ao passar por uma quina) e a altura acompanha o personagem com suavidade (escadas, rampas e pulos).
 function tpCamera(S, rx, ry, rz, bx, by, hh, want, baseZ){
-  let d = 0; const step = 0.07;
+  // A referência é a altura do próprio personagem (rz), não o chão sob ele: no pulo entre plataformas o chão sob ele vira "vazio" e a câmera
+  // era jogada em cima do personagem. Chão mais baixo atrás (abismo, escada descendo) não bloqueia mais a câmera; só parede/degrau alto.
+  let d = 0; const step = 0.07, ref = Math.max(hh, rz / HEIGHT_UNIT);   // em NÍVEIS de piso (heightAt); rz está em unidades de mundo
   while(d < want){
     const nx = rx - bx * (d + step), ny = ry - by * (d + step);
-    if(boxHitsWall(nx, ny, 0.12) || !hasLineOfSight(rx, ry, nx, ny) || heightAt(nx, ny) - hh > 0.5 || (hh - heightAt(nx, ny) > 1.2)) break;
+    if(boxHitsWall(nx, ny, 0.12) || !hasLineOfSight(rx, ry, nx, ny) || heightAt(nx, ny) - ref > 0.5) break;
     d += step;
   }
   const now = performance.now(), dt = Math.min(0.1, Math.max(0, (now - (S.camT || now)) / 1000)); S.camT = now;
   if(S.camS == null || d < S.camS) S.camS = d; else S.camS += (d - S.camS) * Math.min(1, dt * 4);
   const tz = rz + baseZ + Math.min(0.12, Math.max(0, (S.camS - 1.4) * 0.10));   // um pouco mais alta quando mais longe (enxerga por cima do personagem)
   if(S.camZ == null || Math.abs(tz - S.camZ) > 1.5) S.camZ = tz; else S.camZ += (tz - S.camZ) * Math.min(1, dt * 9);
-  return { d: S.camS, z: S.camZ };
+  // a câmera nunca fica por baixo do chão do ponto onde está (degrau um pouco mais alto atrás do personagem)
+  const fz = heightAt(rx - bx * S.camS, ry - by * S.camS) * HEIGHT_UNIT;
+  return { d: S.camS, z: Math.max(S.camZ, fz + 0.1) };
 }
 // ---------- câmera em 3ª pessoa: renderiza com a câmera deslocada para trás e desenha o Sonic como sprite ----------
 function sonicCast(){
@@ -19895,20 +19572,10 @@ function sonicPose(){
   S.rel += sonicAngDiff(rel, S.rel) * 0.5;
   return { st: st, spd: spd, air: air, charge: S.charge, idleT: S.idleAt < 0 ? 0 : S.t - S.idleAt, t: S.t, spin: (st === 'ball' || st === 'stomp' || st === 'charge') ? S.spin : 0, yaw: -S.rel, yOff: 0, pitch: st === 'swim' ? 1.15 : 0 };
 }
-// chave do modelo em uso: o escolhido no DEBUG; se o arquivo do modelo alternativo faltar/falhar, volta para o atual (nunca fica invisível)
-function sonicGfxKey(){
-  if(debugOptions.sonicModel === 'adventure' && !(window.dzCharGfx && window.dzCharGfx.failed('sonicadv'))) return 'sonicadv';
-  return 'sonic';
-}
 function sonicEnsureGfx(){
-  const key = sonicGfxKey();
-  if(SN.gfxAsked === key) return; SN.gfxAsked = key;
+  if(SN.gfxAsked) return; SN.gfxAsked = true;
   try{ CHARSND.preload('sonic'); }catch(e){}
-  try{
-    if(!window.dzCharGfx) return;
-    if(key === 'sonicadv') window.dzCharGfx.load('sonicadv', ['assets/sonic/sonicadv_rig.glb', 'assets/sonicadv_rig.glb', 'sonicadv_rig.glb']).then(ok => { if(!ok) SN.gfxAsked = false; });
-    else window.dzCharGfx.load('sonic', ['assets/sonic/sonic_rig.glb', 'assets/sonic_rig.glb', 'sonic_rig.glb']);
-  }catch(e){}
+  try{ if(window.dzCharGfx) window.dzCharGfx.load('sonic', ['assets/sonic/sonic_rig.glb', 'assets/sonic_rig.glb', 'sonic_rig.glb']); }catch(e){}
 }
 function drawSonicSprite(sx, horizon, size, dist, zShift){
   const S = SN; if(S.camReal < 0.4) return;
@@ -19916,8 +19583,7 @@ function drawSonicSprite(sx, horizon, size, dist, zShift){
   const footY = horizon + size * 0.5 + zShift;
   const H = size * 0.52, Sq = Math.max(24, Math.min(150, Math.round(H / 0.71 / 4) * 4));
   const Qc = Math.min(256, Math.round(Sq * 1.65 / 4) * 4), pose = sonicPose();
-  const gKey = sonicGfxKey();
-  const gfx = window.dzCharGfx && window.dzCharGfx.ready(gKey) ? window.dzCharGfx : null;
+  const gfx = window.dzCharGfx && window.dzCharGfx.ready('sonic') ? window.dzCharGfx : null;
   const cxm = sx, cym = footY - Sq * 0.4;
   drawGroundShadow(sx, footY, Sq * 0.16, 1);
   ctx.save();
@@ -19938,7 +19604,7 @@ function drawSonicSprite(sx, horizon, size, dist, zShift){
     if(S.rev > 0){ ctx.fillStyle = 'rgba(255,255,255,' + (S.rev / 0.18 * 0.35).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(cxm, cym, Sq * 0.22, 0, 7); ctx.fill(); }
   }
   if(pose.st === 'swim' || pose.st === 'tread') charRipples(sx, footY - Sq * 0.2, Sq, S.t, pose.spd > 0.8 ? 1 : 0);
-  const r = gfx ? gfx.render(gKey, Qc, pose) : null;
+  const r = gfx ? gfx.render('sonic', Qc, pose) : null;
   if(r){
     const jit = pose.st === 'charge' ? Math.round((Math.random() - 0.5) * (1 + pose.charge * 3)) : 0, dx = Math.round(sx - Qc / 2) + jit, dy = Math.round(footY - r.feet * Qc);
     ctx.imageSmoothingEnabled = false;
@@ -20270,19 +19936,10 @@ function marioPose(){
   M.rel += sonicAngDiff(rel, M.rel) * 0.5;
   return { st: st, spd: spd, sp: Math.min(1, spd / 6), k: 0.42 - Math.max(0, M.gpLand), air: air, idleT: M.idleAt < 0 ? 0 : M.t - M.idleAt, t: M.t, gp: gp, yaw: -M.rel, yawSpin: (st === 'spin' || st === 'spinG') ? M.yawSpin : 0, yOff: 0, pitch: st === 'swim' ? 1.15 : 0 };
 }
-function marioGfxKey(){
-  if(debugOptions.marioModel === 'sm64' && !(window.dzCharGfx && window.dzCharGfx.failed('mario64'))) return 'mario64';
-  return 'mario';
-}
 function marioEnsureGfx(){
-  const key = marioGfxKey();
-  if(MR.gfxAsked === key) return; MR.gfxAsked = key;
+  if(MR.gfxAsked) return; MR.gfxAsked = true;
   try{ CHARSND.preload('mario'); }catch(e){}
-  try{
-    if(!window.dzCharGfx) return;
-    if(key === 'mario64') window.dzCharGfx.load('mario64', ['assets/mario/mario64_rig.glb', 'assets/mario64_rig.glb', 'mario64_rig.glb']).then(ok => { if(!ok) MR.gfxAsked = false; });
-    else window.dzCharGfx.load('mario', ['assets/mario/mario_rig.glb', 'assets/mario_rig.glb', 'mario_rig.glb']);
-  }catch(e){}
+  try{ if(window.dzCharGfx) window.dzCharGfx.load('mario', ['assets/mario/mario_rig.glb', 'assets/mario_rig.glb', 'mario_rig.glb']); }catch(e){}
 }
 function drawMarioFireball(f, sx, horizon, size, dist, zShift){
   const fog = Math.max(0.25, 1 - dist / (12 * fogScale));
@@ -20302,8 +19959,7 @@ function drawMarioSprite(sx, horizon, size, dist, zShift){
   const footY = horizon + size * 0.5 + zShift;
   const H = size * 0.56, Sq = Math.max(24, Math.min(150, Math.round(H / 0.66 / 4) * 4));
   const Qc = Math.min(256, Math.round(Sq * 1.65 / 4) * 4), pose = marioPose();
-  const gKey = marioGfxKey();
-  const gfx = window.dzCharGfx && window.dzCharGfx.ready(gKey) ? window.dzCharGfx : null;
+  const gfx = window.dzCharGfx && window.dzCharGfx.ready('mario') ? window.dzCharGfx : null;
   const cym = footY - Sq * 0.4;
   drawGroundShadow(sx, footY, Sq * 0.17, 1);
   ctx.save();
@@ -20331,7 +19987,7 @@ function drawMarioSprite(sx, horizon, size, dist, zShift){
     ctx.fillStyle = 'rgba(225,215,190,0.55)';
     for(let i = 0; i < 3; i++){ const a = Math.random() * 6.28; ctx.fillRect(Math.round(sx + Math.cos(a) * Sq * 0.16) - 1, Math.round(footY - Math.abs(Math.sin(a)) * Sq * 0.05) - 1, 2, 2); }
   }
-  const r = gfx ? gfx.render(gKey, Qc, pose) : null;
+  const r = gfx ? gfx.render('mario', Qc, pose) : null;
   if(r){
     const dx = Math.round(sx - Qc / 2), dy = Math.round(footY - r.feet * Qc);
     ctx.imageSmoothingEnabled = false;
@@ -20552,8 +20208,7 @@ function pkHudEl(){
       'background:rgba(0,0,0,.38);padding:4px 14px;border-radius:6px;white-space:pre;border:1px solid rgba(255,255,255,.18)}' +
       '#pkHud .t{font-size:1.55em;color:#ffe26a}#pkHud .g{color:#7dffb0}#pkHud .r{color:#ff7a7a}' +
       '#pkMsg{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:41;display:none;pointer-events:none;font:900 clamp(14px,3.6vh,28px) "Courier New",monospace;' +
-      'color:#fff;text-shadow:0 0 6px #000,0 0 3px #000;letter-spacing:2px;text-align:center}' +
-      'body.pk-park #viewmodelWrapper{display:none!important}';
+      'color:#fff;text-shadow:0 0 6px #000,0 0 3px #000;letter-spacing:2px;text-align:center}';
     document.head.appendChild(st);
     const m = document.createElement('div'); m.id = 'pkMsg'; document.body.appendChild(m);
   }
@@ -22752,118 +22407,6 @@ window.addEventListener('pointerdown', e => {
 applyControlScheme();
 checkOrientation();
 requestAnimationFrame(gameLoop);
-
-// ===== HYPER 3D (integração; precisa estar dentro do escopo do jogo) =====
-/* ===== MODO HYPER 3D (integração com o jogo) =====
- * Liga/desliga em MENU DEBUG > MODO HYPER 3D (vale ao clicar em APLICAR; fica salvo no navegador).
- * Troca o viewmodel 2D por braços+arma 3D (WebGL), renomeia as armas, usa miniaturas laterais 3D nos menus
- * e esconde as armas sem modelo. Os SONS e a BALÍSTICA de cada id continuam os mesmos (id da arma real parecida).
- * Para mapear outra arma: HYPER_MAP (id do jogo -> modelo do pacote). Sem modelo => entra em HYPER_OFF.
- */
-(function(){
-'use strict';
-const HYPER_MAP = {"pistol2":"Pistol_5","pistol":"Pistol_6","glock":"Pistol_4","p228":"Pistol_2","fiveseven":"Pistol_3","luger":"Pistol_1","python":"Revolver_3","smg":"SubmachineGun_1","mac10":"SubmachineGun_4","uzi":"SubmachineGun_2","mp5n":"SubmachineGun_5","ump45":"SubmachineGun_3","dbarrel":"Shotgun_SawedOff","shotgun":"Shotgun_2","shotgun2":"Shotgun_1","usas":"Shotgun_ShortStock","rifle":"AssaultRifle_2","galil":"AssaultRifle_5","sg552":"AssaultRifle_4","g11":"AssaultRifle2_3","m4a1":"AssaultRifle2_1","scarl":"AssaultRifle2_2","xm8":"AssaultRifle2_4","aug":"Bullpup_1","famas":"Bullpup_3","f2000":"Bullpup_2","sniper":"SniperRifle_6","awsm":"SniperRifle_3","sg550":"SniperRifle_5","g3sg1":"SniperRifle_4","m200":"SniperRifle_2"};
-const HYPER_PACK_URL='assets/hyper3d/hyper3d_pack.bin';   // braços + armas (deflate). Coloque este arquivo no repositório nesse caminho.
-const HYPER_OFF = ['bizon','p90','kriss','machinegun','minigun'];   // sem modelo no pacote atual: somem do modo
-const HYPER_NAMES = (k)=>({Shotgun_SawedOff:'Sawed-Off',Shotgun_ShortStock:'Short Stock'}[k]||k.replace('SubmachineGun_','SMG ').replace('AssaultRifle2_','AR2-').replace('AssaultRifle_','AR ').replace('SniperRifle_','Sniper ').replace(/_/g,' '));
-const DEFS = "";
-let on=false, pack=null, vm=null, cv=null, raf=0, last=0, lastAng=null, saved=null, busy=false;
-const $=id=>document.getElementById(id);
-function msg(t){ try{ flashMsg(t); }catch(e){} }
-
-async function loadPack(){
-  if(pack) return pack;
-  if(typeof DecompressionStream==='undefined') throw new Error('sem DecompressionStream');
-  const r=await fetch(HYPER_PACK_URL); if(!r.ok) throw new Error('pacote nao encontrado: '+HYPER_PACK_URL);
-  const txt=await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).text();
-  pack=JSON.parse(txt); Hyper3D.init(pack,DEFS); return pack;
-}
-function rebuildUI(){
-  try{ if(typeof dbgBuildWeaponGrid==='function') dbgBuildWeaponGrid(); }catch(e){console.warn(e);}
-  try{ if(typeof shopBuild==='function') shopBuild(); }catch(e){console.warn(e);}
-  try{ if(typeof initWeaponUI==='function') initWeaponUI(); }catch(e){console.warn(e);}
-  try{ if(typeof updateHUD==='function') updateHUD(); }catch(e){console.warn(e);}
-  try{ if(typeof dbgSyncUI==='function') dbgSyncUI(); }catch(e){}
-}
-function ensureCanvas(){
-  if(cv) return;
-  cv=document.createElement('canvas'); cv.id='hyper3dCanvas';
-  cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;z-index:11;pointer-events:none;display:none';
-  const w=$('viewmodelWrapper'); w.parentNode.insertBefore(cv,w);
-  vm=Hyper3D.createViewmodel(cv);
-  const st=document.createElement('style'); st.textContent='body.hyper3d-on #viewmodel{opacity:0!important}html.hyper3d-mode .shop-item .shop-name{font-size:11.5px;letter-spacing:0}html.hyper3d-mode .shop-item{gap:4px;padding:5px 6px}';
-  document.head.appendChild(st);
-  // gatilhos: o jogo já aplica classes anim-* no <img> do viewmodel a cada tiro/recarga
-  const img=$('viewmodel');
-  new MutationObserver(()=>{
-    if(!on||!vm) return;
-    if(img.classList.contains('anim-shoot')) vm.shoot(1);
-    if(img.classList.contains('anim-reload')){ if(vm.state.rel0<0) vm.reload(parseFloat(img.style.animationDuration)||800); }
-  }).observe(img,{attributes:true,attributeFilter:['class']});
-}
-function loop(ts){
-  raf=requestAnimationFrame(loop);
-  if(!on||!vm) return;
-  const dt=Math.min(0.05,(ts-last)/1000||0.016); last=ts;
-  const wrap=$('viewmodelWrapper'), key=HYPER_MAP[player.weapon];
-  const show=!!(key&&wrap&&wrap.offsetParent!==null&&started&&!document.body.classList.contains('scoped'));
-  if(cv.style.display!==(show?'block':'none')){cv.style.display=show?'block':'none';document.body.classList.toggle('hyper3d-on',show);}
-  if(!show) return;
-  const g=$('game'), r=g.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,1.5);
-  const w=Math.max(2,Math.round(r.width*dpr)), h=Math.max(2,Math.round(r.height*dpr));
-  if(cv.width!==w||cv.height!==h) vm.resize(w,h);
-  if(vm.state.gun!==key) vm.setGun(key);
-  let dAng=0; if(lastAng!==null){ dAng=player.angle-lastAng; while(dAng>Math.PI)dAng-=2*Math.PI; while(dAng<-Math.PI)dAng+=2*Math.PI; dAng=dAng/Math.max(dt,0.001)/60; } lastAng=player.angle;
-  const bob=(typeof viewBob==='undefined')||viewBob;
-  vm.update(dt,{moving:bob&&player.moving,bobPhase:bob?player.bobPhase:0,stair:bob&&typeof stairBoost!=='undefined'?stairBoost:0,dAng:dAng});
-  vm.render();
-}
-async function enable(){
-  if(on||busy) return true; busy=true;
-  try{
-    await loadPack(); ensureCanvas();
-    saved={names:{},icons:{},dbg:{},shop:JSON.parse(JSON.stringify(SHOP_CATS)),wicons:{}};
-    for(const id in HYPER_MAP){
-      const c=WEAPON_CONFIG[id]; if(!c) continue;
-      saved.names[id]=c.name; saved.icons[id]=c.icon; saved.wicons[id]=WEAPON_ICONS[id];
-      c.name=HYPER_NAMES(HYPER_MAP[id]);
-      const t=Hyper3D.thumb(HYPER_MAP[id],256,128);
-      if(t){ WEAPON_ICONS[id]=t; c.icon=t; }
-    }
-    HYPER_OFF.forEach(id=>{ const c=WEAPON_CONFIG[id]; if(!c) return; saved.dbg[id]=c.debugOnly; c.debugOnly=true; c.hyperOff=true; });
-    SHOP_CATS.forEach(cat=>{ cat.items=cat.items.filter(it=>HYPER_OFF.indexOf(it[0])<0); });
-    for(let i=SHOP_CATS.length-1;i>=0;i--) if(!SHOP_CATS[i].items.length) SHOP_CATS.splice(i,1);
-    on=true; window.HYPER3D_ON=true; document.documentElement.classList.add('hyper3d-mode');
-    rebuildUI(); last=performance.now();
-    if(!raf) raf=requestAnimationFrame(loop);
-    try{localStorage.setItem('dz_hyper3d','1');}catch(e){}
-    msg('HYPER 3D ON');
-  }catch(e){
-    console.warn('Hyper3D falhou:',e); msg('HYPER 3D indisponível (WebGL2 necessário)'); on=false; window.HYPER3D_ON=false;
-    const cb=$('dbgHyper3D'); if(cb) cb.checked=false;
-  }
-  busy=false; return on;
-}
-function disable(){
-  if(!on) return; on=false; window.HYPER3D_ON=false;
-  for(const id in saved.names){ const c=WEAPON_CONFIG[id]; c.name=saved.names[id]; c.icon=saved.icons[id]; if(saved.wicons[id]!==undefined) WEAPON_ICONS[id]=saved.wicons[id]; }
-  for(const id in saved.dbg){ const c=WEAPON_CONFIG[id]; if(saved.dbg[id]===undefined) delete c.debugOnly; else c.debugOnly=saved.dbg[id]; delete c.hyperOff; }
-  SHOP_CATS.length=0; saved.shop.forEach(c=>SHOP_CATS.push(c));
-  document.documentElement.classList.remove('hyper3d-mode'); if(cv) cv.style.display='none'; document.body.classList.remove('hyper3d-on');
-  rebuildUI();
-  try{localStorage.setItem('dz_hyper3d','0');}catch(e){}
-  msg('HYPER 3D OFF');
-}
-window.Hyper3DMode={enable,disable,isOn:()=>on};
-// checkbox do menu debug (vale ao clicar em APLICAR)
-const cb=$('dbgHyper3D'), ap=$('applySettingsBtn');
-if(ap) ap.addEventListener('click',()=>{ if(cb){ if(cb.checked&&!on) enable(); else if(!cb.checked&&on) disable(); } });
-let want=false; try{want=localStorage.getItem('dz_hyper3d')==='1';}catch(e){}
-if(cb) cb.checked=want;
-if(want) enable();
-// o CSS precisa existir antes do primeiro enable
-
-})();
 
 })();
 </script>
@@ -35574,11 +35117,6 @@ DEF.sonic = { swim: { fwd: 'swim_fwd', idle: 'swim_idle' }, head: /^Head_M/, fee
   /* Piscar: o modelo do Sonic não tem clipe 'Blink'. Na pose de repouso do esqueleto os olhos estão FECHADOS (as animações é que abrem),
      então a piscada leva as pálpebras + o osso pai das pálpebras de cima (BrowPIvot) de volta ao repouso e solta, a cada 2-5 s. */
   blink: { rest: /EyeLid|BrowPIvot/, dur: 0.2, min: 2.0, max: 5.0 } };
-/* Modelos ALTERNATIVOS (escolhidos no menu DEBUG > PERSONAGENS ESPECIAIS). Os .glb originais continuam sendo usados no modelo "Atual".
-   mario64 = Super Mario 64 (assets/mario/mario64_rig.glb) · sonicadv = Sonic Adventure low poly (assets/sonic/sonicadv_rig.glb).
-   Os dois trazem as MESMAS animações (mesmos nomes de clipe) dos modelos atuais, retargetadas para o esqueleto novo. */
-DEF.mario64 = { swim: { fwd: 'SwimFwd', idle: 'SwimIdle' }, head: /^head$/, feet: [/^left_foot$/, /^right_foot$/], toes: [/^left_toe$/, /^right_toe$/], H: 1.12, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'Wait', yaw0: 0, lockRoot: null };
-DEF.sonicadv = { swim: { fwd: 'swim_fwd', idle: 'swim_idle' }, head: /^HEAD$/, feet: [/^PIE\.L$/, /^PIE\.R$/], toes: [/^PIE 2\.L$/, /^PIE 2\.R$/], H: 1.2, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'idle_breathe', loopLen: { idle_breathe: 1.33333, jog: 0.46667 }, yaw0: 0, ballGroup: 'ball', maxTex: 512, lockRoot: null, clipYaw: DEF.sonic.clipYaw };
 DEF.mario = { swim: { fwd: 'SwimFwd', idle: 'SwimIdle' }, fingers: true, cutBridges: true, head: /^Head$/, feet: [/^FootL$/, /^FootR$/], toes: [/^ToeL$/, /^ToeR$/], H: 1.12, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'Wait', yaw0: 0, lockRoot: null, blink: { clip: 'Blink', min: 2.0, max: 5.0 } };
 
 function load(key, url){
@@ -35818,8 +35356,6 @@ CTRL.mario = function(P){
   }
   return { id: 'idle', clip: 'Wait', loop: true };
 };
-
-CTRL.mario64 = CTRL.mario; CTRL.sonicadv = CTRL.sonic;   // mesmos estados -> mesmos nomes de clipe nos modelos alternativos
 
 /* ---------- dedos (procedural) ----------
    O modelo do Mario não traz animação nos dedos (ficavam retos). Aqui cada dedo (3 juntas) e o polegar de cada mão são dobrados por código,
