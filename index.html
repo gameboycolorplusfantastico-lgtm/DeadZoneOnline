@@ -1411,7 +1411,7 @@ html.console #shopBtn.icon{top:calc(7px + var(--sy));right:calc(96px + var(--sx)
   text-align:center;line-height:1.15;white-space:normal;letter-spacing:.5px;border-left:0;
   border-right:1px solid rgba(170,195,240,.14);border-bottom:1px solid rgba(170,195,240,.14);}
 #levelSelectModal #modeSeg .seg-btn:nth-child(4n){border-right:0;}
-#levelSelectModal #modeSeg .seg-btn:nth-child(n+5){border-bottom:0;}
+#levelSelectModal #modeSeg .seg-btn:nth-child(n+9){border-bottom:0;}
 #levelSelectModal #modeSeg .mode-icon{height:28px;width:auto;max-width:52px;}
 @media (max-width:560px){
   #levelSelectModal #modeSeg{grid-template-columns:repeat(2,1fr);}
@@ -1419,7 +1419,8 @@ html.console #shopBtn.icon{top:calc(7px + var(--sy));right:calc(96px + var(--sx)
     border-right:1px solid rgba(170,195,240,.14);border-bottom:1px solid rgba(170,195,240,.14);}
   #levelSelectModal #modeSeg .seg-btn:nth-child(2n){border-right:0;}
   #levelSelectModal #modeSeg .seg-btn:nth-child(n+5){border-bottom:1px solid rgba(170,195,240,.14);}
-  #levelSelectModal #modeSeg .seg-btn:nth-child(n+7){border-bottom:0;}
+  #levelSelectModal #modeSeg .seg-btn:nth-child(n+7){border-bottom:1px solid rgba(170,195,240,.14);}
+  #levelSelectModal #modeSeg .seg-btn:nth-child(n+9){border-bottom:0;}
   #levelSelectModal #modeSeg .mode-icon{height:22px;width:22px;max-width:none;}
 }
 /* ===== v3: tamanho da HUD ===== */
@@ -1990,6 +1991,8 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
         <button type="button" class="seg-btn" data-val="waves"><img class="mode-icon" src="https://i.postimg.cc/7ZX3JmJY/IconZombie.png" alt=""><span>ZOMBIE SURVIVAL</span></button>
         <button type="button" class="seg-btn" data-val="fnaf"><img class="mode-icon" src="https://i.postimg.cc/pr3xrSgt/Fnaf-Doom-Icon.png" alt=""><span>FNAF DOOM</span></button>
         <button type="button" class="seg-btn" data-val="soccer"><img class="mode-icon" src="https://i.postimg.cc/CxBDz74H/Icon-Soccermode.png" alt=""><span>FUTEBOL</span></button>
+        <button type="button" class="seg-btn" data-val="parkour"><img class="mode-icon" src="https://i.postimg.cc/2yzdsnvN/Icon-Parkourmode.png" alt=""><span>PARKOUR / SURF</span></button>
+        <button type="button" class="seg-btn" data-val="deathrace"><img class="mode-icon" src="data:image/svg+xml;utf8,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'&gt;&lt;path fill='white' fill-rule='evenodd' d='M32 5C18 5 9 15 9 28c0 8 4 14 10 17v10h8v-6h4v6h8v-6h0v6h8V45c6-3 10-9 10-17C57 15 46 5 32 5zM22 24a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zm20 0a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z'/&gt;&lt;/svg&gt;" alt=""><span>DEATH RACE</span></button>
       </div>
       <select id="gameModeSelect" style="display:none">
         <option value="deathmatch" selected>DEATHMATCH</option>
@@ -2000,6 +2003,8 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
         <option value="waves">ZOMBIE SURVIVAL</option>
         <option value="fnaf">FNAF DOOM</option>
         <option value="soccer">FUTEBOL</option>
+        <option value="parkour">PARKOUR / SURF</option>
+        <option value="deathrace">DEATH RACE</option>
       </select>
     </div>
     <div id="gunOptions" style="display:none">
@@ -2167,6 +2172,11 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
         <option value="81">CS_MONASTERY_DM</option>
         <option value="82">CS_DOWNHILL</option>
         <option value="83">CS_POOL_DAY</option>
+        <option value="84">SURF_INICIANTE</option>
+        <option value="85">BHOP_BLOCOS</option>
+        <option value="86">TORRE_PARKOUR</option>
+        <option value="87">ARENA_DA_MORTE</option>
+        <option value="88">PONTES_DA_MORTE</option>
       </select>
     </div>
 
@@ -2752,6 +2762,8 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
             <option value="hostage">HOSTAGE RESCUE</option>
             <option value="fnaf">FNAF DOOM</option>
             <option value="soccer">FUTEBOL</option>
+            <option value="parkour">PARKOUR / SURF</option>
+            <option value="deathrace">DEATH RACE</option>
           </select>
           <label class="checkbox-label"><input type="checkbox" id="dbgMapBots"><span data-i18n="dbgMapBots">Com bots / inimigos (desmarcado = sem bots)</span></label>
           <button type="button" id="dbgGoMapBtn" class="btn btn-secondary" style="width:100%;margin-top:6px;border-color:#39ff14;color:#39ff14;" data-i18n="dbgGoMap">ENTRAR NO MAPA SELECIONADO</button>
@@ -2894,6 +2906,7 @@ const DM_HUD_ICONS = {
   kill: 'https://i.postimg.cc/nLH36X7N/Icon-Kill.png'
 };
 Object.values(DM_HUD_ICONS).forEach(u => { const i = new Image(); i.src = u; });
+const DEATHRACE_ICON = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path fill='white' fill-rule='evenodd' d='M32 5C18 5 9 15 9 28c0 8 4 14 10 17v10h8v-6h4v6h8v-6h0v6h8V45c6-3 10-9 10-17C57 15 46 5 32 5zM22 24a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zm20 0a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z'/></svg>";
 const MODE_ICONS = {
   waves:      'https://i.postimg.cc/7ZX3JmJY/IconZombie.png',
   gungame:    'https://i.postimg.cc/qvQs6j6R/IconGungame.png',
@@ -2902,7 +2915,9 @@ const MODE_ICONS = {
   ctf:        'https://i.postimg.cc/Hk3w8B8p/IconCTF.png',
   hostage:    'https://i.postimg.cc/nrkzSwJm/IconHostage.png',
   fnaf:       'https://i.postimg.cc/pr3xrSgt/Fnaf-Doom-Icon.png',
-  soccer:     'https://i.postimg.cc/CxBDz74H/Icon-Soccermode.png'
+  soccer:     'https://i.postimg.cc/CxBDz74H/Icon-Soccermode.png',
+  parkour:    'https://i.postimg.cc/2yzdsnvN/Icon-Parkourmode.png',
+  deathrace:  DEATHRACE_ICON
 };
 Object.values(MODE_ICONS).forEach(url => {
   const done = AssetLoader.track();
@@ -5337,6 +5352,11 @@ const I18N = {
     lvl81: "CS_MONASTERY_DM", lvl81Desc: "Estilo Counter-Strike: Mosteiro no platô com quatro rampas (uma em escada), telhados e lago. T ao sul, CT ao norte. (Deathmatch / CTF)",
     lvl82: "CS_DOWNHILL", lvl82Desc: "Estilo Counter-Strike: Montanha estreita e bem comprida, em 5 patamares ligados por rampas em zigue-zague. T no topo, CT na base. Dá para pular os penhascos e descer rápido (dano leve), mas para subir só pelas rampas. (Deathmatch / CTF)",
     lvl83: "CS_POOL_DAY", lvl83Desc: "Estilo Counter-Strike: Piscinão interno minúsculo, inspirado em Pool Day. Lado vermelho (T) a oeste, azul (CT) a leste e uma piscina grande no salão do meio. Tiroteio curto e frenético. (Deathmatch / CTF)",
+    lvl84: "SURF_INICIANTE", lvl84Desc: "Surf para iniciantes: vales com piso e rampas íngremes, pads de impulso e saltos sobre o vazio. Segure A/D para dentro da rampa.",
+    lvl85: "BHOP_BLOCOS", lvl85Desc: "Blocos suspensos com vãos cada vez maiores: bunnyhop e air strafe para ganhar velocidade.",
+    lvl86: "TORRE_PARKOUR", lvl86Desc: "Espiral de plataformas que sobe em volta de uma torre. Não caia!",
+    lvl87: "ARENA_DA_MORTE", lvl87Desc: "Death Race: serpentina larga com portões, serras e espetos contra 5 rivais.",
+    lvl88: "PONTES_DA_MORTE", lvl88Desc: "Death Race: pontes estreitas sobre o abismo com pulos longos e armadilhas.",
     socHomeLabel: "SEU TIME (BRASILEIRÃO):", socAwayLabel: "ADVERSÁRIO:", ctlKick: "Chutar (Futebol)", ctlJump: "Pular", ctlTouchKick: "BOTÃO CHUTE", ctlTouchJump: "BOTÃO PULO", ctlScope: "Zoom (snipers)", ctlFireMode: "Modo de tiro (auto / semi / rajada)", ctlKbScope: "CLIQUE DIR. / Z", ctlTouchScope: "BOTÃO ZOOM", ctlTouchMode: "BOTÃO MODO",
     dmTeamLabel: "SEU LADO:", dmTeamCT: "CONTRA-TERRORISTAS", dmTeamT: "TERRORISTAS", dmTeamRandom: "🎲 ALEATÓRIO",
     matchEndLabel: "FIM DA PARTIDA:", menuColorLabel: "COR DO MENU:", hudSeparateLabel: "COR DA HUD DIFERENTE DO MENU", hudColorLabel: "COR DA HUD:", mcBlue: "AZUL", mcOrange: "LARANJA", mcWhite: "BRANCO", mcBlack: "PRETO", mcGreen: "VERDE", mcPink: "ROSA CHOQUE", mc_red: "VERMELHO", mc_purple: "ROXO", mc_cyan: "CIANO", mc_yellow: "AMARELO", mc_olive: "OLIVA (CS:S)", mc_lime: "LIMÃO NEON", matchEndScore: "POR PONTUAÇÃO", matchEndTime: "POR TEMPO", matchEndNone: "SEM LIMITE", matchGoalKills: "META DE ABATES", matchGoalCaps: "META DE CAPTURAS", matchGoalLoss: "BAIXAS CT PARA OS T VENCEREM", matchTimeLbl: "TEMPO DA PARTIDA", matchMinUnit: "MIN",
@@ -5493,6 +5513,11 @@ const I18N = {
     lvl81: "CS_MONASTERY_DM", lvl81Desc: "Counter-Strike style: Monastery on the plateau with four ramps (one is a stair), roofs and a lake. T in the south, CT in the north. (Deathmatch / CTF)",
     lvl82: "CS_DOWNHILL", lvl82Desc: "Counter-Strike style: A narrow, very long mountain in 5 terraces linked by zig-zag ramps. T on the summit, CT at the base. You can jump off the cliffs to go down fast (light damage), but climbing back is only by the ramps. (Deathmatch / CTF)",
     lvl83: "CS_POOL_DAY", lvl83Desc: "Counter-Strike style: A tiny indoor swimming hall inspired by Pool Day. Red side (T) in the west, blue side (CT) in the east and a big pool in the middle hall. Short, frantic fights. (Deathmatch / CTF)",
+    lvl84: "SURF_INICIANTE", lvl84Desc: "Beginner surf: valleys with floor and steep ramps, boost pads and jumps over the void. Hold A/D into the ramp.",
+    lvl85: "BHOP_BLOCOS", lvl85Desc: "Floating blocks with growing gaps: bunnyhop and air-strafe to build speed.",
+    lvl86: "TORRE_PARKOUR", lvl86Desc: "A spiral of platforms climbing around a tower. Do not fall!",
+    lvl87: "ARENA_DA_MORTE", lvl87Desc: "Death Race: wide serpentine with gates, saws and spikes against 5 rivals.",
+    lvl88: "PONTES_DA_MORTE", lvl88Desc: "Death Race: narrow bridges over the abyss with long jumps and traps.",
     socHomeLabel: "YOUR TEAM (BRASILEIRÃO):", socAwayLabel: "OPPONENT:", ctlKick: "Kick (Soccer)", ctlJump: "Jump", ctlTouchKick: "KICK BUTTON", ctlTouchJump: "JUMP BUTTON", ctlScope: "Zoom (snipers)", ctlFireMode: "Fire mode (auto / semi / burst)", ctlKbScope: "RIGHT CLICK / Z", ctlTouchScope: "ZOOM BUTTON", ctlTouchMode: "MODE BUTTON",
     dmTeamLabel: "YOUR SIDE:", dmTeamCT: "COUNTER-TERRORISTS", dmTeamT: "TERRORISTS", dmTeamRandom: "🎲 RANDOM",
     matchEndLabel: "MATCH END:", menuColorLabel: "MENU COLOR:", hudSeparateLabel: "HUD COLOR DIFFERENT FROM MENU", hudColorLabel: "HUD COLOR:", mcBlue: "BLUE", mcOrange: "ORANGE", mcWhite: "WHITE", mcBlack: "BLACK", mcGreen: "GREEN", mcPink: "HOT PINK", mc_red: "RED", mc_purple: "PURPLE", mc_cyan: "CYAN", mc_yellow: "YELLOW", mc_olive: "OLIVE (CS:S)", mc_lime: "NEON LIME", matchEndScore: "BY SCORE", matchEndTime: "BY TIME", matchEndNone: "NO LIMIT", matchGoalKills: "KILL TARGET", matchGoalCaps: "CAPTURE TARGET", matchGoalLoss: "CT LOSSES FOR T TO WIN", matchTimeLbl: "MATCH TIME", matchMinUnit: "MIN",
@@ -9240,6 +9265,210 @@ function nmPiscina() {
 })();
 
 
+// ===== MAPAS DOS MODOS PARKOUR/SURF E DEATH RACE =====
+// Mapas exclusivos (flags pkOnly / drOnly): só aparecem na lista desses modos. Níveis em "níveis de piso" (1 nível = HEIGHT_UNIT).
+// Vazio = nível -70 (cair até z < killZ volta ao último checkpoint). Rampas de surf: inclinação > ~4 níveis/tile (íngremes, não dá para andar).
+// ldef.pk = { cps:[{x,y,r,a,pi}], finish:{x,y,r}, killZ, pads:[...], haz:[...], path:[[x,y,jump]], danger:[...] }
+STYLES.PKRUN = { fo: [3, 3, 3], fi: [3, 3], w: [7, 7, 7], c: [3], lt: null, s: [0, 1, 2, 3, 6], d: [], doorP: 0, winP: 0, r: [0], cat: 'PKRUN' };
+const PK_VOID = -70;
+const pkM = {
+  make(w, h, fill){
+    const g = [], hs = [];
+    for(let y = 0; y < h; y++){ g.push(new Array(w).fill(0)); hs.push(new Array(w).fill(fill)); }
+    return { w, h, g, hs, slopes: [] };
+  },
+  border(m, lv){ for(let y = 0; y < m.h; y++) for(let x = 0; x < m.w; x++) if(x === 0 || y === 0 || x === m.w - 1 || y === m.h - 1){ m.g[y][x] = 1; m.hs[y][x] = lv; } },
+  rect(m, x0, y0, x1, y1, lv){ for(let y = Math.max(1, y0); y <= Math.min(m.h - 2, y1); y++) for(let x = Math.max(1, x0); x <= Math.min(m.w - 2, x1); x++) m.hs[y][x] = lv; },
+  // rampa lisa: dir = sentido em que o piso SOBE; HEIGHTS guarda o teto do nível (igual ao mapa de testes)
+  ramp(m, x0, y0, x1, y1, dir, lo, hi){
+    m.slopes.push({ x0, y0, x1, y1, dir, lo, hi, steps: 0 });
+    const horiz = dir[1] === 'x', sgn = dir[0] === '+' ? 1 : -1, L = horiz ? x1 - x0 + 1 : y1 - y0 + 1;
+    for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){
+      const pos = horiz ? x - x0 : y - y0, k = sgn > 0 ? pos : L - 1 - pos;
+      m.hs[y][x] = Math.ceil(lo + (hi - lo) * (k + 1) / L - 1e-6);
+    }
+  },
+  // corredor (largura 2*hw+1) entre dois pontos alinhados a um eixo
+  lane(m, x0, y0, x1, y1, hw, lv){
+    const ax = Math.min(x0, x1), bx = Math.max(x0, x1), ay = Math.min(y0, y1), by = Math.max(y0, y1);
+    pkM.rect(m, Math.floor(ax - hw), Math.floor(ay - hw), Math.floor(bx + hw), Math.floor(by + hw), lv);
+  }
+};
+function pkRegisterMap(key, m, o){
+  const ldef = Object.assign({ keyName: key, w: m.w, h: m.h, grid: m.g, heights: m.hs, slopes: m.slopes, noCeiling: true,
+    sky: o.sky, spawn: o.spawn, pk: o.pk }, o.flags);
+  LEVEL_DEFINITIONS.splice(LEVEL_DEFINITIONS.length - 1, 0, ldef);
+  LEVEL_THEMES[LEVEL_DEFINITIONS.length - 2] = STYLES.PKRUN;
+  LEVEL_DIFFICULTY.splice(LEVEL_DIFFICULTY.length - 1, 0, o.diff || 2);
+  return ldef;
+}
+
+// ---------- 84 · SURF_INICIANTE: vales de surf (piso + rampas íngremes) ligados por saltos sobre o vazio ----------
+(function(){
+  const W = 116, H = 30, F = 24, TOP = 54, m = pkM.make(W, H, PK_VOID);
+  pkM.border(m, TOP + 6);
+  const pad = [], cps = [], haz = [];
+  pkM.rect(m, 2, 11, 9, 18, F);                                                    // plataforma de largada
+  const pipe = (x0, x1, floorY0, floorY1) => {                                      // vale: rampa norte + rampa sul + piso opcional
+    pkM.ramp(m, x0, 4, x1, 9, '-y', F, TOP);
+    pkM.ramp(m, x0, 20, x1, 25, '+y', F, TOP);
+    if(floorY0 !== undefined) pkM.rect(m, x0, floorY0, x1, floorY1, F);
+  };
+  pipe(10, 29, 10, 19);                                                             // 1: piso completo
+  pipe(33, 52);  pkM.rect(m, 33, 10, 39, 19, F); pkM.rect(m, 46, 10, 52, 19, F);   // 2: piso só nas pontas (meio = só rampas)
+  pipe(56, 75);  pkM.rect(m, 56, 14, 75, 15, F);                                    // 3: piso estreito (2 tiles)
+  pipe(80, 99);  pkM.rect(m, 80, 12, 83, 17, F);                                    // 4: sem piso (só rampas)
+  pkM.rect(m, 103, 9, 112, 20, F);                                                  // plataforma de chegada
+  pkM.rect(m, 100, 4, 102, 25, PK_VOID);
+  [[14.5, 14.5], [22.5, 14.5], [27.5, 14.5], [35.5, 14.5], [49.5, 14.5], [58.5, 14.5], [70.5, 14.5], [44.5, 7.5], [44.5, 22.5], [86.5, 7.5], [92.5, 22.5], [96.5, 7.5]]
+    .forEach(([x, y]) => pad.push({ x, y, r: 0.9, k: 'boost', dx: 1, dy: 0, v: 8.5 }));
+  [[11.5, 14.5, 0], [34.5, 14.5, 0], [57.5, 14.5, 0], [81.5, 14.5, 0]].forEach(([x, y, a], i) => cps.push({ x, y, r: 1.4, a }));
+  pkRegisterMap('lvl84', m, { sky: 2, diff: 2, spawn: { x: 5.5, y: 14.5, angle: 0 }, flags: { pkOnly: true },
+    pk: { cps, finish: { x: 108, y: 14.5, r: 2 }, killZ: 0, pads: pad, haz, par: 70, park: 'surf' } });
+})();
+
+// ---------- 85 · BHOP_BLOCOS: blocos suspensos com vãos crescentes (bunnyhop + air strafe) ----------
+(function(){
+  const stages = [  // [dir, nº de blocos, vão, lado do bloco, variação de nível por bloco]
+    ['+x', 5, 2, 3, 0], ['+x', 6, 3, 2, 0], ['+y', 6, 3, 2, 1], ['+x', 6, 4, 3, 0],
+    ['-x', 6, 4, 3, 0], ['+y', 5, 4, 3, 1], ['+x', 5, 5, 3, 0], ['+x', 6, 3, 2, 3]
+  ];
+  let x = 4, y = 4, lv = 20;
+  const blocks = [], rests = [{ x: x, y: y, s: 5, lv }];
+  const V = { '+x': [1, 0], '-x': [-1, 0], '+y': [0, 1], '-y': [0, -1] };
+  x = 6; y = 6;                                                                  // centro da plataforma de largada (5x5 em 4..8)
+  stages.forEach(([dir, n, gap, s, dl]) => {
+    const [dx, dy] = V[dir];
+    x += dx * (3 + gap + Math.floor(s / 2)); y += dy * (3 + gap + Math.floor(s / 2));   // sai da plataforma de descanso
+    for(let i = 0; i < n; i++){
+      blocks.push({ x, y, s, lv }); lv += dl;
+      if(i < n - 1){ x += dx * (s + gap); y += dy * (s + gap); }
+    }
+    x += dx * (s + gap + 2); y += dy * (s + gap + 2);                            // plataforma de descanso 5x5 (centro)
+    rests.push({ x, y, s: 5, lv });
+  });
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  blocks.concat(rests).forEach(b => { const h = Math.ceil(b.s / 2) + 1; minX = Math.min(minX, b.x - h); minY = Math.min(minY, b.y - h); maxX = Math.max(maxX, b.x + h); maxY = Math.max(maxY, b.y + h); });
+  const ox = 3 - minX, oy = 3 - minY, W = maxX - minX + 8, H = maxY - minY + 8;
+  const m = pkM.make(W, H, PK_VOID); pkM.border(m, lv + 8);
+  const put = b => { const h0 = -Math.floor(b.s / 2), h1 = h0 + b.s - 1; pkM.rect(m, b.x + ox + h0, b.y + oy + h0, b.x + ox + h1, b.y + oy + h1, b.lv); };
+  blocks.forEach(put); rests.forEach(put);
+  const cps = rests.slice(0, -1).map((r, i) => ({ x: r.x + ox + 0.5, y: r.y + oy + 0.5, r: 1.6, a: 0 }));
+  const last = rests[rests.length - 1];
+  const pads = [];
+  pkRegisterMap('lvl85', m, { sky: 0, diff: 3, spawn: { x: rests[0].x + ox + 0.5, y: rests[0].y + oy + 0.5, angle: 0 }, flags: { pkOnly: true },
+    pk: { cps: cps.slice(1), finish: { x: last.x + ox + 0.5, y: last.y + oy + 0.5, r: 2 }, killZ: 2, pads, haz: [], par: 90, park: 'bhop' } });
+})();
+
+// ---------- 86 · TORRE_PARKOUR: espiral de plataformas que sobe em volta de uma torre ----------
+(function(){
+  const W = 56, H = 56, cx = 28, cy = 28, m = pkM.make(W, H, PK_VOID);
+  pkM.border(m, 140);
+  const cps = [], plats = [];
+  const N = 54;
+  for(let i = 0; i <= N; i++){
+    const a = i * 0.46, r = 22 - i * 0.2;
+    plats.push({ x: Math.round(cx + Math.cos(a) * r), y: Math.round(cy + Math.sin(a) * r), lv: 12 + i * 2.3 });
+  }
+  plats.forEach((p, i) => {
+    const big = (i % 9 === 0), s = big ? 2 : 1;   // raio do bloco: 1 => 3x3 · 2 => 5x5 (descanso)
+    pkM.rect(m, p.x - s, p.y - s, p.x + s, p.y + s, Math.round(p.lv));
+    if(big && i > 0 && i < N) cps.push({ x: p.x + 0.5, y: p.y + 0.5, r: 1.5, a: 0 });
+  });
+  const top = plats[N], first = plats[0];
+  pkM.rect(m, top.x - 3, top.y - 3, top.x + 3, top.y + 3, Math.round(top.lv));
+  pkM.rect(m, first.x - 3, first.y - 3, first.x + 3, first.y + 3, 12);
+  pkRegisterMap('lvl86', m, { sky: 3, diff: 3, spawn: { x: first.x + 0.5, y: first.y + 0.5, angle: Math.PI / 2 }, flags: { pkOnly: true },
+    pk: { cps, finish: { x: top.x + 0.5, y: top.y + 0.5, r: 2.2 }, killZ: 0, pads: [], haz: [], par: 140, park: 'tower' } });
+})();
+
+// ---------- DEATH RACE: pista com armadilhas + 5 rivais ----------
+// spec.path = pontos do eixo do corredor (alinhados a eixos); hazards entram por posição (índice do segmento + fração)
+function drBuild(key, spec){
+  const lv = 20, m = pkM.make(spec.w, spec.h, PK_VOID), hw = spec.hw;
+  pkM.border(m, lv + 6);
+  const P = spec.path;
+  for(let i = 0; i < P.length - 1; i++) pkM.lane(m, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], hw, lv);
+  const at = (seg, t) => ({ x: P[seg][0] + (P[seg + 1][0] - P[seg][0]) * t, y: P[seg][1] + (P[seg + 1][1] - P[seg][1]) * t, vert: P[seg][0] === P[seg + 1][0] });
+  const haz = [], pads = [], path = P.map(p => [p[0] + 0.5, p[1] + 0.5, 0]), danger = [];
+  spec.items.forEach(it => {
+    const q = at(it.seg, it.t), cxT = Math.floor(q.x), cyT = Math.floor(q.y);
+    if(it.k === 'pit'){            // vão de n tiles cortando o corredor (precisa pular)
+      const n = it.n || 3;
+      let c;
+      if(q.vert){ const lo = cyT - Math.floor(n / 2); pkM.rect(m, cxT - hw - 1, lo, cxT + hw + 1, lo + n - 1, PK_VOID); c = { x: q.x + 0.5, y: lo + n / 2 }; }
+      else { const lo = cxT - Math.floor(n / 2); pkM.rect(m, lo, cyT - hw - 1, lo + n - 1, cyT + hw + 1, PK_VOID); c = { x: lo + n / 2, y: q.y + 0.5 }; }
+      danger.push({ x: c.x, y: c.y, p: 0.16, jump: true, seg: it.seg, t: it.t, n, c });
+    } else if(it.k === 'gate'){    // portão que fecha (vira parede) em ciclos
+      const cells = [];
+      for(let k = -hw; k <= hw; k++) cells.push(q.vert ? [cxT + k, cyT] : [cxT, cyT + k]);
+      haz.push({ t: 'gate', cells, per: it.per || 3.2, closed: it.closed || 1.2, ph: it.ph || 0, x: q.x + 0.5, y: q.y + 0.5 });
+      danger.push({ x: q.x, y: q.y, p: 0.2 });
+    } else if(it.k === 'saw'){     // serra que vai e volta pelo corredor
+      const a = q.vert ? { x: cxT - hw + 0.5, y: cyT + 0.5 } : { x: cxT + 0.5, y: cyT - hw + 0.5 };
+      const b = q.vert ? { x: cxT + hw + 0.5, y: cyT + 0.5 } : { x: cxT + 0.5, y: cyT + hw + 0.5 };
+      haz.push({ t: 'saw', x0: a.x, y0: a.y, x1: b.x, y1: b.y, per: it.per || 2.6, ph: it.ph || 0, r: 0.42 });
+      danger.push({ x: q.x, y: q.y, p: 0.2 });
+    } else if(it.k === 'spikes'){  // faixa de espetos de n tiles (pular por cima)
+      const n = it.n || 3;
+      const r = q.vert ? { x0: cxT - hw, y0: cyT, x1: cxT + hw, y1: cyT + n - 1 } : { x0: cxT, y0: cyT - hw, x1: cxT + n - 1, y1: cyT + hw };
+      haz.push(Object.assign({ t: 'spikes' }, r));
+      danger.push({ x: q.x, y: q.y, p: 0.18 });
+    } else if(it.k === 'boost' || it.k === 'jump'){
+      pads.push({ x: q.x + 0.5, y: q.y + 0.5, r: 1.0, k: it.k, dx: it.dx, dy: it.dy, v: it.k === 'jump' ? 7.2 : 9 });
+    }
+  });
+  const cps = spec.cps.map(c => { const q = at(c.seg, c.t), A = P[c.seg + 1], B = P[c.seg + 2] || P[c.seg + 1], C0 = P[c.seg]; const a = B === A ? Math.atan2(A[1] - C0[1], A[0] - C0[0]) : Math.atan2(B[1] - A[1], B[0] - A[0]); return { x: q.x + 0.5, y: q.y + 0.5, r: hw + 0.8, a }; });
+  const f = P[P.length - 1];
+  // pontos de salto dos rivais: antes e depois de cada vão
+  const pitJumps = danger.filter(d => d.jump);
+  pitJumps.forEach(d => {
+    const A = P[d.seg], B = P[d.seg + 1], dx = Math.sign(B[0] - A[0]), dy = Math.sign(B[1] - A[1]), off = d.n / 2 + 1.1;
+    d.pa = [d.c.x - dx * off, d.c.y - dy * off, 1];
+    d.pb = [d.c.x + dx * off, d.c.y + dy * off, 0];
+  });
+  const full = [];
+  for(let i = 0; i < P.length; i++){
+    full.push([P[i][0] + 0.5, P[i][1] + 0.5, 0]);
+    const here = pitJumps.filter(d => d.seg === i);
+    const A = P[i], B = P[i + 1];
+    if(B){ const dxs = Math.sign(B[0] - A[0]), dys = Math.sign(B[1] - A[1]); here.sort((u, v) => (u.c.x - v.c.x) * dxs + (u.c.y - v.c.y) * dys); }
+    here.forEach(d => { full.push(d.pa); full.push(d.pb); });
+  }
+  const s0 = spec.path[0];
+  return pkRegisterMap(key, m, { sky: spec.sky, diff: 4, spawn: { x: s0[0] + 0.5, y: s0[1] + 0.5, angle: spec.angle || 0 }, flags: { drOnly: true },
+    pk: { cps, finish: { x: f[0] + 0.5, y: f[1] + 0.5, r: hw + 1 }, killZ: 0, pads, haz, path: full, danger, par: spec.par, race: true } });
+}
+
+// 87 · ARENA_DA_MORTE: serpentina larga com portões, serras e espetos
+drBuild('lvl87', { w: 78, h: 58, hw: 2, sky: 1, par: 120,
+  path: [[6, 6], [66, 6], [66, 20], [10, 20], [10, 34], [66, 34], [66, 50], [40, 50]],
+  items: [
+    { k: 'gate', seg: 0, t: 0.22, per: 3.4, closed: 1.2 }, { k: 'spikes', seg: 0, t: 0.5, n: 3 }, { k: 'saw', seg: 0, t: 0.66, per: 2.4 },
+    { k: 'boost', seg: 0, t: 0.8, dx: 1, dy: 0 }, { k: 'pit', seg: 0, t: 0.86, n: 3 },
+    { k: 'gate', seg: 1, t: 0.4, per: 3.2, closed: 1.3 }, { k: 'saw', seg: 1, t: 0.72, per: 2.2, ph: 0.5 },
+    { k: 'spikes', seg: 2, t: 0.2, n: 3 }, { k: 'pit', seg: 2, t: 0.45, n: 3 }, { k: 'gate', seg: 2, t: 0.62, per: 3, closed: 1.2, ph: 1 }, { k: 'saw', seg: 2, t: 0.84, per: 2.6 },
+    { k: 'saw', seg: 3, t: 0.2, per: 2.2 }, { k: 'gate', seg: 3, t: 0.5, per: 3.4, closed: 1.2 }, { k: 'spikes', seg: 3, t: 0.76, n: 2 },
+    { k: 'boost', seg: 4, t: 0.12, dx: 1, dy: 0 }, { k: 'pit', seg: 4, t: 0.3, n: 4 }, { k: 'gate', seg: 4, t: 0.52, per: 3, closed: 1.2 }, { k: 'gate', seg: 4, t: 0.6, per: 3, closed: 1.2, ph: 1.5 }, { k: 'saw', seg: 4, t: 0.82, per: 2 },
+    { k: 'spikes', seg: 5, t: 0.22, n: 3 }, { k: 'pit', seg: 5, t: 0.5, n: 3 }, { k: 'saw', seg: 5, t: 0.74, per: 2.2 },
+    { k: 'saw', seg: 6, t: 0.3, per: 2.4 }, { k: 'gate', seg: 6, t: 0.6, per: 2.8, closed: 1.3 }
+  ],
+  cps: [{ seg: 0, t: 0.97 }, { seg: 1, t: 0.97 }, { seg: 2, t: 0.97, a: Math.PI }, { seg: 3, t: 0.97, a: Math.PI / 2 }, { seg: 4, t: 0.97 }, { seg: 5, t: 0.97, a: Math.PI / 2 }]
+});
+// 88 · PONTES_DA_MORTE: ponte estreita sobre o abismo, com pulos longos e plataformas de impulso
+drBuild('lvl88', { w: 70, h: 52, hw: 1, sky: 3, par: 105,
+  path: [[6, 8], [56, 8], [56, 24], [12, 24], [12, 40], [58, 40]],
+  items: [
+    { k: 'saw', seg: 0, t: 0.15, per: 2 }, { k: 'pit', seg: 0, t: 0.3, n: 3 }, { k: 'gate', seg: 0, t: 0.45, per: 2.8, closed: 1.1 }, { k: 'spikes', seg: 0, t: 0.6, n: 2 }, { k: 'boost', seg: 0, t: 0.72, dx: 1, dy: 0 }, { k: 'pit', seg: 0, t: 0.8, n: 4 },
+    { k: 'gate', seg: 1, t: 0.3, per: 2.8, closed: 1.1, ph: 0.8 }, { k: 'saw', seg: 1, t: 0.6, per: 1.9 },
+    { k: 'pit', seg: 2, t: 0.15, n: 3 }, { k: 'spikes', seg: 2, t: 0.33, n: 3 }, { k: 'gate', seg: 2, t: 0.5, per: 2.6, closed: 1.1 }, { k: 'saw', seg: 2, t: 0.66, per: 2 }, { k: 'pit', seg: 2, t: 0.82, n: 4 },
+    { k: 'saw', seg: 3, t: 0.2, per: 2 }, { k: 'pit', seg: 3, t: 0.4, n: 3 }, { k: 'gate', seg: 3, t: 0.65, per: 2.6, closed: 1.1, ph: 1.2 },
+    { k: 'spikes', seg: 4, t: 0.15, n: 3 }, { k: 'saw', seg: 4, t: 0.35, per: 1.8 }, { k: 'pit', seg: 4, t: 0.55, n: 4 }, { k: 'gate', seg: 4, t: 0.75, per: 2.4, closed: 1.1 }
+  ],
+  cps: [{ seg: 0, t: 0.97 }, { seg: 1, t: 0.97 }, { seg: 2, t: 0.97, a: Math.PI }, { seg: 3, t: 0.97, a: Math.PI / 2 }]
+});
+
+
 // ===== MAPAS EM ASCII (estilo Counter-Strike / Call of Duty) — arenas 18–37 refeitas com o terreno novo =====
 // Legenda: # parede (vira lâmina fina) · b caixote/coluna · . chão ao ar livre · , chão INTERIOR (teto + telhado por fora) · d porta/passagem
 //          = água rasa · ~ água funda · `hr` = nível do piso (0-9; rampas lisas nascem sozinhas). Mapas sem "," são totalmente fechados (teto em tudo).
@@ -9587,7 +9816,7 @@ function loadLevel(idx){
   ctf = null; player.hasFlag = false; ctfUpdateHud();
   shopReset();
   hr = null; hrUpdateHud();
-  fnafReset();
+  fnafReset(); pkClear();
   SFX.socCrowdStop(0); soc = null; socJump.z = 0; socJump.v = 0; socHideUi();
   document.getElementById('damageFlash').style.opacity = '0';
   waveEnemiesTotal = 2;
@@ -9624,6 +9853,8 @@ function loadLevel(idx){
       else if (currentGameMode === 'hostage') hrInit();
       }
     }
+  } else if ((currentGameMode === 'parkour' || currentGameMode === 'deathrace') && ldef.pk) {
+    pkInit(ldef);
   } else if (currentGameMode === 'fnaf' && ldef.fnaf) {
     fnafInit(ldef);
   } else {
@@ -9663,6 +9894,7 @@ function startMatchAudio() {
   SFX.releaseEnd();
   if (currentGameMode === 'waves' && !test) { SFX.zombieStart(); return; }
   if (currentGameMode === 'soccer' && !test) { SFX.stopMusic(); SFX.socCrowdStart(); return; }   // Futebol: só a torcida de fundo
+  if (pk && !test) { SFX.playMusic(false); return; }
   if (fnaf && !test) { SFX.stopMusic(); SFX.fnafAmbient(); return; }   // FNAF Doom: sem música nem anúncios; só o ambiente da pizzaria
   SFX.playMusic(dmMusicWanted());
   if (!test) SFX.modeStart();
@@ -9774,6 +10006,11 @@ function updateHUDModeLabel() {
     const sh = socClubOf(soc.home), sa = socClubOf(soc.away);
     lvlLbl.textContent = (LT("PARTIDA", "MATCH"));
     lvlVal.innerHTML = '<img class="dm-team-ico" src="' + sh.shield + '" alt="">' + dmScoreCT + ' x ' + dmScoreT + '<img class="dm-team-ico" src="' + sa.shield + '" alt="">';
+    return;
+  }
+  if (pk) {
+    lvlLbl.textContent = pk.race ? LT('CORRIDA · CP', 'RACE · CP') : LT('PARKOUR · CP', 'PARKOUR · CP');
+    lvlVal.textContent = Math.max(0, pk.cp + 1) + '/' + pk.cps.length;
     return;
   }
   if (fnaf) {
@@ -10152,7 +10389,7 @@ function startScoreTracker() {
   if (scoreInterval) clearInterval(scoreInterval);
   scoreInterval = setInterval(() => {
     // Deathmatch: pontos SÓ por abate, nada de pontos por tempo.
-    if (!isTeamMode() && !fnaf && started && !gameOver && !countdownActive && !AssetLoader.isHolding() && settingsModal.style.display !== 'flex') {
+    if (!isTeamMode() && !fnaf && !pk && started && !gameOver && !countdownActive && !AssetLoader.isHolding() && settingsModal.style.display !== 'flex') {
       score += 10;
       updateHUD();
     }
@@ -10162,7 +10399,7 @@ function startScoreTracker() {
 function startCountdown(){
   if(countdownInterval) clearInterval(countdownInterval);
   countdownActive = true;
-  countdownTimer = (currentGameMode === 'soccer') ? 5 : 10;
+  countdownTimer = pk ? 3 : (currentGameMode === 'soccer') ? 5 : 10;
   const cdEl = document.getElementById('countdownOverlay');
   cdEl.style.display = 'block';
   cdEl.textContent = countdownTimer;
@@ -11767,6 +12004,7 @@ function socPlayerKick(){
 function socPlayerJump(){   // pulo: vale em todos os modos (inclusive multiplayer, a altura z já é sincronizada)
   if(sonicOn()){ sonicJump(); if(socJump.v > 3.5) SFX.footstep(); return; }
   if(marioOn()){ marioJump(); return; }
+  if(pk){ if(started && !gameOver && !countdownActive && settingsModal.style.display !== 'flex') PKP.jumpBuf = 0.16; return; }
   if(!started || gameOver || dmPlayerDead || countdownActive || settingsModal.style.display === 'flex') return;
   if(socJump.z > 0.001) return;
   socJump.v = 2.8;
@@ -13726,6 +13964,7 @@ function initWeaponUI(){
 function reloadWeapon(){
   if(sonicOn()){ sonicSpinTap(); return; }   // Modo Sonic: recarregar = spin dash
   if(marioOn()){ marioSpinTap(); return; }   // Modo Mario: recarregar = giro
+  if(pk){ pkManualRespawn(); return; }
   if(AssetLoader.isHolding()) return;   // tela de loading: o jogo inteiro fica em pausa
   if(gameOver || countdownActive || settingsModal.style.display === 'flex') return;
   if(player.isReloading) return;
@@ -15230,6 +15469,8 @@ document.getElementById('playSelectedLevelBtn').addEventListener('click', ()=>{
   if (currentGameMode === 'soccer') {
     dmPlayerTeam = 'CT';
     socResolveClubs();
+  } else if (currentGameMode === 'parkour' || currentGameMode === 'deathrace') {
+    dmPlayerTeam = 'CT';
   } else if (isTeamMode()) {
     const t = document.getElementById('dmTeamSelect').value;
     dmPlayerTeam = currentGameMode === 'ffa' ? 'CT' : ((t === 'RANDOM') ? (Math.random() < 0.5 ? 'CT' : 'T') : t);
@@ -15268,14 +15509,14 @@ document.getElementById('playSelectedLevelBtn').addEventListener('click', ()=>{
     let idx = parseInt(sel.value, 10), ld = LEVEL_DEFINITIONS[idx];
     if (!ld) return;
     const pick = document.getElementById('dbgModeSelect').value;
-    let mode = ld.soccerOnly ? 'soccer' : ld.fnafOnly ? 'fnaf' : ld.hrOnly ? 'hostage' : ld.dmOnly ? 'deathmatch' : 'waves';
+    let mode = ld.pkOnly ? 'parkour' : ld.drOnly ? 'deathrace' : ld.soccerOnly ? 'soccer' : ld.fnafOnly ? 'fnaf' : ld.hrOnly ? 'hostage' : ld.dmOnly ? 'deathmatch' : 'waves';
     if (pick !== 'auto') {
       mode = pick;
-      const own = pick === 'soccer' ? 'soccerOnly' : pick === 'fnaf' ? 'fnafOnly' : null;
+      const own = pick === 'soccer' ? 'soccerOnly' : pick === 'fnaf' ? 'fnafOnly' : pick === 'parkour' ? 'pkOnly' : pick === 'deathrace' ? 'drOnly' : null;
       if (own && !ld[own]) {   // Futebol e FNAF só existem no mapa próprio: vai direto para ele
         const k = LEVEL_DEFINITIONS.findIndex(l => l && l[own]);
         if (k >= 0) { idx = k; ld = LEVEL_DEFINITIONS[k]; }
-      } else if (!own && (ld.soccerOnly || ld.fnafOnly)) {
+      } else if (!own && (ld.soccerOnly || ld.fnafOnly || ld.pkOnly || ld.drOnly)) {
         uiToast(LT('ESSE MAPA SÓ FUNCIONA COM O MODO DELE', 'THIS MAP ONLY WORKS WITH ITS OWN MODE'), 'err');
         return;
       }
@@ -15812,18 +16053,18 @@ const carCount = document.getElementById('carCount');
 // A lista de mapas depende do modo: o Deathmatch só mostra os mapas exclusivos dele
 // e os outros modos escondem esses mapas.
 let visibleMaps = [];
-const lastMapByKind = { normal: 0, dm: null, hr: null, fnaf: null, soccer: null };
+const lastMapByKind = { normal: 0, dm: null, hr: null, fnaf: null, soccer: null, parkour: null, deathrace: null };
 let mapRandom = false;      // true = sorteia o mapa (dentre os do modo) ao iniciar
 let lastRandomMap = -1;
 function isGunBotsSelected(){ return document.getElementById('gameModeSelect').value === 'gungame' && document.getElementById('gunFoeSelect').value === 'bots'; }
 // Modos sem escolha de lado (CT/T): Zombie Survival, Gun Game contra zumbis, FNAF Doom e Futebol (o time é atribuído na sala).
-function isNoSideModeSelected(){ const m = document.getElementById('gameModeSelect').value; return m === 'waves' || m === 'fnaf' || m === 'soccer' || (m === 'gungame' && document.getElementById('gunFoeSelect').value === 'zombies'); }
+function isNoSideModeSelected(){ const m = document.getElementById('gameModeSelect').value; return m === 'waves' || m === 'fnaf' || m === 'soccer' || m === 'parkour' || m === 'deathrace' || (m === 'gungame' && document.getElementById('gunFoeSelect').value === 'zombies'); }
 function isDmModeSelected(){ const m = document.getElementById('gameModeSelect').value; return m === 'deathmatch' || m === 'ffa' || m === 'ctf' || m === 'hostage' || isGunBotsSelected(); }  // modos de equipe usam os mapas/opções do Deathmatch
 // Cada modo tem sua própria lista de mapas: normais (Zombie Survival/Gun Game), DM (Deathmatch/CTF) e HR (Hostage Rescue).
-function levelKind(d){ return d && d.soccerOnly ? 'soccer' : d && d.fnafOnly ? 'fnaf' : (d && d.hrOnly ? 'hr' : (d && d.dmOnly ? 'dm' : 'normal')); }
+function levelKind(d){ return d && d.pkOnly ? 'parkour' : d && d.drOnly ? 'deathrace' : d && d.soccerOnly ? 'soccer' : d && d.fnafOnly ? 'fnaf' : (d && d.hrOnly ? 'hr' : (d && d.dmOnly ? 'dm' : 'normal')); }
 function mapKind(){
   const m = document.getElementById('gameModeSelect').value;
-  return m === 'soccer' ? 'soccer' : m === 'fnaf' ? 'fnaf' : m === 'hostage' ? 'hr' : ((m === 'deathmatch' || m === 'ffa' || m === 'ctf' || isGunBotsSelected()) ? 'dm' : 'normal');
+  return m === 'parkour' ? 'parkour' : m === 'deathrace' ? 'deathrace' : m === 'soccer' ? 'soccer' : m === 'fnaf' ? 'fnaf' : m === 'hostage' ? 'hr' : ((m === 'deathmatch' || m === 'ffa' || m === 'ctf' || isGunBotsSelected()) ? 'dm' : 'normal');
 }
 // Mapas ocultados da lista/sorteio (layout fraco ou muito parecido com outro). Os índices continuam existindo, só não aparecem.
 const REMOVED_MAPS = new Set([11, 12, 16, 18, 20, 25, 29, 30, 31, 32, 34, 36]);
@@ -17000,6 +17241,7 @@ function drawSprites(horizon){
   if(soc){ sprites.push({x:soc.ball.x,y:soc.ball.y,obj:soc.ball,kind:'socball'}); soc.props.forEach(p=>sprites.push({x:p.x,y:p.y,obj:p,kind:p.kind})); }
 
   if(fnaf){ fnaf.buttons.forEach(b=>{ sprites.push({x:b.x,y:b.y,obj:b,kind:'fnafbtn'}); }); }
+  if(pk){ pkDecoList().forEach(o=>sprites.push({x:o.x,y:o.y,obj:o,kind:'pkdeco'})); }
 
   if(hr){ hr.hostages.forEach(h=>{ if(h.state !== 'rescued') sprites.push({x:h.x,y:h.y,obj:h,kind:'hostage'}); }); if(hr.rescuePt) sprites.push({x:hr.rescuePt.x,y:hr.rescuePt.y,obj:hr,kind:'beacon'}); }
 
@@ -17049,6 +17291,7 @@ function drawSprites(horizon){
     else if(s.kind==='flag'){ drawFlagSprite(s.obj, screenX, horizon, size, dist, zShift); }
     else if(s.kind==='hostage'){ drawHostageSprite(s.obj, screenX, horizon, size, dist, zShift); }
     else if(s.kind==='beacon'){ drawRescueBeacon(screenX, horizon, size, dist, zShift); }
+    else if(s.kind==='pkdeco'){ drawPkDeco(s.obj, screenX, horizon, size, dist, zShift); }
     else if(s.kind==='socball'){ drawSocBall(s.obj, screenX, horizon, size, dist, zShift); }
     else if(s.kind==='fnafbtn'){ drawFnafButton(s.obj, screenX, horizon, size, dist, zShift); }
     else if(s.kind==='testbtn'){ drawTestButton(s.obj, screenX, horizon, size, dist, zShift); }
@@ -17571,6 +17814,7 @@ function updatePlayer(dt){
   player.moving = mag>0.05;
   if(sonicOn()){ sonicMove(dt, moveF, strafe, mag); }
   else if(marioOn()){ marioMove(dt, moveF, strafe, mag); }
+  else if(pk){ PKP.jumpHold = bHeld('jump'); pkMove(dt, moveF, strafe, mag); }
   else if(mag>0){
     const nfF = moveF/Math.max(1,mag)*Math.min(1,mag);
     const nfS = strafe/Math.max(1,mag)*Math.min(1,mag);
@@ -17596,6 +17840,8 @@ function updatePlayer(dt){
   }
   updateViewmodelBob();
 
+  if(pk){ player.z = player.targetZ = PKP.z; socJump.z = 0; socJump.v = 0; socJump.applied = 0; WATER.applied = 0; }
+  else {
   // Sistema de elevação: interpola suavemente a altura do jogador até a altura
   // do tile em que ele está parado (efeito de subir escadas / descer declives).
   { const prevT = player.targetZ, newT = heightAt(player.x, player.y) * HEIGHT_UNIT;
@@ -17610,6 +17856,7 @@ function updatePlayer(dt){
   waterStep(dt);
   socStepJump(dt); player.z += socJump.z; socJump.applied = socJump.z;
   if(WATER.off){ player.z += WATER.off; WATER.applied = WATER.off; }
+  }
   if(usingTouch) socSyncTouch();
 
   pickups.forEach(p=>{
@@ -18132,6 +18379,7 @@ function tryFire(fromBurst){
   const wConfig = WEAPON_CONFIG[player.weapon];
 
   if(now - player.lastShot < (debugOptions.rapidFire ? wConfig.rate * 0.25 : wConfig.rate)) return;
+  if(pk){ if(pk.race){ player.lastShot = now; pkRaceShoot(); } return; }
   if(wConfig.special === 'gravgun'){ player.lastShot = now; ggPrimary(); return; }
   
   if(player.ammo[player.weapon] <= 0 && !debugOptions.infAmmo){
@@ -19345,15 +19593,16 @@ function gameStep(now){
     updateFps(now);
     if(fnaf) SFX.fnafKeepAmbient();
     const dbgNoBots = debugOptions.freeRoam && !debugOptions.freeBots;
-    if(NET.mode !== 'client' && !dbgNoBots) updateEnemies(dt, now);
+    if(pk) pkUpdate(dt, now);
+    if(NET.mode !== 'client' && !dbgNoBots && !pk) updateEnemies(dt, now);
     if(NET.mode !== 'client') updateTestMapDummies(now);
     updateDeathmatch(dt, now);
     if(soc && soc.test) socTestUpdate(dt, now);
     if(NET.mode === 'client') netClientTick(dt);
     if(NET.mode) netCoopTick(now);
-    if(NET.mode !== 'client' && !dbgNoBots) updateFnaf(dt, now);
-    if(NET.mode !== 'client' && !dbgNoBots) spawnWaveEnemies(now);
-    if(NET.mode !== 'client') spawnPickupsLogic(now);
+    if(NET.mode !== 'client' && !dbgNoBots && !pk) updateFnaf(dt, now);
+    if(NET.mode !== 'client' && !dbgNoBots && !pk) spawnWaveEnemies(now);
+    if(NET.mode !== 'client' && !pk) spawnPickupsLogic(now);
     zomUpdate(now);
     ggUpdate(dt);
     sonicSync();
@@ -19364,9 +19613,397 @@ function gameStep(now){
     if(swapCandidate) updateSwapPrompt();
     { const zp = document.getElementById('zomPrompt'); if(zp) zp.style.display = 'none'; zomHud(); }   // pausa / fim de jogo: esconde o aviso de troca
     if(soc && (!started || gameOver)) socHideUi();
+    if(pk) pkHudShow(false);
     fnafHideUse();
     testHudHide();
   }
+}
+
+
+// ============ MODOS PARKOUR/SURF E DEATH RACE ============
+// Parkour/Surf: corrida contra o relógio com física estilo Source/CS (aceleração no chão, air strafe, bunnyhop automático, rampas de surf).
+// Death Race: mesma física, numa pista de armadilhas (portões, serras, espetos, abismos) contra 5 rivais; tiros atrasam os rivais.
+// `var` (e não let) para não haver zona morta caso algum código antigo consulte `pk` antes desta linha.
+var pk = null;
+var PKP = { vx: 0, vy: 0, vz: 0, z: 0, ground: true, jumpBuf: 0, jumpHold: false, surfT: 0, spd: 0, maxSpd: 0 };
+const PKC = { ground: 4.4, accel: 11, friction: 5.2, stop: 1.4, airCap: 0.62, airAcc: 60, surfAcc: 90, gravity: 12.6, jump: 4.1,
+  step: 0.21, snap: 0.22, surfNZ: 0.8, vmax: 24, ups: 58 };
+const PK_UP = { nx: 0, ny: 0, nz: 1 };
+const PK_RIVAL_NAMES = ['VIPER', 'NOVA', 'RAPTOR', 'BLAZE', 'GHOST'];
+
+function pkFloorZ(x, y){ return heightAt(x, y) * HEIGHT_UNIT; }
+function pkSlopeNormal(x, y){
+  if(SLP_AX){
+    const ix = Math.floor(x), iy = Math.floor(y);
+    if(ix >= 0 && iy >= 0 && ix < MAP_W && iy < MAP_H){
+      const i = iy * MAP_W + ix, ax = SLP_AX[i];
+      if(ax && !SLP_N[i]){
+        const k = (SLP_HI[i] - SLP_LO[i]) * HEIGHT_UNIT, inv = 1 / Math.sqrt(1 + k * k);
+        let gx = 0, gy = 0;
+        if(ax === 1) gx = k; else if(ax === 2) gx = -k; else if(ax === 3) gy = k; else gy = -k;
+        return { nx: -gx * inv, ny: -gy * inv, nz: inv };
+      }
+    }
+  }
+  return PK_UP;
+}
+function pkBlocked(x, y, z){
+  if(debugOptions.noClip) return false;
+  if(boxHitsWall(x, y, player.radius)) return true;
+  return pkFloorZ(x, y) - z > PKC.step;
+}
+function pkSfx(n, a, b){ try{ if(SFX[n]) SFX[n](a, b); }catch(e){} }
+
+function pkStep(h, wx, wy, wish){
+  const C = PKC;
+  let x = player.x, y = player.y, z = PKP.z, vx = PKP.vx, vy = PKP.vy, vz = PKP.vz;
+  const fl0 = pkFloorZ(x, y), n0 = pkSlopeNormal(x, y), touching = z <= fl0 + 0.03;
+  let ground = touching && vz <= 0.25 && n0.nz >= C.surfNZ;
+  if(touching && n0.nz < C.surfNZ) PKP.surfT = 0.12; else PKP.surfT = Math.max(0, PKP.surfT - h);
+  if(ground && (PKP.jumpBuf > 0 || PKP.jumpHold)){ vz = C.jump; ground = false; PKP.jumpBuf = 0; if(!PKP.stepSnd || performance.now() - PKP.stepSnd > 180){ PKP.stepSnd = performance.now(); pkSfx('footstep'); } }
+  if(ground){
+    const sp = Math.hypot(vx, vy);
+    if(sp > 0.0001){ const ns = Math.max(0, sp - Math.max(sp, C.stop) * C.friction * h) / sp; vx *= ns; vy *= ns; }
+    if(wish > 0.001){ const add = wish - (vx * wx + vy * wy); if(add > 0){ const ac = Math.min(add, C.accel * h * wish); vx += wx * ac; vy += wy * ac; } }
+  } else {
+    if(wish > 0.001){
+      const add = Math.min(wish, C.airCap) - (vx * wx + vy * wy);
+      if(add > 0){ const ac = Math.min(add, (PKP.surfT > 0 ? C.surfAcc : C.airAcc) * h * wish); vx += wx * ac; vy += wy * ac; }
+    }
+    vz = Math.max(-30, vz - C.gravity * h);
+  }
+  const sp2 = Math.hypot(vx, vy); if(sp2 > C.vmax){ vx *= C.vmax / sp2; vy *= C.vmax / sp2; }
+  const nx = x + vx * h;  if(!pkBlocked(nx, y, z)) x = nx; else vx = 0;
+  const ny = y + vy * h;  if(!pkBlocked(x, ny, z)) y = ny; else vy = 0;
+  z += vz * h;
+  const fl = pkFloorZ(x, y), nr = pkSlopeNormal(x, y);
+  if(z <= fl){
+    if(nr.nz >= C.surfNZ){ if(vz < -2.2) pkSfx('footstep'); vz = Math.max(vz, 0); z = fl; }
+    else { z = fl; const vn = vx * nr.nx + vy * nr.ny + vz * nr.nz; if(vn < 0){ vx -= nr.nx * vn; vy -= nr.ny * vn; vz -= nr.nz * vn; } }
+  } else if(ground && vz <= 0 && z - fl <= C.snap && nr.nz >= C.surfNZ){ z = fl; vz = 0; }
+  PKP.vx = vx; PKP.vy = vy; PKP.vz = vz; PKP.z = z; player.x = x; player.y = y;
+  PKP.ground = z <= fl + 0.03 && nr.nz >= C.surfNZ && vz <= 0.25;
+}
+function pkMove(dt, moveF, strafe, mag){
+  const a = player.angle, c = Math.cos(a), s = Math.sin(a);
+  let wx = c * moveF - s * strafe, wy = s * moveF + c * strafe;
+  const wl = Math.hypot(wx, wy), wish = wl > 0.001 ? Math.min(1, wl) * PKC.ground * debugOptions.speed : 0;
+  if(wl > 0.001){ wx /= wl; wy /= wl; }
+  if(countdownActive){ PKP.jumpBuf = 0; }
+  const n = Math.min(14, Math.max(1, Math.ceil(dt / 0.0083))), h = dt / n;
+  for(let i = 0; i < n; i++){ pkStep(h, wx, wy, wish); PKP.jumpBuf = Math.max(0, PKP.jumpBuf - h); }
+  PKP.spd = Math.hypot(PKP.vx, PKP.vy); if(PKP.spd > PKP.maxSpd) PKP.maxSpd = PKP.spd;
+  player.moving = PKP.ground && PKP.spd > 0.8;
+}
+
+// ---------- tempo, melhor tempo e HUD ----------
+function pkFmt(t){ const m = Math.floor(t / 60), s = t - m * 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); }
+function pkBestKey(){ return 'dz_pk_best_' + (pk && pk.ldef ? pk.ldef.keyName : 'x'); }
+function pkLoadBest(){ try{ const v = parseFloat(localStorage.getItem(pkBestKey())); return v > 0 ? v : 0; }catch(e){ return 0; } }
+function pkSaveBest(t){ try{ localStorage.setItem(pkBestKey(), String(t)); }catch(e){} }
+function pkHudEl(){
+  let e = document.getElementById('pkHud');
+  if(!e){
+    e = document.createElement('div'); e.id = 'pkHud';
+    document.body.appendChild(e);
+    const st = document.createElement('style');
+    st.textContent = '#pkHud{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);z-index:40;display:none;text-align:center;pointer-events:none;' +
+      'font:700 clamp(11px,2.5vh,19px) "Courier New",monospace;letter-spacing:1px;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;line-height:1.3;' +
+      'background:rgba(0,0,0,.38);padding:4px 14px;border-radius:6px;white-space:pre;border:1px solid rgba(255,255,255,.18)}' +
+      '#pkHud .t{font-size:1.55em;color:#ffe26a}#pkHud .g{color:#7dffb0}#pkHud .r{color:#ff7a7a}' +
+      '#pkMsg{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:41;display:none;pointer-events:none;font:900 clamp(14px,3.6vh,28px) "Courier New",monospace;' +
+      'color:#fff;text-shadow:0 0 6px #000,0 0 3px #000;letter-spacing:2px;text-align:center}' +
+      'body.pk-park #viewmodelWrapper{display:none!important}';
+    document.head.appendChild(st);
+    const m = document.createElement('div'); m.id = 'pkMsg'; document.body.appendChild(m);
+  }
+  return e;
+}
+function pkHudShow(on){ const e = pkHudEl(); e.style.display = on ? 'block' : 'none'; if(!on){ const m = document.getElementById('pkMsg'); if(m) m.style.display = 'none'; } }
+function pkMsg(txt, col, ms){
+  pkHudEl(); const m = document.getElementById('pkMsg'); if(!m) return;
+  m.textContent = txt; m.style.color = col || '#fff'; m.style.display = 'block'; pk.msgUntil = performance.now() + (ms || 1700);
+}
+let pkHudLast = '';
+function pkHudRender(){
+  if(!pk) return;
+  const e = pkHudEl(), m = document.getElementById('pkMsg');
+  if(e.style.display !== 'block' && !gameOver) e.style.display = 'block';
+  if(m && m.style.display !== 'none' && performance.now() > (pk.msgUntil || 0)) m.style.display = 'none';
+  const ncp = pk.cps.length, cpTxt = 'CP ' + Math.max(0, pk.cp + 1) + '/' + ncp;
+  const dTxt = LT('MORTES ', 'DEATHS ') + pk.deaths, sp = Math.round(PKP.spd * PKC.ups);
+  let html;
+  if(pk.race){
+    const rk = pk.finished ? pk.place : pkPlaceNow();
+    html = '<span class="t">' + pkFmt(pk.t) + '</span>\n' + LT('POSIÇÃO ', 'POSITION ') + '<span class="g">' + rk + '/' + (pk.rivals.length + 1) + '</span>  ' + cpTxt + '  <span class="r">' + dTxt + '</span>\n' + sp + ' u/s';
+  } else {
+    html = '<span class="t">' + pkFmt(pk.t) + '</span>' + (pk.best ? '  ' + LT('MELHOR ', 'BEST ') + pkFmt(pk.best) : '') + '\n' + cpTxt + '  <span class="r">' + LT('QUEDAS ', 'FALLS ') + pk.deaths + '</span>\n' + sp + ' u/s  (' + LT('MÁX ', 'MAX ') + Math.round(PKP.maxSpd * PKC.ups) + ')';
+  }
+  if(html !== pkHudLast){ pkHudLast = html; e.innerHTML = html; }
+}
+
+// ---------- caminho dos rivais ----------
+function pkPathBuild(){
+  const P = pk.cfg.path; if(!P) return;
+  pk.cum = [0]; pk.segLen = [];
+  for(let i = 0; i < P.length - 1; i++){ const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); pk.segLen.push(L); pk.cum.push(pk.cum[i] + L); }
+  pk.pathLen = pk.cum[P.length - 1];
+}
+function pkPathPos(s){
+  const P = pk.cfg.path; s = Math.max(0, Math.min(pk.pathLen, s));
+  let i = 0; while(i < pk.segLen.length - 1 && pk.cum[i + 1] < s) i++;
+  const L = pk.segLen[i] || 1, t = (s - pk.cum[i]) / L, A = P[i], B = P[i + 1] || A;
+  return { x: A[0] + (B[0] - A[0]) * t, y: A[1] + (B[1] - A[1]) * t, jump: A[2] === 1, t, dx: (B[0] - A[0]) / L, dy: (B[1] - A[1]) / L, A, B };
+}
+function pkProject(x, y){
+  const P = pk.cfg.path; let best = 1e9, bs = 0;
+  for(let i = 0; i < P.length - 1; i++){
+    const A = P[i], B = P[i + 1], L = pk.segLen[i] || 1, ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L;
+    const t = Math.max(0, Math.min(L, (x - A[0]) * ux + (y - A[1]) * uy)), qx = A[0] + ux * t, qy = A[1] + uy * t, d = Math.hypot(x - qx, y - qy);
+    if(d < best){ best = d; bs = pk.cum[i] + t; }
+  }
+  return bs;
+}
+function pkPlaceNow(){
+  let rk = 1; const ps = pk.pS || 0;
+  pk.rivals.forEach(r => { if(r.pk.fin || r.pk.s > ps + 0.01) rk++; });
+  return rk;
+}
+
+// ---------- início / reinício ----------
+function pkInit(ldef){
+  const race = currentGameMode === 'deathrace', cfg = ldef.pk;
+  pk = { race, ldef, cfg, idx: currentLevelIndex, t: 0, deaths: 0, cp: -1, finished: false, inv: 0, clock: 0, msgUntil: 0, pS: 0,
+    spawn: { x: ldef.spawn.x, y: ldef.spawn.y, a: ldef.spawn.angle }, cps: cfg.cps.map(c => Object.assign({}, c)),
+    pads: cfg.pads.map(p => Object.assign({ cd: 0 }, p)), haz: (cfg.haz || []).map(h => Object.assign({}, h)), rivals: [], finOrder: [], best: 0, place: 1 };
+  pk.best = pkLoadBest();
+  pk.haz.forEach(h => { if(h.t === 'gate'){ h.on = false; h.cells.forEach(([x, y]) => { if(MAP[y]) MAP[y][x] = 0; }); } });
+  PKP.vx = PKP.vy = PKP.vz = 0; PKP.jumpBuf = 0; PKP.surfT = 0; PKP.maxSpd = 0; PKP.spd = 0;
+  PKP.z = pkFloorZ(player.x, player.y); player.z = player.targetZ = PKP.z; PKP.ground = true;
+  if(race){ pkPathBuild(); pk.cpS = pk.cps.map(c => pkProject(c.x, c.y)); pk.dangerS = (cfg.danger || []).map(d => ({ s: pkProject(d.x, d.y), p: d.p })); }
+  player.unlockedWeapons = race ? { pistol: true } : { pistol2: true };
+  player.weapon = race ? 'pistol' : 'pistol2';
+  document.body.classList.toggle('pk-park', !race); document.body.classList.toggle('pk-race', race);
+  if(race) pkRivalsInit();
+  pkHudLast = ''; pkHudShow(true);
+  setTimeout(() => { if(pk && started && !gameOver) pkMsg(race ? LT('R = CHECKPOINT · CLIQUE = ATIRAR NOS RIVAIS', 'R = CHECKPOINT · CLICK = SHOOT RIVALS') :
+    LT('ESPAÇO = BUNNYHOP · R = CHECKPOINT', 'SPACE = BUNNYHOP · R = CHECKPOINT'), '#ffe26a', 4200); }, 600);
+}
+function pkClear(){
+  if(pk){ pk.haz.forEach(h => { if(h.t === 'gate'){ h.cells.forEach(([x, y]) => { if(MAP[y]) MAP[y][x] = 0; }); } }); }
+  pk = null; pkHudShow(false); document.body.classList.remove('pk-park', 'pk-race');
+}
+function pkRespawn(kill, why){
+  if(!pk || pk.finished) return;
+  const c = pk.cp >= 0 ? pk.cps[pk.cp] : pk.spawn;
+  player.x = c.x; player.y = c.y; player.angle = c.a !== undefined ? c.a : (c.a = 0); camPitch = 0;
+  PKP.vx = PKP.vy = PKP.vz = 0; PKP.z = pkFloorZ(c.x, c.y) + 0.02; PKP.ground = true; PKP.jumpBuf = 0; player.z = player.targetZ = PKP.z;
+  pk.inv = 0.7;
+  if(kill){
+    pk.deaths++;
+    pkMsg(why || LT('VOCÊ CAIU!', 'YOU FELL!'), '#ff7a7a', 1100);
+    if(pk.race){ try{ triggerDamageFlash(); }catch(e){} pkSfx('hurt'); }
+  }
+}
+function pkManualRespawn(){ if(pk && started && !gameOver && !countdownActive) pkRespawn(false); }
+
+// ---------- fim ----------
+function pkOverlay(title, text){
+  gameOver = true; pkHudShow(false);
+  pkSfx('stopMusic'); pkSfx('modeOver');
+  document.getElementById('damageFlash').style.opacity = '0';
+  document.getElementById('countdownOverlay').style.display = 'none';
+  const ov = document.getElementById('gameOverOverlay'); ov.style.display = 'flex';
+  ov.querySelector('h1').textContent = title;
+  document.getElementById('finalScore').textContent = text;
+  if(document.pointerLockElement) document.exitPointerLock();
+}
+function pkPlayerFinish(){
+  if(pk.finished) return;
+  pk.finished = true;
+  const t = pk.t, prev = pk.best, rec = !prev || t < prev;
+  if(rec){ pkSaveBest(t); pk.best = t; }
+  if(pk.race){
+    pk.place = pk.finOrder.length + 1;
+    const tt = pk.place === 1 ? LT('VITÓRIA! 1º LUGAR', 'VICTORY! 1ST PLACE') : pk.place + LT('º LUGAR', ' PLACE');
+    pkOverlay(tt, LT('TEMPO ', 'TIME ') + pkFmt(t) + '  |  ' + LT('MORTES ', 'DEATHS ') + pk.deaths + '  |  ' + LT('POSIÇÃO ', 'POSITION ') + pk.place + '/' + (pk.rivals.length + 1));
+  } else {
+    pkOverlay(rec ? LT('NOVO RECORDE!', 'NEW RECORD!') : LT('CONCLUÍDO!', 'COMPLETED!'),
+      LT('TEMPO ', 'TIME ') + pkFmt(t) + '  |  ' + LT('QUEDAS ', 'FALLS ') + pk.deaths + '  |  ' + LT('VEL. MÁX ', 'MAX SPEED ') + Math.round(PKP.maxSpd * PKC.ups));
+  }
+}
+
+// ---------- rivais (Death Race) ----------
+function pkRivalsInit(){
+  const P = pk.cfg.path; if(!P) return;
+  for(let i = 0; i < 5; i++){
+    const r = { id: 9100 + i, x: P[0][0], y: P[0][1], z: 0, angle: 0, type: 0, health: 100, maxHealth: 100, alive: true, isStatic: true, human: true, mpSkin: (i % 4) + 1,
+      speed: 0, rival: true, name: PK_RIVAL_NAMES[i],
+      pk: { s: -0.2 * i - 0.6, pace: 0.9 + Math.random() * 0.14, lane: (i - 2) * 0.26, stun: 0, dead: 0, cpS: 0, fin: false, risk: 0.7 + Math.random() * 0.7 } };
+    enemies.push(r); pk.rivals.push(r); pkRivalPlace(r);
+  }
+}
+function pkRivalPlace(r){
+  const R = r.pk, q = pkPathPos(Math.max(0, R.s)), nx = -q.dy, ny = q.dx;
+  r.x = q.x + nx * R.lane; r.y = q.y + ny * R.lane; r.angle = Math.atan2(q.dy, q.dx);
+  if(q.jump){ const za = pkFloorZ(q.A[0], q.A[1]), zb = pkFloorZ(q.B[0], q.B[1]); r.z = za + (zb - za) * q.t + Math.sin(Math.PI * q.t) * 0.85; }
+  else r.z = pkFloorZ(r.x, r.y);
+}
+function pkRivalDie(r, byPlayer){
+  const R = r.pk; if(R.fin || !r.alive) return;
+  r.alive = false; R.dead = 1.8; r.health = 0;
+  if(byPlayer){ pkSfx('kill'); pkMsg(LT('RIVAL ELIMINADO: ', 'RIVAL DOWN: ') + r.name, '#ffd35a', 900); }
+}
+function pkRivalsUpdate(dt){
+  if(!pk.rivals.length) return;
+  const ps = pk.pS;
+  pk.rivals.forEach(r => {
+    const R = r.pk;
+    if(R.fin) return;
+    if(!r.alive){ R.dead -= dt; if(R.dead <= 0){ r.alive = true; r.health = 100; R.s = R.cpS; R.stun = 0.8; } pkRivalPlace(r); return; }
+    if(!countdownActive){
+      R.stun = Math.max(0, R.stun - dt);
+      if(R.stun <= 0){
+        let v = 3.9 * R.pace;
+        const d = R.s - ps; if(d > 28) v *= 0.8; else if(d < -22) v *= 1.2;
+        const s0 = R.s; R.s += v * dt;
+        for(const dz of pk.dangerS){ if(s0 < dz.s && R.s >= dz.s && Math.random() < dz.p * R.risk){ pkRivalDie(r, false); return; } }
+        pk.cpS.forEach(cs => { if(R.s >= cs && R.cpS < cs) R.cpS = cs; });
+        if(R.s >= pk.pathLen){
+          R.fin = true; pk.finOrder.push(r);
+          if(!pk.finished) pkMsg(r.name + LT(' CHEGOU EM ', ' FINISHED ') + pk.finOrder.length + 'º', '#ffd35a', 1600);
+        }
+      }
+    }
+    pkRivalPlace(r);
+  });
+}
+function pkLos(x0, y0, x1, y1){
+  const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 0.25);
+  for(let i = 1; i < n; i++){ const t = i / n, ix = Math.floor(x0 + (x1 - x0) * t), iy = Math.floor(y0 + (y1 - y0) * t); if(MAP[iy] && MAP[iy][ix] === 1) return false; }
+  return true;
+}
+function pkRaceShoot(){
+  pkSfx('shoot', player.weapon);
+  const vm = document.getElementById('viewmodel'); if(vm){ vm.classList.remove('anim-shoot'); void vm.offsetWidth; vm.classList.add('anim-shoot'); }
+  let best = null, bd = 1e9;
+  pk.rivals.forEach(r => {
+    if(!r.alive || r.pk.fin) return;
+    const dx = r.x - player.x, dy = r.y - player.y, d = Math.hypot(dx, dy); if(d > 18 || d < 0.2) return;
+    let a = Math.atan2(dy, dx) - player.angle; while(a > Math.PI) a -= 2 * Math.PI; while(a < -Math.PI) a += 2 * Math.PI;
+    if(Math.abs(a) > Math.atan2(0.42, d) + 0.02 || Math.abs(r.z - PKP.z) > 1.4 || !pkLos(player.x, player.y, r.x, r.y)) return;
+    if(d < bd){ bd = d; best = r; }
+  });
+  if(best){
+    best.health -= 34; pkSfx('hit');
+    best.pk.stun = Math.max(best.pk.stun, 1.1); best.pk.s = Math.max(best.pk.cpS, best.pk.s - 1.6);
+    if(best.health <= 0) pkRivalDie(best, true);
+  }
+}
+
+// ---------- armadilhas, pads, checkpoints ----------
+function pkHazards(dt){
+  pk.clock += dt;
+  const px = player.x, py = player.y, ground = pkFloorZ(px, py), dead = pk.inv > 0;
+  let killWhy = null;
+  pk.haz.forEach(h => {
+    if(h.t === 'gate'){
+      const closed = ((pk.clock + h.ph) % h.per) < h.closed;
+      if(closed !== !!h.on){ h.on = closed; h.cells.forEach(([x, y]) => { if(MAP[y]) MAP[y][x] = closed ? 1 : 0; }); }
+      h.warn = !closed && (((pk.clock + h.ph) % h.per) > h.per - 0.7);
+      if(closed && !dead && h.cells.some(c => Math.abs(c[0] + 0.5 - px) < 0.62 && Math.abs(c[1] + 0.5 - py) < 0.62)) killWhy = LT('ESMAGADO!', 'CRUSHED!');
+    } else if(h.t === 'saw'){
+      const u = 0.5 - 0.5 * Math.cos(2 * Math.PI * (pk.clock + h.ph) / h.per);
+      h.x = h.x0 + (h.x1 - h.x0) * u; h.y = h.y0 + (h.y1 - h.y0) * u;
+      if(!dead && Math.hypot(h.x - px, h.y - py) < h.r + 0.2 && PKP.z < ground + 0.62) killWhy = LT('SERRA!', 'SAW!');
+    } else if(h.t === 'spikes'){
+      if(!dead && px >= h.x0 && px < h.x1 + 1 && py >= h.y0 && py < h.y1 + 1 && PKP.z < ground + 0.3) killWhy = LT('ESPETOS!', 'SPIKES!');
+    }
+  });
+  if(killWhy) pkRespawn(true, killWhy);
+}
+function pkPads(dt){
+  pk.pads.forEach(p => {
+    if(p.cd > 0) p.cd -= dt;
+    const d = Math.hypot(player.x - p.x, player.y - p.y);
+    if(d > p.r || PKP.z - pkFloorZ(p.x, p.y) > 0.8) return;
+    if(p.k === 'jump'){ if(p.cd <= 0){ PKP.vz = p.v; PKP.ground = false; p.cd = 0.5; pkSfx('footstep'); } }
+    else { const cur = PKP.vx * p.dx + PKP.vy * p.dy; if(cur < p.v){ const add = Math.min(p.v - cur, 26 * dt); PKP.vx += p.dx * add; PKP.vy += p.dy * add; } }
+  });
+}
+function pkUpdate(dt, now){
+  if(!pk) return;
+  if(pk.inv > 0) pk.inv -= dt;
+  if(!countdownActive && !pk.finished) pk.t += dt;
+  if(pk.race) pk.pS = pkProject(player.x, player.y);
+  if(!countdownActive){
+    pkHazards(dt); pkPads(dt);
+    if(PKP.z < pk.cfg.killZ) pkRespawn(true, LT('VOCÊ CAIU!', 'YOU FELL!'));
+    for(let i = pk.cp + 1; i < pk.cps.length; i++){
+      const c = pk.cps[i];
+      if(Math.hypot(player.x - c.x, player.y - c.y) < c.r && Math.abs(PKP.z - pkFloorZ(c.x, c.y)) < 1.3){
+        pk.cp = i; pkMsg('CHECKPOINT ' + (i + 1) + '/' + pk.cps.length + '  ' + pkFmt(pk.t), '#7dffb0', 1300); pkSfx('pickupHealth'); updateHUDModeLabel(); break;
+      }
+    }
+    const f = pk.cfg.finish;
+    if(!pk.finished && Math.hypot(player.x - f.x, player.y - f.y) < f.r && Math.abs(PKP.z - pkFloorZ(f.x, f.y)) < 1.4) pkPlayerFinish();
+  }
+  if(pk.race) pkRivalsUpdate(dt);
+  pkHudRender();
+}
+
+// ---------- sprites (checkpoints, chegada, pads, serras, espetos, aviso dos portões) ----------
+function pkDecoList(){
+  const out = [];
+  pk.cps.forEach((c, i) => out.push({ k: 'cp', x: c.x, y: c.y, done: i <= pk.cp }));
+  const f = pk.cfg.finish; out.push({ k: 'finish', x: f.x, y: f.y });
+  pk.pads.forEach(p => out.push({ k: p.k === 'jump' ? 'jpad' : 'bpad', x: p.x, y: p.y, dx: p.dx, dy: p.dy }));
+  pk.haz.forEach(h => {
+    if(h.t === 'saw') out.push({ k: 'saw', x: h.x === undefined ? h.x0 : h.x, y: h.y === undefined ? h.y0 : h.y });
+    else if(h.t === 'gate') h.cells.forEach(c => { if(!h.on) out.push({ k: 'gatew', x: c[0] + 0.5, y: c[1] + 0.5, warn: h.warn }); });
+    else if(h.t === 'spikes'){ for(let y = h.y0; y <= h.y1; y++) for(let x = h.x0; x <= h.x1; x++) out.push({ k: 'spike', x: x + 0.5, y: y + 0.5 }); }
+  });
+  return out;
+}
+function drawPkDeco(o, sx, horizon, size, dist, zShift){
+  const fog = Math.max(0.35, 1 - dist / 26);
+  horizon = horizon + (zShift || 0);
+  const bottom = horizon + size * 0.5, tms = performance.now() / 1000;
+  ctx.save();
+  if(o.k === 'cp' || o.k === 'finish'){
+    const col = o.k === 'finish' ? '255,215,64' : (o.done ? '90,255,140' : '60,210,255');
+    const bh = size * (o.k === 'finish' ? 2.1 : 1.5), bw = Math.max(2, size * (o.k === 'finish' ? 0.22 : 0.16));
+    const grad = ctx.createLinearGradient(0, bottom - bh, 0, bottom);
+    grad.addColorStop(0, 'rgba(' + col + ',0)'); grad.addColorStop(1, 'rgba(' + col + ',0.65)');
+    ctx.globalAlpha = fog * 0.75; ctx.fillStyle = grad; ctx.fillRect(sx - bw / 2, bottom - bh, bw, bh);
+    ctx.globalAlpha = fog; ctx.strokeStyle = 'rgb(' + col + ')'; ctx.lineWidth = Math.max(1.4, size * 0.014);
+    ctx.beginPath(); ctx.ellipse(sx, bottom - 1, size * 0.5, size * 0.16, 0, 0, Math.PI * 2); ctx.stroke();
+    if(o.k === 'finish'){   // bandeira quadriculada
+      const fw = size * 0.55, fh = size * 0.34, fx = sx - fw / 2, fy = bottom - bh * 0.92, n = 6;
+      for(let a = 0; a < n; a++) for(let b = 0; b < 3; b++){ ctx.fillStyle = ((a + b) & 1) ? '#111' : '#fff'; ctx.fillRect(fx + a * fw / n, fy + b * fh / 3 + Math.sin(tms * 4 + a) * size * 0.012, fw / n + 0.5, fh / 3 + 0.5); }
+    }
+  } else if(o.k === 'bpad' || o.k === 'jpad'){
+    const jp = o.k === 'jpad', col = jp ? '120,255,120' : '255,170,40';
+    ctx.globalAlpha = fog * (0.55 + 0.35 * Math.sin(tms * 6)); ctx.fillStyle = 'rgb(' + col + ')';
+    ctx.beginPath(); ctx.ellipse(sx, bottom - 1, size * 0.42, size * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = fog; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.2, size * 0.012);
+    const up = ((tms * 1.6) % 1) * size * (jp ? 0.9 : 0.3);
+    ctx.beginPath(); ctx.moveTo(sx - size * 0.16, bottom - up - size * 0.05); ctx.lineTo(sx, bottom - up - size * 0.17); ctx.lineTo(sx + size * 0.16, bottom - up - size * 0.05); ctx.stroke();
+  } else if(o.k === 'saw'){
+    const r = size * 0.44, cy = bottom - size * 0.42, rot = tms * 12;
+    ctx.globalAlpha = fog; ctx.fillStyle = '#9aa3ad'; ctx.beginPath(); ctx.ellipse(sx, cy, r, r, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d9dee4';
+    for(let i = 0; i < 10; i++){ const a = rot + i * Math.PI / 5; ctx.beginPath(); ctx.moveTo(sx + Math.cos(a) * r * 1.12, cy + Math.sin(a) * r * 1.12); ctx.lineTo(sx + Math.cos(a + 0.28) * r * 0.82, cy + Math.sin(a + 0.28) * r * 0.82); ctx.lineTo(sx + Math.cos(a - 0.28) * r * 0.82, cy + Math.sin(a - 0.28) * r * 0.82); ctx.fill(); }
+    ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.ellipse(sx, cy, r * 0.22, r * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+  } else if(o.k === 'spike'){
+    const w = size * 0.2;
+    ctx.globalAlpha = fog;
+    for(let i = -1; i <= 1; i++){ const bx = sx + i * w * 1.1; ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.moveTo(bx - w * 0.5, bottom); ctx.lineTo(bx, bottom - size * 0.3); ctx.lineTo(bx + w * 0.5, bottom); ctx.fill(); ctx.fillStyle = '#d83a2e'; ctx.beginPath(); ctx.moveTo(bx - w * 0.14, bottom - size * 0.22); ctx.lineTo(bx, bottom - size * 0.3); ctx.lineTo(bx + w * 0.14, bottom - size * 0.22); ctx.fill(); }
+  } else if(o.k === 'gatew'){
+    if(o.warn){ ctx.globalAlpha = fog * (0.4 + 0.5 * Math.abs(Math.sin(tms * 14))); ctx.fillStyle = '#ff2d2d'; ctx.beginPath(); ctx.ellipse(sx, bottom - 1, size * 0.5, size * 0.16, 0, 0, Math.PI * 2); ctx.fill(); }
+    else { ctx.globalAlpha = fog * 0.35; ctx.fillStyle = '#ffb400'; ctx.beginPath(); ctx.ellipse(sx, bottom - 1, size * 0.5, size * 0.16, 0, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.restore();
 }
 
 
@@ -19962,6 +20599,7 @@ function netBeginMatch(map, mode, foe, team, order, si){
 }
 function netHostStart(){
   if(!NET.lobby || NET.mode !== 'host' || NET.started) return;
+  { const g0 = document.getElementById('gameModeSelect').value; if(g0 === 'parkour' || g0 === 'deathrace'){ uiToast(LT('PARKOUR/SURF E DEATH RACE: SÓ OFFLINE', 'PARKOUR/SURF AND DEATH RACE: OFFLINE ONLY'), 'err'); return; } }
   if(!netPeers.length){ uiToast(netT('Ninguém entrou na sala ainda', 'Nobody joined yet'), 'err'); return; }
   const gm = document.getElementById('gameModeSelect').value, foe = document.getElementById('gunFoeSelect').value;
   const force = gm === 'gungame' && foe === 'bots';
