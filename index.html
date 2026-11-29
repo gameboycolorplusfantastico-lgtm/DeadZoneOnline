@@ -14137,7 +14137,7 @@ window.addEventListener('auxclick', e => { if(e.button >= 3 && (bindListen || st
 // ações disparadas por tecla OU botão do mouse (k = token)
 function bindPress(k, e){
   const play = started && !gameOver, menuOff = settingsModal.style.display !== 'flex';
-  if(bm('reload', k) && player.weapon !== 'gravgun') reloadWeapon();   // recarregar (agarrar/soltar da Gravity Gun fica só no botão "aim")
+  if(bm('reload', k) && player.weapon !== 'gravgun' && !(e && e.repeat && charOn())) reloadWeapon();   // recarregar (agarrar/soltar da Gravity Gun fica só no botão "aim")
   if(bm('shop', k) && play) shopToggle();
   if(bm('firemode', k) && play && menuOff) cycleFireMode();
   if(bm('scope', k) && play && menuOff) toggleScope();
@@ -14553,6 +14553,7 @@ function pollGamepad(){
     if(gHit('firemode')) cycleFireMode();
     if(gHit('jump')) socPlayerJump();
     if(gHit('kick')) socPlayerKick();
+    gpReloadHeld = gDown('reload');
     if(gHit('reload') && player.weapon !== 'gravgun') reloadWeapon();
     if(gHit('interact')){ if(!fnafTryUse() && !testTryUse() && !zomUse()) trySwapWeapon(); }
     if(gHit('shop') && shopOn()) shopOpenMenu();
@@ -15036,8 +15037,10 @@ fireBtn.addEventListener('pointerup', e=>{ fireHeld=false; e.preventDefault(); e
 fireBtn.addEventListener('pointercancel', e=>{ fireHeld=false; e.preventDefault(); e.stopPropagation(); },{passive:false});
 fireBtn.addEventListener('pointerleave', e=>{ if(e.pointerType!=='touch'){ fireHeld=false; } },{passive:false});
 
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => reloadBtn.addEventListener(ev, () => { touchReloadHeld = false; }));
 reloadBtn.addEventListener('pointerdown', e=>{
   usingTouch = true; usingKeyboardMouse=false; usingGamepad=false; applyControlScheme();
+  touchReloadHeld = true;
   reloadWeapon();
   e.preventDefault(); e.stopPropagation();
 },{passive:false});
@@ -18797,7 +18800,7 @@ var CHARSND = (function(){
     sonic: { jump: ['sonicjumpeffect'], rev: ['sonicspineffect'], homing: ['sonichoominghiteffect'], boost: ['sonicboosteffect'] }
   };
   var fxAct = {};
-  var els = {}, bad = {}, last = {}, lastPain = 0;
+  var els = {}, bad = {}, last = {}, lastPain = 0, lastAt = {};
   function get(ch, name){
     var k = ch + '/' + name;
     if(els[k] || bad[k]) return els[k] || null;
@@ -18835,6 +18838,9 @@ var CHARSND = (function(){
   }
   // Toca uma variação do grupo. Devolve true se tocou (o chamador então pula o bipe antigo).
   function play(ch, group){
+    var gkT = performance.now(), gk = ch + '/' + group;
+    if(group !== 'pain' && lastAt[gk] && gkT - lastAt[gk] < 110) return true;   // anti-dobra: o mesmo som não dispara 2x em seguida
+    lastAt[gk] = gkT;
     var fxOk = playFx(ch, group);
     try{
       var list = GROUPS[ch] && GROUPS[ch][group]; if(!list || !list.length) return fxOk;
@@ -18864,6 +18870,11 @@ var CHARSND = (function(){
   }
   return { play: play, stop: stop, preload: preload, active: active };
 })();
+// Ataque no chão (Sonic: stomp · Mario: ground pound): o som toca UMA vez só. 'land' = ao bater no chão · 'start' = ao começar o mergulho.
+var CHAR_POUND_SND = 'land';
+// botão de recarregar (R / toque / gamepad) segurado: usado pelo spin dash do Sonic (segurar = carrega, soltar = dispara)
+var touchReloadHeld = false, gpReloadHeld = false;
+function charSpinHeld(){ try{ return !!(bHeld('reload') || touchReloadHeld || gpReloadHeld); }catch(e){ return false; } }
 // Dano no jogador: nos modos Sonic/Mario o grito de dor do personagem substitui o chiado sintetizado do SFX.hurt
 (function(){
   try{
@@ -18883,13 +18894,13 @@ var CHARSND = (function(){
 // Modelo: "Xbox 360 - Sonic Unleashed - Sonic The Hedgehog" (SonicModelArchive, CC-BY-4.0), com esqueleto e animações originais (Sonic Dream Team) em assets/sonic/sonic_rig.glb, tocado pelo dzCharGfx.
 var SN = {
   on: false, vx: 0, vy: 0, run: 0, hd: 0, ph: 0, t: 0, spin: 0, boost: 100, boostLock: false, boostIdle: 0, boosting: false,
-  dash: null, charge: 0, chargeT: 0, ball: false, airUsed: false, wasAir: false, stomping: false, camD: 1.7, camReal: 1.7, spr: null,
+  dash: null, charge: 0, chargeT: 0, heldFor: 0, rev: 0, rolling: false, ball: false, airUsed: false, wasAir: false, stomping: false, camD: 1.7, camReal: 1.7, spr: null,
   ix: 0, iy: 0, il: 0, shake: 0, ac: null, hudOk: false, gfxAsked: false, rel: 0, hudB: -1, ghostT: 0, landT: 0, landK: 0, idleAt: -1
 };
 function sonicOn(){
   return !!(debugOptions.sonic && SN && started && !gameOver && !dmPlayerDead && !(typeof NET !== 'undefined' && NET.mode));
 }
-function sonicInvuln(){ return !!(SN && sonicOn() && (SN.dash || SN.boosting || (SN.ball && SN.wasAir))); }
+function sonicInvuln(){ return !!(SN && sonicOn() && (SN.dash || SN.boosting || SN.rolling || (SN.ball && SN.wasAir))); }
 function sonicAir(){ return socJump.z > 0.02 || socJump.v > 0.01; }
 function sonicAngDiff(a, b){ let d = a - b; while(d > Math.PI) d -= 2 * Math.PI; while(d < -Math.PI) d += 2 * Math.PI; return d; }
 
@@ -18974,20 +18985,25 @@ function sonicJump(){
     S.dash = { kind: 'air', vx: dx * 13, vy: dy * 13, t: 0.24, dmg: 35 }; S.ball = true; if(socJump.v < 0.6) socJump.v = 0.6; sonicSfx('homing');
   }
 }
+// SPIN DASH (estilo Sonic CD/Mania): SEGURAR R carrega sozinho (cheio em ~1,1 s) e SOLTAR dispara; toques extras dão "rev" (empurrão na carga).
+// Quem só toca (ex.: botão de toque) continua funcionando: dispara quando para de tocar. Pular durante a carga também dispara.
 function sonicSpinTap(){
   const S = SN; if(!sonicCanAct() || sonicAir() || S.dash) return;
-  S.charge = Math.min(1, S.charge + (S.chargeT > 0 ? 0.28 : 0.4)); S.chargeT = 0.7; S.ball = true;
+  if(S.chargeT > 0){ S.charge = Math.min(1, S.charge + 0.16); }                       // já carregando: toque extra = rev
+  else { S.charge = 0.22; S.heldFor = 0; S.vx *= 0.3; S.vy *= 0.3; }                   // começa a carga
+  S.rev = 0.18; S.chargeT = 0.7; S.ball = true; S.rolling = false;
   sonicSfx('rev', S.charge);
 }
 function sonicRelease(){
   const S = SN; if(S.chargeT <= 0 && S.charge <= 0) return;
-  const c = Math.max(0.3, S.charge), dx = S.il > 0.1 ? S.ix / S.il : Math.cos(player.angle), dy = S.il > 0.1 ? S.iy / S.il : Math.sin(player.angle), sp = 9 + 6 * c;
-  S.dash = { kind: 'spin', vx: dx * sp, vy: dy * sp, t: 0.55 + 0.5 * c, dmg: 85 };
-  S.charge = 0; S.chargeT = 0; S.ball = true; sonicSfx('release');
+  const c = Math.max(0.3, S.charge), dx = S.il > 0.1 ? S.ix / S.il : Math.cos(player.angle), dy = S.il > 0.1 ? S.iy / S.il : Math.sin(player.angle), sp = 9.5 + 8 * c, tt = 0.5 + 0.8 * c;
+  S.dash = { kind: 'spin', vx: dx * sp, vy: dy * sp, sp: sp, dir: Math.atan2(dy, dx), t: tt, t0: tt, dmg: 85 };
+  S.charge = 0; S.chargeT = 0; S.heldFor = 0; S.ball = true; S.rolling = false; S.shake = 0.1;
+  sonicSfx('release');
 }
 function sonicStomp(){
   const S = SN; if(!sonicCanAct()) return;
-  if(sonicAir()){ S.stomping = true; S.dash = null; socJump.v = -9.5; S.ball = true; sonicSfx('stomp'); return; }
+  if(sonicAir()){ S.stomping = true; S.dash = null; socJump.v = -9.5; S.ball = true; if(CHAR_POUND_SND === 'start') sonicSfx('stomp'); return; }
   if(S.dash || S.chargeT > 0) return;
   const dx = S.il > 0.1 ? S.ix / S.il : Math.cos(player.angle), dy = S.il > 0.1 ? S.iy / S.il : Math.sin(player.angle);
   S.dash = { kind: 'slide', vx: dx * 9, vy: dy * 9, t: 0.5, dmg: 50 }; S.ball = true; sonicSfx('release');
@@ -19000,6 +19016,7 @@ function sonicContact(){
   if(S.dash) dmg = S.dash.dmg;
   else if(S.boosting) dmg = 55;
   else if(S.ball && socJump.v < 0 && sonicAir()) dmg = 45;
+  else if(S.rolling && Math.hypot(S.vx, S.vy) > 7) dmg = 40;   // rolando depois do spin dash
   if(!dmg) return;
   const now = performance.now();
   sonicTargets(en => {
@@ -19015,10 +19032,10 @@ function sonicContact(){
 function sonicLand(){
   const S = SN;
   if(S.stomping){
-    S.stomping = false; S.shake = 0.3; sonicSfx('stomp');
+    S.stomping = false; S.shake = 0.3; if(CHAR_POUND_SND === 'land') sonicSfx('stomp');
     sonicTargets(en => { if(Math.hypot(en.x - player.x, en.y - player.y) <= 1.7){ en._snT = performance.now(); sonicHit(en, 70); } });
   }
-  S.airUsed = false; if(!S.dash && S.chargeT <= 0) S.ball = false;
+  S.airUsed = false; if(!S.dash && S.chargeT <= 0 && !S.rolling) S.ball = false;
   S.landT = 0.2; S.landK = 0;
 }
 function sonicMove(dt, moveF, strafe, mag){
@@ -19029,6 +19046,7 @@ function sonicMove(dt, moveF, strafe, mag){
   if(!countdownActive && mag > 0.05){ const k = Math.min(1, mag) / Math.max(1, mag); ix = (dx * moveF + px * strafe) * k; iy = (dy * moveF + py * strafe) * k; il = Math.hypot(ix, iy); }
   const air = sonicAir();
   if(air) S.wasAir = true; else if(S.wasAir){ S.wasAir = false; sonicLand(); }
+  if(!air && !S.wasAir && S.stomping) S.stomping = false;   // segurança: nunca fica preso em 'stomp' no chão
   // boost (tiro): gasta a barra, recarrega sozinha
   const can = sonicCanAct() && !S.chargeT && !S.dash;
   if(fireHeld && can && !S.boostLock && S.boost > 0){
@@ -19044,10 +19062,17 @@ function sonicMove(dt, moveF, strafe, mag){
   if(S.boosting && il < 0.1){ ix = dx; iy = dy; il = 1; }
   S.ix = ix; S.iy = iy; S.il = il;
   if(!air && !S.dash) S.run = Math.max(0, Math.min(1, S.run + (il > 0.1 ? dt / 1.3 : -dt / 0.5)));
-  let want = (3.3 + 3.1 * S.run) * debugOptions.speed;
-  if(S.boosting) want = 11.5 * debugOptions.speed;
+  let want = (3.3 + 3.1 * S.run) * debugOptions.speed * waterSpeedMul();
+  if(S.boosting) want = 11.5 * debugOptions.speed * waterSpeedMul();
   // carga do spin dash: parado, solta sozinho se parar de apertar
-  if(S.chargeT > 0){ S.chargeT -= dt; want = 0; if(S.chargeT <= 0) sonicRelease(); }
+  S.rev = Math.max(0, S.rev - dt);
+  if(S.chargeT > 0){
+    want = 0;
+    if(air){ S.chargeT = 0; S.charge = 0; S.heldFor = 0; if(!S.dash) S.ball = false; }                 // saiu do chão (ex.: borda): cancela a carga
+    else if(charSpinHeld()){ S.heldFor += dt; S.chargeT = 0.7; S.charge = Math.min(1, S.charge + dt * 0.62); }   // segurando: carrega sozinho
+    else if(S.heldFor >= 0.22){ sonicRelease(); }                                                     // soltou depois de segurar: dispara
+    else { S.chargeT -= dt; if(S.chargeT <= 0) sonicRelease(); }                                       // só toques rápidos: dispara quando para de tocar
+  }
   if(S.dash){
     const D = S.dash; D.t -= dt;
     if(D.kind === 'homing'){
@@ -19057,11 +19082,21 @@ function sonicMove(dt, moveF, strafe, mag){
         D.vx = tx / tl * 17; D.vy = ty / tl * 17; if(socJump.v < 0) socJump.v = 0;
       }
     }
+    if(S.dash && D.kind === 'spin'){
+      // curva suave: o spin dash acompanha o analógico (em vez de só em linha reta) e perde velocidade na reta final
+      if(il > 0.15) D.dir += Math.max(-1, Math.min(1, sonicAngDiff(Math.atan2(iy, ix), D.dir) / 0.25)) * 2.6 * dt;
+      const kk = Math.max(0, Math.min(1, D.t / (D.t0 * 0.45))), sp2 = D.sp * (0.55 + 0.45 * kk);
+      D.vx = Math.cos(D.dir) * sp2; D.vy = Math.sin(D.dir) * sp2;
+    }
     if(S.dash){ S.vx = D.vx; S.vy = D.vy; if(D.kind === 'air' && socJump.v < 0.2) socJump.v = Math.max(socJump.v, 0.2); }
-    if(S.dash && D.t <= 0){ S.vx *= 0.55; S.vy *= 0.55; S.dash = null; if(!sonicAir() && S.chargeT <= 0) S.ball = false; }
+    if(S.dash && D.t <= 0){
+      S.dash = null;
+      if(D.kind === 'spin' && !sonicAir()){ S.rolling = true; S.run = Math.max(S.run, 0.6); S.ball = true; }   // depois do dash continua ROLANDO e vai freando aos poucos
+      else { S.vx *= 0.55; S.vy *= 0.55; if(!sonicAir() && S.chargeT <= 0) S.ball = false; }
+    }
   } else {
     const tx = il > 0.05 ? ix / il * want : 0, ty = il > 0.05 ? iy / il * want : 0;
-    const acc = (air ? 14 : (il > 0.05 ? 26 : 16)) * dt;
+    const acc = (air ? 14 : (S.rolling ? 6.5 : (il > 0.05 ? 26 : 16))) * dt;
     S.vx = sonicApproach(S.vx, tx, acc); S.vy = sonicApproach(S.vy, ty, acc);
   }
   if(countdownActive){ S.vx = S.vy = 0; }
@@ -19081,13 +19116,14 @@ function sonicMove(dt, moveF, strafe, mag){
   if(!S.dash && !S.boosting && S.ball && sonicAir()) sonicContact();
   const spd = Math.hypot(S.vx, S.vy);
   player.moving = spd > 0.5;
+  if(S.rolling && (spd < 5.2 || S.chargeT > 0 || sonicAir() || S.dash)){ S.rolling = false; if(!sonicAir() && !S.dash && S.chargeT <= 0) S.ball = false; }
   // direção do corpo e fase da corrida
   if(S.chargeT > 0) S.hd += sonicAngDiff(ang, S.hd) * Math.min(1, dt * 12);
   else if(spd > 0.6) S.hd += sonicAngDiff(Math.atan2(S.vy, S.vx), S.hd) * Math.min(1, dt * 14);
   S.ph += dt * (5 + spd * 1.7);
-  S.spin += dt * (S.chargeT > 0 ? 30 : (S.dash ? 22 : 14 + spd));
+  S.spin += dt * (S.chargeT > 0 ? 16 + 34 * S.charge : (S.dash || S.rolling ? 22 + spd : 14 + spd));
   S.shake = Math.max(0, S.shake - dt);
-  S.camD += ((S.boosting ? 2.3 : 1.7 + Math.min(0.35, spd * 0.028)) - S.camD) * Math.min(1, dt * 5);
+  S.camD += (((S.boosting || (S.dash && S.dash.kind === 'spin')) ? 2.3 : 1.7 + Math.min(0.35, spd * 0.028)) - S.camD) * Math.min(1, dt * 5);
 }
 
 // distância e altura da câmera em 3ª pessoa (Sonic e Mario): se há parede atrás, aproxima na hora (não atravessa);
@@ -19120,19 +19156,21 @@ function sonicCast(){
 
 // ---------- desenho do Sonic (sprite 3D animado, no mesmo canvas de baixa resolução do jogo) ----------
 function sonicPose(){
-  const S = SN, spd = Math.hypot(S.vx, S.vy), air = sonicAir();
+  const S = SN, spd = Math.hypot(S.vx, S.vy), air = sonicAir(), swim = WATER.state === 2 && !air;
   let st = 'idle';
   if(S.chargeT > 0) st = 'charge';
   else if(S.dash && S.dash.kind === 'slide') st = 'slide';
   else if(S.stomping) st = 'stomp';
   else if(S.dash) st = 'ball';
   else if(air) st = S.ball ? 'ball' : 'fall';
+  else if(S.rolling) st = 'ball';
+  else if(swim) st = spd > 0.8 ? 'swim' : 'tread';
   else if(S.landT > 0 && spd < 3) st = 'land';
   else if(spd > 0.5) st = S.boosting ? 'boost' : 'run';
   if(st === 'idle'){ if(S.idleAt < 0) S.idleAt = S.t; } else S.idleAt = -1;
   const rel = sonicAngDiff(S.hd, player.angle);
   S.rel += sonicAngDiff(rel, S.rel) * 0.5;
-  return { st: st, spd: spd, idleT: S.idleAt < 0 ? 0 : S.t - S.idleAt, t: S.t, spin: (st === 'ball' || st === 'stomp') ? S.spin : 0, yaw: -S.rel, yOff: 0 };
+  return { st: st, spd: spd, air: air, charge: S.charge, idleT: S.idleAt < 0 ? 0 : S.t - S.idleAt, t: S.t, spin: (st === 'ball' || st === 'stomp' || st === 'charge') ? S.spin : 0, yaw: -S.rel, yOff: 0, pitch: st === 'swim' ? 1.15 : 0 };
 }
 function sonicEnsureGfx(){
   if(SN.gfxAsked) return; SN.gfxAsked = true;
@@ -19149,21 +19187,28 @@ function drawSonicSprite(sx, horizon, size, dist, zShift){
   const cxm = sx, cym = footY - Sq * 0.4;
   drawGroundShadow(sx, footY, Sq * 0.16, 1);
   ctx.save();
-  // brilho da bola (giro / spin dash / homing)
+  // aura da bola (giro / spin dash / homing): mais forte e amarelada conforme a carga do spin dash
   if(pose.st === 'ball' || pose.st === 'charge'){
-    const g = ctx.createRadialGradient(cxm, cym, Sq * 0.03, cxm, cym, Sq * 0.3);
-    g.addColorStop(0, 'rgba(190,225,255,0.55)'); g.addColorStop(1, 'rgba(40,90,255,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cxm, cym, Sq * 0.3, 0, 7); ctx.fill();
+    const cg = pose.st === 'charge' ? pose.charge : 0, R0 = Sq * (0.3 + cg * 0.12);
+    const g = ctx.createRadialGradient(cxm, cym, Sq * 0.03, cxm, cym, R0);
+    g.addColorStop(0, cg > 0.6 ? 'rgba(255,240,170,0.6)' : 'rgba(190,225,255,0.55)'); g.addColorStop(1, 'rgba(40,90,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cxm, cym, R0, 0, 7); ctx.fill();
   }
-  if(pose.st === 'charge'){   // poeira do spin dash
+  if(pose.st === 'charge'){   // poeira, anel de carga e flash do "rev"
+    const cg = pose.charge;
     ctx.fillStyle = 'rgba(210,190,150,0.6)';
-    for(let i = 0; i < 5; i++){ const a = Math.random() * 6.28, r = Sq * (0.12 + Math.random() * 0.12); ctx.fillRect(sx + Math.cos(a) * r * 1.4 - 1, footY - Math.abs(Math.sin(a)) * r * 0.6 - 1, 2, 2); }
+    for(let i = 0, nn = 4 + Math.round(cg * 8); i < nn; i++){ const a = Math.random() * 6.28, r = Sq * (0.12 + Math.random() * 0.16 + cg * 0.08); ctx.fillRect(Math.round(sx + Math.cos(a) * r * 1.4) - 1, Math.round(footY - Math.abs(Math.sin(a)) * r * 0.7) - 1, 2, 2); }
+    ctx.strokeStyle = 'rgba(255,' + Math.round(220 - cg * 90) + ',90,' + (0.25 + 0.5 * cg).toFixed(2) + ')'; ctx.lineWidth = 1;
+    const ph = (S.t * (2 + cg * 4)) % 1;
+    ctx.beginPath(); ctx.ellipse(sx, footY - Sq * 0.02, Sq * (0.3 - ph * 0.22), Sq * (0.09 - ph * 0.06), 0, 0, 7); ctx.stroke();
+    if(S.rev > 0){ ctx.fillStyle = 'rgba(255,255,255,' + (S.rev / 0.18 * 0.35).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(cxm, cym, Sq * 0.22, 0, 7); ctx.fill(); }
   }
+  if(pose.st === 'swim' || pose.st === 'tread') charRipples(sx, footY - Sq * 0.2, Sq, S.t, pose.spd > 0.8 ? 1 : 0);
   const r = gfx ? gfx.render('sonic', Qc, pose) : null;
   if(r){
-    const dx = Math.round(sx - Qc / 2), dy = Math.round(footY - r.feet * Qc);
+    const jit = pose.st === 'charge' ? Math.round((Math.random() - 0.5) * (1 + pose.charge * 3)) : 0, dx = Math.round(sx - Qc / 2) + jit, dy = Math.round(footY - r.feet * Qc);
     ctx.imageSmoothingEnabled = false;
-    if(S.boosting || (S.dash && S.dash.kind !== 'slide')){   // rastro (imagens fantasma) + rajadas de velocidade
+    if(S.boosting || (S.dash && S.dash.kind !== 'slide') || (S.rolling && pose.spd > 8)){   // rastro (imagens fantasma) + rajadas de velocidade
       ctx.globalAlpha = 0.28; const k = 1.16; ctx.drawImage(r.canvas, 0, 0, Qc, Qc, Math.round(sx - Qc * k / 2), Math.round(footY - r.feet * Qc * k - Qc * 0.03), Math.round(Qc * k), Math.round(Qc * k));
       ctx.globalAlpha = 0.14; const k2 = 1.34; ctx.drawImage(r.canvas, 0, 0, Qc, Qc, Math.round(sx - Qc * k2 / 2), Math.round(footY - r.feet * Qc * k2 - Qc * 0.06), Math.round(Qc * k2), Math.round(Qc * k2));
       ctx.globalAlpha = 1;
@@ -19186,12 +19231,33 @@ function drawSonicSprite(sx, horizon, size, dist, zShift){
 }
 
 // ---------- HUD (barra de boost) e classe do corpo ----------
+// ondinhas na água (nado do Sonic e do Mario)
+function charRipples(sx, y, Sq, t, mv){
+  ctx.save(); ctx.lineWidth = 1;
+  for(let i = 0; i < 3; i++){
+    const k = (t * (0.6 + mv * 0.5) + i / 3) % 1;
+    ctx.strokeStyle = 'rgba(210,240,255,' + ((1 - k) * 0.55).toFixed(2) + ')';
+    ctx.beginPath(); ctx.ellipse(sx, y, Sq * (0.12 + k * 0.3), Sq * (0.035 + k * 0.09), 0, 0, 7); ctx.stroke();
+  }
+  ctx.restore();
+}
+// Abrir/fechar o menu: solta tudo que poderia ficar "preso" (ground pound, pulo longo, spin dash, boost, botões segurados)
+var _charMenuWas = false;
+function charMenuEdge(open){
+  touchReloadHeld = false; gpReloadHeld = false;
+  const S = SN, M = MR;
+  S.dash = null; S.charge = 0; S.chargeT = 0; S.heldFor = 0; S.rolling = false; S.stomping = false; S.boosting = false; S.landT = 0;
+  if(!sonicAir()) S.ball = false;
+  try{ CHARSND.stop('sonic', 'boost'); }catch(e){}
+  M.gp = 0; M.gpT = 0; M.gpLand = 0; M.long = null; M.spinT = 0; M.hover = 0; M.throwT = 0; M.landT = 0; M.puff = 0;
+  if(!open){ S.run = Math.max(S.run, 0.35); M.run = Math.max(M.run, 0.35); }   // ao voltar do menu não recomeça "andando devagar"
+}
 function sonicSync(){
   const on = sonicOn();
   if(on !== SN.on){
     SN.on = on; document.body.classList.toggle('sonic-mode', on);
     if(on){
-      SN.vx = SN.vy = 0; SN.run = 0; SN.dash = null; SN.charge = SN.chargeT = 0; SN.boost = 100; SN.boostLock = false; SN.hd = player.angle; SN.rel = 0; SN.stomping = false; SN.ball = false;
+      SN.vx = SN.vy = 0; SN.run = 0; SN.dash = null; SN.charge = SN.chargeT = 0; SN.heldFor = 0; SN.rolling = false; SN.boost = 100; SN.boostLock = false; SN.hd = player.angle; SN.rel = 0; SN.stomping = false; SN.ball = false;
       sonicEnsureGfx();
       flashMsg(LT('MODO SONIC · PULO 2x = HOMING · TIRO = BOOST · R = SPIN DASH · F = STOMP', 'SONIC MODE · JUMP 2x = HOMING · FIRE = BOOST · R = SPIN DASH · F = STOMP'));
     } else { SN.spr = null; if(SN.boosting) CHARSND.stop('sonic', 'boost'); SN.boosting = false; }
@@ -19205,13 +19271,15 @@ function sonicSync(){
       'body.sonic-mode #sonicHud{display:block}' +
       '#sonicHud .snb{height:9px;margin-top:3px;border:2px solid #0b2a6b;background:rgba(0,0,30,.55);transform:skewX(-18deg);overflow:hidden}' +
       '#sonicHud .snb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#1c6bff,#7fe4ff 60%,#fff6a0);transition:none}' +
-      '#sonicHud.lock .snb i{background:#d34}';
+      '#sonicHud.lock .snb i{background:#d34}' +
+      '#sonicHud.chg .snb i{background:linear-gradient(90deg,#ff8a1c,#ffd23a 65%,#fff6a0)}';
     document.head.appendChild(st);
     const hud = document.createElement('div'); hud.id = 'sonicHud'; hud.innerHTML = '<span id="sonicHudT">BOOST</span><div class="snb"><i id="sonicHudB"></i></div>';
     (document.getElementById('game') || document.body).appendChild(hud);
   }
   if(on){
-    const q = Math.round(SN.boost); if(q !== SN.hudB){ SN.hudB = q; const b = document.getElementById('sonicHudB'); if(b) b.style.width = q + '%'; const h = document.getElementById('sonicHud'); if(h) h.classList.toggle('lock', SN.boostLock); }
+    const chg = SN.chargeT > 0, q = Math.round(chg ? SN.charge * 100 : SN.boost), hk = q + (chg ? 1000 : 0);
+    if(hk !== SN.hudB){ SN.hudB = hk; const b = document.getElementById('sonicHudB'); if(b) b.style.width = q + '%'; const h = document.getElementById('sonicHud'); if(h){ h.classList.toggle('lock', SN.boostLock && !chg); h.classList.toggle('chg', chg); } const tt = document.getElementById('sonicHudT'); if(tt) tt.textContent = chg ? 'SPIN DASH' : 'BOOST'; }
   }
 }
 
@@ -19263,8 +19331,11 @@ function marioSfx(kind){
 function marioJump(){
   const M = MR; if(!sonicCanAct() || M.gp) return;
   if(sonicAir()) return;
+  if(M.gpLand > 0){   // PULO DO GROUND POUND: pular logo depois de bater no chão sai bem mais alto
+    M.gpLand = 0; M.jn = 1; M.jkind = 1; M.long = null; M.jt = 0; socJump.v = 6.4; marioSfx('jump3'); SFX.footstep(); return;
+  }
   const moving = Math.hypot(M.vx, M.vy) > 2.0;
-  const n = (M.t - M.lastLand < 0.32 && moving) ? (M.jn >= 3 ? 1 : M.jn + 1) : 1;   // pulo 1-2-3: aterrissar e pular logo em seguida, andando
+  const n = (M.t - M.lastLand < 0.36 && moving) ? (M.jn >= 3 ? 1 : M.jn + 1) : 1;   // pulo 1-2-3: aterrissar e pular logo em seguida, andando
   M.jn = n; M.jkind = n; M.long = null; M.jt = 0;
   socJump.v = [0, 3.9, 4.5, 5.7][n];
   marioSfx(n === 3 ? 'jump3' : (n === 2 ? 'jump2' : 'jump'));
@@ -19274,15 +19345,18 @@ function marioKick(){
   const M = MR; if(!sonicCanAct()) return;
   if(sonicAir()){   // ground pound: gira no ar e despenca
     if(M.gp || M.long) return;
-    M.gp = 1; M.gpT = 0.34; M.vx *= 0.2; M.vy *= 0.2; M.spinT = 0; M.jkind = 5; socJump.v = 1.4; marioSfx('gp'); return;
+    M.gp = 1; M.gpT = 0.34; M.vx *= 0.2; M.vy *= 0.2; M.spinT = 0; M.jkind = 5; socJump.v = 1.4; if(CHAR_POUND_SND === 'start') marioSfx('gp'); return;
   }
   if(M.long || M.spinT > 0) return;
   const dx = M.il > 0.1 ? M.ix / M.il : Math.cos(M.hd), dy = M.il > 0.1 ? M.iy / M.il : Math.sin(M.hd);   // pulo longo (chute no chão)
-  M.long = { vx: dx * 8.6, vy: dy * 8.6 }; M.hd = Math.atan2(dy, dx); M.jkind = 4; M.jt = 0; socJump.v = 2.55; marioSfx('long');
+  const lsp = 7.6 + 2.4 * M.run;   // pulo longo: quanto mais embalado, mais longe
+  M.long = { vx: dx * lsp, vy: dy * lsp }; M.hd = Math.atan2(dy, dx); M.jkind = 4; M.jt = 0; socJump.v = 2.55; marioSfx('long');
 }
 function marioSpinTap(){
   const M = MR; if(!sonicCanAct() || M.gp || M.spinT > 0 || M.long) return;
-  M.spinT = 0.62; M.spinTick = 0; M.hover = sonicAir() ? 0.62 : 0; marioSfx('spin');
+  const air = sonicAir();
+  M.spinT = air ? 0.62 : 0.55; M.spinTick = 0; M.hover = air ? 0.62 : 0; marioSfx('spin');
+  if(!air && M.il > 0.1){ M.vx = M.ix / M.il * 5.4; M.vy = M.iy / M.il * 5.4; }   // giro no chão: dá um pequeno avanço na direção do analógico
 }
 function marioFire(){
   const M = MR; if(!sonicCanAct() || M.gp) return;
@@ -19330,7 +19404,7 @@ function marioSpinHit(){
 function marioLand(){
   const M = MR;
   if(M.gp === 2){
-    M.gp = 0; M.shake = 0.35; M.gpLand = 0.42; M.vx = M.vy = 0; marioSfx('boom');
+    M.gp = 0; M.shake = 0.35; M.gpLand = 0.42; M.vx = M.vy = 0; if(CHAR_POUND_SND === 'land') marioSfx('boom');
     sonicTargets(en => { if(Math.hypot(en.x - player.x, en.y - player.y) <= 2.0){ en._snT = performance.now(); sonicHit(en, 95); } });
   } else if(M.gp === 1){ M.gp = 0; }
   M.long = null; M.hover = 0;
@@ -19345,8 +19419,9 @@ function marioMove(dt, moveF, strafe, mag){
   if(!countdownActive && mag > 0.05){ const k = Math.min(1, mag) / Math.max(1, mag); ix = (dx * moveF + px * strafe) * k; iy = (dy * moveF + py * strafe) * k; il = Math.hypot(ix, iy); }
   const air = sonicAir();
   if(air){ M.wasAir = true; M.jt += dt; } else if(M.wasAir){ M.wasAir = false; marioLand(); }
+  if(!air && !M.wasAir){ if(M.gp){ M.gp = 0; M.gpT = 0; } if(M.long) M.long = null; }   // segurança: nunca fica preso em ground pound / pulo longo no chão
   if(M.landT > 0){ M.landT -= dt; M.landK += dt; }
-  if(M.gpLand > 0) M.gpLand -= dt;
+  if(M.gpLand > 0){ M.gpLand -= dt; if(M.gpLand < 0) M.gpLand = 0; }   // (antes ficava negativo e travava a corrida)
   if(M.puff > 0) M.puff -= dt;
   // bola de fogo (tiro): toca para lançar; segurando, lança em sequência. A barra recarrega sozinha.
   M.fireCd = Math.max(0, M.fireCd - dt); M.throwT = Math.max(0, M.throwT - dt);
@@ -19354,12 +19429,16 @@ function marioMove(dt, moveF, strafe, mag){
   else { M.fireIdle += dt; }
   if(M.fireIdle > 0.45) M.fire = Math.min(100, M.fire + 34 * dt);
   M.ix = ix; M.iy = iy; M.il = il;
-  if(!air && !M.long && !M.gpLand) M.run = Math.max(0, Math.min(1, M.run + (il > 0.1 ? dt / 1.1 : -dt / 0.35)));
-  let want = (3.0 + 2.7 * M.run) * debugOptions.speed;
+  if(!air && !M.long && M.gpLand <= 0) M.run = Math.max(0, Math.min(1, M.run + (il > 0.1 ? dt / 1.1 : -dt / 0.35)));
+  let want = (3.0 + 2.7 * M.run) * debugOptions.speed * waterSpeedMul();
   if(M.spinT > 0) want *= 0.85;
   if(M.gpLand > 0 || M.gp) want = 0;
   if(M.landT > 0.1 && M.jn >= 3) want *= 0.5;
   if(M.long){
+    if(il > 0.15){   // pulo longo: dá para curvar um pouco no ar
+      const L = M.long, cur = Math.atan2(L.vy, L.vx), s0 = Math.hypot(L.vx, L.vy), na = cur + Math.max(-1, Math.min(1, sonicAngDiff(Math.atan2(iy, ix), cur) / 0.3)) * 1.3 * dt;
+      L.vx = Math.cos(na) * s0; L.vy = Math.sin(na) * s0;
+    }
     M.vx = M.long.vx; M.vy = M.long.vy;
   } else {
     const tx = il > 0.05 ? ix / il * want : 0, ty = il > 0.05 ? iy / il * want : 0;
@@ -19370,7 +19449,7 @@ function marioMove(dt, moveF, strafe, mag){
   if(M.gp === 1){
     M.gpT -= dt; if(socJump.v < 0) socJump.v = 0; else socJump.v *= 0.9;
     M.vx = M.vy = 0;
-    if(M.gpT <= 0){ M.gp = 2; socJump.v = -11.5; marioSfx('boom'); }
+    if(M.gpT <= 0){ M.gp = 2; socJump.v = -11.5; }   // (o som do impacto toca só ao bater no chão)
   } else if(M.gp === 2){ M.vx = M.vy = 0; if(socJump.v > -8) socJump.v = -11.5; }
   // giro: bate em volta e, no ar, planeia um pouco
   if(M.spinT > 0){
@@ -19437,24 +19516,25 @@ function marioCast(){
 
 // ---------- desenho ----------
 function marioPose(){
-  const M = MR, spd = Math.hypot(M.vx, M.vy), air = sonicAir();
+  const M = MR, spd = Math.hypot(M.vx, M.vy), air = sonicAir(), swim = WATER.state === 2 && !air;
   let st = 'idle', gp = 0;
   if(M.gp){ st = 'gp'; gp = M.gp === 2 ? 1 : 0; }
   else if(M.gpLand > 0) st = 'gpland';
   else if(M.throwT > 0) st = 'throw';
   else if(M.long) st = 'longjump';
-  else if(M.spinT > 0) st = 'spin';
+  else if(M.spinT > 0) st = air ? 'spin' : 'spinG';   // giro no chão tem pose própria (o de pulo parecia girar no ar)
   else if(air){
     if(M.jkind === 3 && M.jt < 1.1) st = 'flip';
     else if(socJump.v < -1.0) st = 'fall';
     else st = M.jkind === 2 ? 'jump2' : 'jump';
   }
+  else if(swim) st = spd > 0.8 ? 'swim' : 'tread';
   else if(M.landT > 0 && spd < 3) st = 'land';
   else if(spd > 0.5) st = spd > 7 ? 'dash' : 'run';
   if(st === 'idle'){ if(M.idleAt < 0) M.idleAt = M.t; } else M.idleAt = -1;
   const rel = sonicAngDiff(M.hd, player.angle);
   M.rel += sonicAngDiff(rel, M.rel) * 0.5;
-  return { st: st, spd: spd, idleT: M.idleAt < 0 ? 0 : M.t - M.idleAt, t: M.t, gp: gp, yaw: -M.rel, yawSpin: st === 'spin' ? M.yawSpin : 0, yOff: 0 };
+  return { st: st, spd: spd, sp: Math.min(1, spd / 6), k: 0.42 - Math.max(0, M.gpLand), air: air, idleT: M.idleAt < 0 ? 0 : M.t - M.idleAt, t: M.t, gp: gp, yaw: -M.rel, yawSpin: (st === 'spin' || st === 'spinG') ? M.yawSpin : 0, yOff: 0, pitch: st === 'swim' ? 1.15 : 0 };
 }
 function marioEnsureGfx(){
   if(MR.gfxAsked) return; MR.gfxAsked = true;
@@ -19483,10 +19563,17 @@ function drawMarioSprite(sx, horizon, size, dist, zShift){
   const cym = footY - Sq * 0.4;
   drawGroundShadow(sx, footY, Sq * 0.17, 1);
   ctx.save();
-  if(pose.st === 'spin'){   // arcos brancos do giro
+  if(pose.st === 'spin'){   // arcos brancos do giro (no ar)
     ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2;
     for(let i = 0; i < 2; i++){ const a0 = M.yawSpin * 1.3 + i * 3.14; ctx.beginPath(); ctx.ellipse(sx, cym, Sq * 0.3, Sq * 0.09, 0, a0, a0 + 2.3); ctx.stroke(); }
   }
+  if(pose.st === 'spinG'){   // giro no chão: arco na altura do peito + anel de poeira no piso
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
+    for(let i = 0; i < 2; i++){ const a0 = M.yawSpin * 1.3 + i * 3.14; ctx.beginPath(); ctx.ellipse(sx, cym - Sq * 0.05, Sq * 0.34, Sq * 0.1, 0, a0, a0 + 2.1); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(225,215,190,0.45)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(sx, footY, Sq * 0.3, Sq * 0.08, 0, 0, 7); ctx.stroke();
+  }
+  if(pose.st === 'swim' || pose.st === 'tread') charRipples(sx, footY - Sq * 0.2, Sq, M.t, pose.spd > 0.8 ? 1 : 0);
   if(pose.st === 'gp'){   // estrelinhas do ground pound
     ctx.fillStyle = pose.gp ? 'rgba(255,230,120,0.8)' : 'rgba(255,255,255,0.8)';
     for(let i = 0; i < 5; i++){ const a = Math.random() * 6.28, r = Sq * (0.18 + Math.random() * 0.14); ctx.fillRect(Math.round(sx + Math.cos(a) * r) - 1, Math.round(cym + Math.sin(a) * r * 1.2) - 1, 2, 2); }
@@ -19522,7 +19609,7 @@ function marioSync(){
   if(on !== MR.on){
     MR.on = on; document.body.classList.toggle('mario-mode', on);
     if(on){
-      MR.vx = MR.vy = 0; MR.run = 0; MR.long = null; MR.gp = 0; MR.gpT = 0; MR.gpLand = 0; MR.spinT = 0; MR.fire = 100; MR.fb = []; MR.hd = player.angle; MR.rel = 0; MR.jn = 0; MR.landT = 0; MR.throwT = 0;
+      MR.vx = MR.vy = 0; MR.run = 0; MR.long = null; MR.gp = 0; MR.gpT = 0; MR.gpLand = 0; MR.spinT = 0; MR.hover = 0; MR.fire = 100; MR.fb = []; MR.hd = player.angle; MR.rel = 0; MR.jn = 0; MR.landT = 0; MR.throwT = 0;
       marioEnsureGfx();
       flashMsg(LT('MODO MARIO · PULO 1-2-3 · TIRO = BOLA DE FOGO · R = GIRO · F = PULO LONGO / GROUND POUND', 'MARIO MODE · JUMP 1-2-3 · FIRE = FIREBALL · R = SPIN · F = LONG JUMP / GROUND POUND'));
     } else { MR.spr = null; MR.fb = []; }
@@ -19578,6 +19665,7 @@ function gameStep(now){
   pollGamepad();
 
   const menuOpen = settingsModal.style.display === 'flex';
+  if(menuOpen !== _charMenuWas){ _charMenuWas = menuOpen; try{ charMenuEdge(menuOpen); }catch(e){} }   // Sonic/Mario: não deixa estado preso ao abrir/fechar o menu
 
   // jogo parado (menu, fim de jogo, jogador morto): não deixa o movimento do mouse/toque acumular
   if(!(started && !gameOver && !menuOpen) || dmPlayerDead){ mouseDX = 0; lookDX = 0; mouseDY = 0; lookDY = 0; }
@@ -34795,9 +34883,14 @@ CTRL.sonic = function(P){
     case 'run': r = speedClip(spd, [[2.6, 'walk', 2.6], [4.2, 'jog', 4.0], [5.6, 'run', 5.4], [99, 'sprint', 7.0]]); return { id: 'run' + r.clip, clip: r.clip, loop: true, rate: r.rate, fade: 0.14 };
     case 'boost': return { id: 'boost', clip: 'boost_loop', loop: true, fade: 0.1 };
     case 'fall': return { id: 'fall', clip: 'falling', loop: true, fade: 0.12 };
-    case 'ball': return { id: 'ball', clip: 'falling_as_ball_standing', loop: true, fade: 0.06 };
-    case 'charge': return { id: 'charge', clip: 'crouching_01', loop: true, fade: 0.06 };
-    case 'stomp': return { id: 'stomp', clip: 'falling_as_ball_sprinting', loop: true, fade: 0.05 };
+    // BOLA: usa a malha 'ball' do próprio modelo (a esfera do Sonic) em vez de girar o corpo inteiro
+    case 'ball':
+      if (P.air) return { id: 'ballair', clip: 'falling_as_ball_standing', loop: true, fade: 0.06, ball: true };
+      r = speedClip(spd, [[8, 'ball_run', 6.0], [99, 'ball_sprint', 11.0]]); return { id: 'ballg' + r.clip, clip: r.clip, loop: true, rate: r.rate, fade: 0.06, ball: true };
+    case 'charge': return { id: 'charge', clip: 'ball_idle_breathe', loop: true, fade: 0.05, rate: 1 + 1.5 * (P.charge || 0), ball: true };   // spin dash carregando: bola girando parada
+    case 'stomp': return { id: 'stomp', clip: 'falling_as_ball_sprinting', loop: true, fade: 0.05, ball: true };
+    case 'swim': return { id: 'swim', clip: 'jog', loop: true, rate: 0.85, fade: 0.15 };      // nado: corpo deitado (pitch) com a passada do 'jog' como pernada/braçada
+    case 'tread': return { id: 'tread', clip: 'falling', loop: true, rate: 0.45, fade: 0.2 };   // parado na água funda: boiando
     case 'slide': return { id: 'slide', clip: 'braking_drift_l_loop', loop: true, fade: 0.08 };
     case 'land': return { id: 'land', clip: 'land_from_fall_standing', loop: false, fade: 0.05, rate: 1.3 };
   }
@@ -34818,7 +34911,10 @@ CTRL.mario = function(P){
     case 'longjump': return { id: 'longjump', clip: 'DiveInWater', loop: false, fade: 0.06, rate: 1.6 };
     case 'gp': return P.gp ? { id: 'gp2', clip: 'Fall', loop: true, fade: 0.05 } : { id: 'gp1', clip: 'Jump3', loop: false, fade: 0.04, rate: 2.6 };
     case 'gpland': return { id: 'gpland', clip: 'Land', loop: false, fade: 0.04, rate: 1.4 };
-    case 'spin': return { id: 'spin', clip: 'Jump2', loop: false, fade: 0.05, rate: 2.0 };
+    case 'spin': return { id: 'spin', clip: 'Jump2', loop: false, fade: 0.05, rate: 2.0 };              // giro no ar
+    case 'spinG': return { id: 'spinG', clip: 'Punch', loop: false, fade: 0.05, rate: 1.25 };            // giro no chão: pose de pé com braço aberto (antes usava a pose de pulo)
+    case 'swim': return { id: 'swim', clip: 'Run', loop: true, rate: 0.75, fade: 0.15 };                  // nado: corpo deitado (pitch) com a corrida como pernada/braçada
+    case 'tread': return { id: 'tread', clip: 'Fall', loop: true, rate: 0.5, fade: 0.2 };                 // parado na água funda: boiando
   }
   return { id: 'idle', clip: 'Wait', loop: true };
 };
@@ -34946,7 +35042,7 @@ function render(key, px, P){
   }
   if (an.fade > 0) { an.fade -= dt / an.fadeDur; if (an.fade <= 0) { an.fade = 0; an.prev = null; } }
   if (P.clipT != null && an.clip) an.t = P.clipT % (an.clip.dur || 1);
-  var ball = !!ctl.ball;
+  var ball = !!ctl.ball && C.prims.some(function(Pm){ return Pm.group === 'ball'; });   // sem malha de bola no modelo: segue com o corpo normal
   setPose(C, an.clip, an.t, an.prev, an.pt, an.fade);
   // piscar: o clipe 'Blink' do modelo (só pálpebras) é tocado por cima de qualquer animação, a cada 2-5 s (às vezes piscada dupla)
   // (Sonic: sem clipe próprio, a piscada vem da pose de repouso — ver blinkRest)
@@ -34977,7 +35073,8 @@ function render(key, px, P){
   var yaw = (P.yaw || 0) + (P.yawSpin || 0) + (def.yaw0 || 0) + C.cyaw;
   var S = f.s * (P.scale || 1);
   var cyc = def.H * 0.45 * (P.scale || 1), spinM = P.spin ? mul(tr(0, cyc, 0), mul(rx(P.spin), tr(0, -cyc, 0))) : ident();
-  var model = mul(tr(0, yo, 0), mul(ry(yaw), mul(spinM, mul(sc(S), mul(tr(-f.ox, -f.oy, -f.oz), C.fix)))));
+  var pitchM = P.pitch ? mul(tr(0, cyc, 0), mul(rx(P.pitch), tr(0, -cyc, 0))) : ident();   // inclina o corpo para a frente (nado)
+  var model = mul(tr(0, yo, 0), mul(ry(yaw), mul(pitchM, mul(spinM, mul(sc(S), mul(tr(-f.ox, -f.oy, -f.oz), C.fix))))));
   var cam = def.cam, vp = mul(persp(cam.fov, 1, .3, 20), lookAt(cam.eye, cam.at, [0, 1, 0]));
   gl.uniformMatrix4fv(U.VP, false, vp); gl.uniformMatrix4fv(U.M, false, model);
   var tint = P.tint || [0, 0, 0, 0]; gl.uniform4f(U.tint, tint[0], tint[1], tint[2], tint[3]);
