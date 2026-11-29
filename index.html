@@ -1991,8 +1991,7 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
         <button type="button" class="seg-btn" data-val="waves"><img class="mode-icon" src="https://i.postimg.cc/7ZX3JmJY/IconZombie.png" alt=""><span>ZOMBIE SURVIVAL</span></button>
         <button type="button" class="seg-btn" data-val="fnaf"><img class="mode-icon" src="https://i.postimg.cc/pr3xrSgt/Fnaf-Doom-Icon.png" alt=""><span>FNAF DOOM</span></button>
         <button type="button" class="seg-btn" data-val="soccer"><img class="mode-icon" src="https://i.postimg.cc/CxBDz74H/Icon-Soccermode.png" alt=""><span>FUTEBOL</span></button>
-        <button type="button" class="seg-btn" data-val="parkour"><img class="mode-icon" src="https://i.postimg.cc/2yzdsnvN/Icon-Parkourmode.png" alt=""><span>PARKOUR / SURF</span></button>
-        <button type="button" class="seg-btn" data-val="deathrace"><img class="mode-icon" src="data:image/svg+xml;utf8,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'&gt;&lt;path fill='white' fill-rule='evenodd' d='M32 5C18 5 9 15 9 28c0 8 4 14 10 17v10h8v-6h4v6h8v-6h0v6h8V45c6-3 10-9 10-17C57 15 46 5 32 5zM22 24a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zm20 0a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z'/&gt;&lt;/svg&gt;" alt=""><span>DEATH RACE</span></button>
+        <button type="button" class="seg-btn" data-val="parkour"><img class="mode-icon" src="https://i.postimg.cc/2yzdsnvN/Icon-Parkourmode.png" alt=""><span>PARKOUR / DEATH RACE</span></button>
       </div>
       <select id="gameModeSelect" style="display:none">
         <option value="deathmatch" selected>DEATHMATCH</option>
@@ -2003,8 +2002,7 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
         <option value="waves">ZOMBIE SURVIVAL</option>
         <option value="fnaf">FNAF DOOM</option>
         <option value="soccer">FUTEBOL</option>
-        <option value="parkour">PARKOUR / SURF</option>
-        <option value="deathrace">DEATH RACE</option>
+        <option value="parkour">PARKOUR / DEATH RACE</option>
       </select>
     </div>
     <div id="gunOptions" style="display:none">
@@ -2177,6 +2175,8 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
         <option value="86">TORRE_PARKOUR</option>
         <option value="87">ARENA_DA_MORTE</option>
         <option value="88">PONTES_DA_MORTE</option>
+        <option value="89">SURF_VELOCIDADE</option>
+        <option value="90">ILHAS_NO_CEU</option>
       </select>
     </div>
 
@@ -2762,8 +2762,7 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
             <option value="hostage">HOSTAGE RESCUE</option>
             <option value="fnaf">FNAF DOOM</option>
             <option value="soccer">FUTEBOL</option>
-            <option value="parkour">PARKOUR / SURF</option>
-            <option value="deathrace">DEATH RACE</option>
+            <option value="parkour">PARKOUR / DEATH RACE</option>
           </select>
           <label class="checkbox-label"><input type="checkbox" id="dbgMapBots"><span data-i18n="dbgMapBots">Com bots / inimigos (desmarcado = sem bots)</span></label>
           <button type="button" id="dbgGoMapBtn" class="btn btn-secondary" style="width:100%;margin-top:6px;border-color:#39ff14;color:#39ff14;" data-i18n="dbgGoMap">ENTRAR NO MAPA SELECIONADO</button>
@@ -5352,11 +5351,13 @@ const I18N = {
     lvl81: "CS_MONASTERY_DM", lvl81Desc: "Estilo Counter-Strike: Mosteiro no platô com quatro rampas (uma em escada), telhados e lago. T ao sul, CT ao norte. (Deathmatch / CTF)",
     lvl82: "CS_DOWNHILL", lvl82Desc: "Estilo Counter-Strike: Montanha estreita e bem comprida, em 5 patamares ligados por rampas em zigue-zague. T no topo, CT na base. Dá para pular os penhascos e descer rápido (dano leve), mas para subir só pelas rampas. (Deathmatch / CTF)",
     lvl83: "CS_POOL_DAY", lvl83Desc: "Estilo Counter-Strike: Piscinão interno minúsculo, inspirado em Pool Day. Lado vermelho (T) a oeste, azul (CT) a leste e uma piscina grande no salão do meio. Tiroteio curto e frenético. (Deathmatch / CTF)",
-    lvl84: "SURF_INICIANTE", lvl84Desc: "Surf para iniciantes: vales com piso e rampas íngremes, pads de impulso e saltos sobre o vazio. Segure A/D para dentro da rampa.",
-    lvl85: "BHOP_BLOCOS", lvl85Desc: "Blocos suspensos com vãos cada vez maiores: bunnyhop e air strafe para ganhar velocidade.",
-    lvl86: "TORRE_PARKOUR", lvl86Desc: "Espiral de plataformas que sobe em volta de uma torre. Não caia!",
+    lvl84: "SURF_INICIANTE", lvl84Desc: "Surf para iniciantes: desça o toboggan para ganhar velocidade, atravesse os vales e salte os vãos com os pads de lançamento. Segure ESPAÇO para manter a velocidade.",
+    lvl85: "BHOP_BLOCOS", lvl85Desc: "Blocos suspensos com vãos de 1 a 3 tiles: bunnyhop, strafe e pulo da ponta da borda. Checkpoints nos descansos.",
+    lvl86: "TORRE_PARKOUR", lvl86Desc: "Espiral quadrada de plataformas que sobe e fecha para dentro, com descansos nos cantos. Não caia!",
     lvl87: "ARENA_DA_MORTE", lvl87Desc: "Death Race: serpentina larga com portões, serras e espetos contra 5 rivais.",
-    lvl88: "PONTES_DA_MORTE", lvl88Desc: "Death Race: pontes estreitas sobre o abismo com pulos longos e armadilhas.",
+    lvl88: "PONTES_DA_MORTE", lvl88Desc: "Death Race: pontes estreitas sobre o abismo; vãos pequenos se pulam, os grandes têm pads de lançamento.",
+    lvl89: "SURF_VELOCIDADE", lvl89Desc: "Surf avançado: descidas longas e vãos enormes. Só a velocidade das rampas e dos pads leva você ao outro lado.",
+    lvl90: "ILHAS_NO_CEU", lvl90Desc: "Ilhas flutuantes ligadas por rampas, blocos e pads de lançamento: parkour e velocidade juntos.",
     socHomeLabel: "SEU TIME (BRASILEIRÃO):", socAwayLabel: "ADVERSÁRIO:", ctlKick: "Chutar (Futebol)", ctlJump: "Pular", ctlTouchKick: "BOTÃO CHUTE", ctlTouchJump: "BOTÃO PULO", ctlScope: "Zoom (snipers)", ctlFireMode: "Modo de tiro (auto / semi / rajada)", ctlKbScope: "CLIQUE DIR. / Z", ctlTouchScope: "BOTÃO ZOOM", ctlTouchMode: "BOTÃO MODO",
     dmTeamLabel: "SEU LADO:", dmTeamCT: "CONTRA-TERRORISTAS", dmTeamT: "TERRORISTAS", dmTeamRandom: "🎲 ALEATÓRIO",
     matchEndLabel: "FIM DA PARTIDA:", menuColorLabel: "COR DO MENU:", hudSeparateLabel: "COR DA HUD DIFERENTE DO MENU", hudColorLabel: "COR DA HUD:", mcBlue: "AZUL", mcOrange: "LARANJA", mcWhite: "BRANCO", mcBlack: "PRETO", mcGreen: "VERDE", mcPink: "ROSA CHOQUE", mc_red: "VERMELHO", mc_purple: "ROXO", mc_cyan: "CIANO", mc_yellow: "AMARELO", mc_olive: "OLIVA (CS:S)", mc_lime: "LIMÃO NEON", matchEndScore: "POR PONTUAÇÃO", matchEndTime: "POR TEMPO", matchEndNone: "SEM LIMITE", matchGoalKills: "META DE ABATES", matchGoalCaps: "META DE CAPTURAS", matchGoalLoss: "BAIXAS CT PARA OS T VENCEREM", matchTimeLbl: "TEMPO DA PARTIDA", matchMinUnit: "MIN",
@@ -5513,11 +5514,13 @@ const I18N = {
     lvl81: "CS_MONASTERY_DM", lvl81Desc: "Counter-Strike style: Monastery on the plateau with four ramps (one is a stair), roofs and a lake. T in the south, CT in the north. (Deathmatch / CTF)",
     lvl82: "CS_DOWNHILL", lvl82Desc: "Counter-Strike style: A narrow, very long mountain in 5 terraces linked by zig-zag ramps. T on the summit, CT at the base. You can jump off the cliffs to go down fast (light damage), but climbing back is only by the ramps. (Deathmatch / CTF)",
     lvl83: "CS_POOL_DAY", lvl83Desc: "Counter-Strike style: A tiny indoor swimming hall inspired by Pool Day. Red side (T) in the west, blue side (CT) in the east and a big pool in the middle hall. Short, frantic fights. (Deathmatch / CTF)",
-    lvl84: "SURF_INICIANTE", lvl84Desc: "Beginner surf: valleys with floor and steep ramps, boost pads and jumps over the void. Hold A/D into the ramp.",
-    lvl85: "BHOP_BLOCOS", lvl85Desc: "Floating blocks with growing gaps: bunnyhop and air-strafe to build speed.",
-    lvl86: "TORRE_PARKOUR", lvl86Desc: "A spiral of platforms climbing around a tower. Do not fall!",
+    lvl84: "SURF_INICIANTE", lvl84Desc: "Beginner surf: slide down the toboggan to build speed, cross the valleys and clear the gaps with launch pads. Hold SPACE to keep your speed.",
+    lvl85: "BHOP_BLOCOS", lvl85Desc: "Floating blocks with 1 to 3 tile gaps: bunnyhop, strafe and edge jumps. Checkpoints on the rest platforms.",
+    lvl86: "TORRE_PARKOUR", lvl86Desc: "A square spiral of platforms that climbs inward, with rest stops at the corners. Do not fall!",
     lvl87: "ARENA_DA_MORTE", lvl87Desc: "Death Race: wide serpentine with gates, saws and spikes against 5 rivals.",
-    lvl88: "PONTES_DA_MORTE", lvl88Desc: "Death Race: narrow bridges over the abyss with long jumps and traps.",
+    lvl88: "PONTES_DA_MORTE", lvl88Desc: "Death Race: narrow bridges over the abyss; small gaps you jump, big ones have launch pads.",
+    lvl89: "SURF_VELOCIDADE", lvl89Desc: "Advanced surf: long slides and huge gaps. Only the speed from the ramps and pads gets you across.",
+    lvl90: "ILHAS_NO_CEU", lvl90Desc: "Floating islands linked by ramps, blocks and launch pads: parkour and speed together.",
     socHomeLabel: "YOUR TEAM (BRASILEIRÃO):", socAwayLabel: "OPPONENT:", ctlKick: "Kick (Soccer)", ctlJump: "Jump", ctlTouchKick: "KICK BUTTON", ctlTouchJump: "JUMP BUTTON", ctlScope: "Zoom (snipers)", ctlFireMode: "Fire mode (auto / semi / burst)", ctlKbScope: "RIGHT CLICK / Z", ctlTouchScope: "ZOOM BUTTON", ctlTouchMode: "MODE BUTTON",
     dmTeamLabel: "YOUR SIDE:", dmTeamCT: "COUNTER-TERRORISTS", dmTeamT: "TERRORISTS", dmTeamRandom: "🎲 RANDOM",
     matchEndLabel: "MATCH END:", menuColorLabel: "MENU COLOR:", hudSeparateLabel: "HUD COLOR DIFFERENT FROM MENU", hudColorLabel: "HUD COLOR:", mcBlue: "BLUE", mcOrange: "ORANGE", mcWhite: "WHITE", mcBlack: "BLACK", mcGreen: "GREEN", mcPink: "HOT PINK", mc_red: "RED", mc_purple: "PURPLE", mc_cyan: "CYAN", mc_yellow: "YELLOW", mc_olive: "OLIVE (CS:S)", mc_lime: "NEON LIME", matchEndScore: "BY SCORE", matchEndTime: "BY TIME", matchEndNone: "NO LIMIT", matchGoalKills: "KILL TARGET", matchGoalCaps: "CAPTURE TARGET", matchGoalLoss: "CT LOSSES FOR T TO WIN", matchTimeLbl: "MATCH TIME", matchMinUnit: "MIN",
@@ -9265,12 +9268,49 @@ function nmPiscina() {
 })();
 
 
-// ===== MAPAS DOS MODOS PARKOUR/SURF E DEATH RACE =====
-// Mapas exclusivos (flags pkOnly / drOnly): só aparecem na lista desses modos. Níveis em "níveis de piso" (1 nível = HEIGHT_UNIT).
-// Vazio = nível -70 (cair até z < killZ volta ao último checkpoint). Rampas de surf: inclinação > ~4 níveis/tile (íngremes, não dá para andar).
-// ldef.pk = { cps:[{x,y,r,a,pi}], finish:{x,y,r}, killZ, pads:[...], haz:[...], path:[[x,y,jump]], danger:[...] }
+// ===== MAPAS DO MODO PARKOUR / DEATH RACE (um modo só: surf, bunny hop, torre e corrida da morte) =====
+// Mapas exclusivos (flags pkOnly; os de corrida também têm drOnly): só aparecem na lista desse modo.
+// Níveis em "níveis de piso" (1 nível = HEIGHT_UNIT = 0,18). Vazio = nível -70 (cair abaixo de killZ volta ao último checkpoint).
+//
+// ╔══════════════════════════════════════════════════════════════════════════════════════════╗
+// ║  GUIA: COMO CRIAR UM MAPA DE PARKOUR / BUNNY HOP / SURF / DEATH RACE                     ║
+// ╚══════════════════════════════════════════════════════════════════════════════════════════╝
+// 1) MEDIDAS DO JOGADOR (o que o mapa precisa respeitar — constantes em PK_AIR / PKC):
+//      · corrida no chão ........ 4,4 tiles/s (instantâneo)       · pulo ........ sobe ~0,84 (≈4,6 níveis) e dura ~0,75 s
+//      · ALCANCE DE UM PULO = velocidade × tempo no ar:  4,4 × 0,75 ≈ 3,3 tiles. Vão CONFORTÁVEL: até 2,5 · limite: 3.
+//      · cair numa plataforma mais baixa dá mais tempo de voo (cada 6 níveis a menos ≈ +0,1 s); subir dá menos.
+//      · subir no chão: no máx. 1 nível · no ar o jogador "agarra" a quina de plataformas até ~3 níveis acima.
+//      · para vãos MAIORES que 3 tiles a física tem que dar VELOCIDADE: use rampa de descida (surf), pad 'launch' ou 'boost'.
+//        Velocidade necessária ≈ (vão + 1) ÷ tempo de voo (pkAirTime) — o helper pkLaunchSpeed() já calcula isso.
+// 2) ROTEIRO (ordem que funciona bem em qualquer mapa):
+//      aquecimento (vãos 1–2, plataformas largas) → 1 mecânica nova por trecho → plataforma de DESCANSO grande (5×5+) com CHECKPOINT
+//      antes de cada trecho difícil (um checkpoint a cada ~15–25 s) → dificuldade sobe aos poucos → trecho final que mistura tudo → chegada.
+//      Nunca exija um pulo "no pixel": se o pulo mais difícil falha, o jogador tem que poder tentar de novo logo (checkpoint perto).
+// 3) FERRAMENTAS (todas neste arquivo):
+//      pkCourse(key, spec)  → monta uma sequência de plataformas andando por um "cursor". Passos (spec.steps):
+//          { p: comprimento, w: largura, dl: variação de nível, off: deslocamento lateral, cp: true, fin: true, banks: n, pads: [...] }  plataforma
+//          { g: n }  vão de n tiles          { t: '+y' }  vira o rumo ('+x' '-x' '+y' '-y')
+//          { r: comprimento, w: largura, to: nível final }  rampa lisa (inclinação = (to - nível atual) ÷ comprimento)
+//      pkSurfSteps(secoes, nivelInicial) → surf: descida íngreme (ganha velocidade) + vale + pad 'launch' + vão + pouso mais baixo
+//      drBuild(key, spec)   → Death Race: corredor ao longo de spec.path com armadilhas (gate, saw, spikes, pit, boost, jump)
+//      pkM.make/rect/ramp/lane/border → blocos de baixo nível, se quiser desenhar o mapa tile por tile.
+// 4) SURF: uma rampa vira "surf" quando sobe mais de ~4,3 níveis por tile (inclinação > 36°; o jogador desliza e não anda). A gravidade
+//    puxa ao longo da rampa e dá velocidade (descer 36 níveis ≈ 11 tiles/s). Segurar ESPAÇO no piso plano (auto-bunnyhop) mantém a
+//    velocidade; sem pular o atrito come ~40%/s·tile. Termine a rampa em piso/vale e lance o pulo com um pad 'launch' (ou pelo vão).
+// 5) PADS:  boost = acelera para frente (v tiles/s) · jump = só pulo (vz) · launch = pulo + velocidade horizontal (v) — garante vãos grandes.
+//    Mario e Sonic usam os MESMOS pads com as habilidades deles (Mario: pulo longo · Sonic: corrida/impulso).
+// 6) TESTE: ande o mapa inteiro segurando ESPAÇO e depois sem segurar. Se um vão só passa "no limite", diminua 1 tile.
+//    Cheque também Mario e Sonic (DEBUG → JOGADOR): vão ≤ 3 passa com o pulo normal; acima disso só com pad.
+// 7) REGISTRAR: pkRegisterMap/pkCourse/drBuild já registram. Depois: (a) <option value="N"> no seletor de mapas do DEBUG,
+//    (b) textos lvlN e lvlNDesc em I18N (pt e en). O índice N é a ordem de registro (84, 85, 86...). Novo mapa = sempre no FIM da lista.
+// ═════════════════════════════════════════════════════════════════════════════════════════════
 STYLES.PKRUN = { fo: [3, 3, 3], fi: [3, 3], w: [7, 7, 7], c: [3], lt: null, s: [0, 1, 2, 3, 6], d: [], doorP: 0, winP: 0, r: [0], cat: 'PKRUN' };
 const PK_VOID = -70;
+const PK_AIR = { g: 12.6, jump: 4.7, run: 4.4 };   // fonte única da física de pulo (PKC lê daqui)
+// tempo de voo (s) de um pulo que sai do chão e termina `dropWorld` (unidades de mundo) ABAIXO do ponto de saída
+function pkAirTime(dropWorld){ const g = PK_AIR.g, v = PK_AIR.jump; return (v + Math.sqrt(v * v + 2 * g * Math.max(0, dropWorld))) / g; }
+// velocidade horizontal para cobrir `dist` tiles (da saída até a borda de pouso) caindo `dropLevels` níveis
+function pkLaunchSpeed(dist, dropLevels){ return Math.min(14, Math.max(PK_AIR.run, dist / pkAirTime(dropLevels * HEIGHT_UNIT))); }
 const pkM = {
   make(w, h, fill){
     const g = [], hs = [];
@@ -9284,6 +9324,7 @@ const pkM = {
     m.slopes.push({ x0, y0, x1, y1, dir, lo, hi, steps: 0 });
     const horiz = dir[1] === 'x', sgn = dir[0] === '+' ? 1 : -1, L = horiz ? x1 - x0 + 1 : y1 - y0 + 1;
     for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){
+      if(y < 1 || x < 1 || y > m.h - 2 || x > m.w - 2) continue;
       const pos = horiz ? x - x0 : y - y0, k = sgn > 0 ? pos : L - 1 - pos;
       m.hs[y][x] = Math.ceil(lo + (hi - lo) * (k + 1) / L - 1e-6);
     }
@@ -9303,87 +9344,133 @@ function pkRegisterMap(key, m, o){
   return ldef;
 }
 
-// ---------- 84 · SURF_INICIANTE: vales de surf (piso + rampas íngremes) ligados por saltos sobre o vazio ----------
-(function(){
-  const W = 116, H = 30, F = 24, TOP = 54, m = pkM.make(W, H, PK_VOID);
-  pkM.border(m, TOP + 6);
-  const pad = [], cps = [], haz = [];
-  pkM.rect(m, 2, 11, 9, 18, F);                                                    // plataforma de largada
-  const pipe = (x0, x1, floorY0, floorY1) => {                                      // vale: rampa norte + rampa sul + piso opcional
-    pkM.ramp(m, x0, 4, x1, 9, '-y', F, TOP);
-    pkM.ramp(m, x0, 20, x1, 25, '+y', F, TOP);
-    if(floorY0 !== undefined) pkM.rect(m, x0, floorY0, x1, floorY1, F);
-  };
-  pipe(10, 29, 10, 19);                                                             // 1: piso completo
-  pipe(33, 52);  pkM.rect(m, 33, 10, 39, 19, F); pkM.rect(m, 46, 10, 52, 19, F);   // 2: piso só nas pontas (meio = só rampas)
-  pipe(56, 75);  pkM.rect(m, 56, 14, 75, 15, F);                                    // 3: piso estreito (2 tiles)
-  pipe(80, 99);  pkM.rect(m, 80, 12, 83, 17, F);                                    // 4: sem piso (só rampas)
-  pkM.rect(m, 103, 9, 112, 20, F);                                                  // plataforma de chegada
-  pkM.rect(m, 100, 4, 102, 25, PK_VOID);
-  [[14.5, 14.5], [22.5, 14.5], [27.5, 14.5], [35.5, 14.5], [49.5, 14.5], [58.5, 14.5], [70.5, 14.5], [44.5, 7.5], [44.5, 22.5], [86.5, 7.5], [92.5, 22.5], [96.5, 7.5]]
-    .forEach(([x, y]) => pad.push({ x, y, r: 0.9, k: 'boost', dx: 1, dy: 0, v: 8.5 }));
-  [[11.5, 14.5, 0], [34.5, 14.5, 0], [57.5, 14.5, 0], [81.5, 14.5, 0]].forEach(([x, y, a], i) => cps.push({ x, y, r: 1.4, a }));
-  pkRegisterMap('lvl84', m, { sky: 2, diff: 2, spawn: { x: 5.5, y: 14.5, angle: 0 }, flags: { pkOnly: true },
-    pk: { cps, finish: { x: 108, y: 14.5, r: 2 }, killZ: 0, pads: pad, haz, par: 70, park: 'surf' } });
-})();
-
-// ---------- 85 · BHOP_BLOCOS: blocos suspensos com vãos crescentes (bunnyhop + air strafe) ----------
-(function(){
-  const stages = [  // [dir, nº de blocos, vão, lado do bloco, variação de nível por bloco]
-    ['+x', 5, 2, 3, 0], ['+x', 6, 3, 2, 0], ['+y', 6, 3, 2, 1], ['+x', 6, 4, 3, 0],
-    ['-x', 6, 4, 3, 0], ['+y', 5, 4, 3, 1], ['+x', 5, 5, 3, 0], ['+x', 6, 3, 2, 3]
-  ];
-  let x = 4, y = 4, lv = 20;
-  const blocks = [], rests = [{ x: x, y: y, s: 5, lv }];
-  const V = { '+x': [1, 0], '-x': [-1, 0], '+y': [0, 1], '-y': [0, -1] };
-  x = 6; y = 6;                                                                  // centro da plataforma de largada (5x5 em 4..8)
-  stages.forEach(([dir, n, gap, s, dl]) => {
-    const [dx, dy] = V[dir];
-    x += dx * (3 + gap + Math.floor(s / 2)); y += dy * (3 + gap + Math.floor(s / 2));   // sai da plataforma de descanso
-    for(let i = 0; i < n; i++){
-      blocks.push({ x, y, s, lv }); lv += dl;
-      if(i < n - 1){ x += dx * (s + gap); y += dy * (s + gap); }
+// ---------- pkCourse: monta o mapa a partir de uma lista de passos (veja o GUIA acima) ----------
+function pkCourse(key, spec){
+  const ANG = { '+x': 0, '+y': Math.PI / 2, '-x': Math.PI, '-y': -Math.PI / 2 };
+  let dir = spec.dir || '+x', lv = spec.lv, c = 0, line = 0, last = null;
+  const rects = [], ramps = [], cpL = [], padL = [], walk = [];
+  let finL = null, startL = null;
+  const horiz = () => dir[1] === 'x', sg = () => (dir[0] === '+' ? 1 : -1);
+  const span = len => sg() > 0 ? [c, c + len - 1] : [c - len + 1, c];
+  const mk = (a0, a1, w, off) => { const p0 = line + (off || 0) - Math.floor(w / 2), p1 = p0 + w - 1; return horiz() ? { x0: a0, x1: a1, y0: p0, y1: p1 } : { x0: p0, x1: p1, y0: a0, y1: a1 }; };
+  const center = r => ({ x: (r.x0 + r.x1 + 1) / 2, y: (r.y0 + r.y1 + 1) / 2 });
+  const alongLat = (along, lat) => horiz() ? { x: along, y: lat } : { x: lat, y: along };
+  spec.steps.forEach(op => {
+    if(op.g !== undefined){ c += sg() * op.g; return; }
+    if(op.t){
+      dir = op.t;
+      if(horiz()){ line = Math.floor((last.y0 + last.y1) / 2); c = sg() > 0 ? last.x1 + 1 : last.x0 - 1; }
+      else { line = Math.floor((last.x0 + last.x1) / 2); c = sg() > 0 ? last.y1 + 1 : last.y0 - 1; }
+      return;
     }
-    x += dx * (s + gap + 2); y += dy * (s + gap + 2);                            // plataforma de descanso 5x5 (centro)
-    rests.push({ x, y, s: 5, lv });
+    if(op.r){   // rampa lisa que vai do nível atual até op.to
+      const w = op.w || 3, a = span(op.r), box = mk(a[0], a[1], w, op.off), up = op.to > lv;
+      const rdir = ((up === (sg() > 0)) ? '+' : '-') + (horiz() ? 'x' : 'y');
+      ramps.push(Object.assign(box, { dir: rdir, lo: Math.min(lv, op.to), hi: Math.max(lv, op.to) }));
+      lv = op.to; last = Object.assign({}, box, { lv });
+      const cc = center(box); walk.push(cc);
+      c += sg() * op.r; return;
+    }
+    if(op.p){   // plataforma
+      const w = op.w || 3, a = span(op.p);
+      lv += (op.dl || 0);
+      const r = Object.assign(mk(a[0], a[1], w, op.off), { lv }); rects.push(r); last = r;
+      const cc = center(r); walk.push(cc);
+      if(!startL) startL = { x: cc.x, y: cc.y, a: ANG[dir] };
+      if(op.cp) cpL.push({ x: cc.x, y: cc.y, r: Math.max(1.5, w / 2 + 0.3), a: ANG[dir] });
+      if(op.fin) finL = { x: cc.x, y: cc.y, r: Math.max(2, w / 2 + 0.5) };
+      if(op.banks){   // barrancos laterais (rampas que sobem para os lados): ficam ao lado da plataforma
+        const n = op.banks, H = op.bankH || 24, p0 = horiz() ? r.y0 : r.x0, p1 = horiz() ? r.y1 : r.x1;
+        const side = (q0, q1, d) => horiz() ? { x0: r.x0, x1: r.x1, y0: q0, y1: q1, dir: d, lo: lv, hi: lv + H } : { y0: r.y0, y1: r.y1, x0: q0, x1: q1, dir: d, lo: lv, hi: lv + H };
+        ramps.push(side(p0 - n, p0 - 1, horiz() ? '-y' : '-x'));
+        ramps.push(side(p1 + 1, p1 + n, horiz() ? '+y' : '+x'));
+      }
+      (op.pads || []).forEach(p => {
+        const lenT = op.p, al = sg() > 0 ? a[0] + (p.t === undefined ? 0.5 : p.t) * lenT : a[1] + 1 - (p.t === undefined ? 0.5 : p.t) * lenT;
+        const lat = (horiz() ? r.y0 : r.x0) + w / 2 + (p.lat || 0), q = alongLat(al, lat), d = { '+x': [1, 0], '-x': [-1, 0], '+y': [0, 1], '-y': [0, -1] }[dir];
+        const k = p.k || 'boost';
+        padL.push({ x: q.x, y: q.y, r: p.r || 1.1, k, dx: d[0], dy: d[1], v: p.v || (k === 'boost' ? 9 : PK_AIR.jump), vz: p.vz || PK_AIR.jump });
+      });
+      c += sg() * op.p;
+    }
   });
-  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
-  blocks.concat(rests).forEach(b => { const h = Math.ceil(b.s / 2) + 1; minX = Math.min(minX, b.x - h); minY = Math.min(minY, b.y - h); maxX = Math.max(maxX, b.x + h); maxY = Math.max(maxY, b.y + h); });
-  const ox = 3 - minX, oy = 3 - minY, W = maxX - minX + 8, H = maxY - minY + 8;
-  const m = pkM.make(W, H, PK_VOID); pkM.border(m, lv + 8);
-  const put = b => { const h0 = -Math.floor(b.s / 2), h1 = h0 + b.s - 1; pkM.rect(m, b.x + ox + h0, b.y + oy + h0, b.x + ox + h1, b.y + oy + h1, b.lv); };
-  blocks.forEach(put); rests.forEach(put);
-  const cps = rests.slice(0, -1).map((r, i) => ({ x: r.x + ox + 0.5, y: r.y + oy + 0.5, r: 1.6, a: 0 }));
-  const last = rests[rests.length - 1];
-  const pads = [];
-  pkRegisterMap('lvl85', m, { sky: 0, diff: 3, spawn: { x: rests[0].x + ox + 0.5, y: rests[0].y + oy + 0.5, angle: 0 }, flags: { pkOnly: true },
-    pk: { cps: cps.slice(1), finish: { x: last.x + ox + 0.5, y: last.y + oy + 0.5, r: 2 }, killZ: 2, pads, haz: [], par: 90, park: 'bhop' } });
+  // limites do mapa → deslocamento
+  const all = rects.concat(ramps);
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9, maxLv = 0, minLv = 1e9;
+  all.forEach(b => { minX = Math.min(minX, b.x0); minY = Math.min(minY, b.y0); maxX = Math.max(maxX, b.x1); maxY = Math.max(maxY, b.y1); maxLv = Math.max(maxLv, b.lv !== undefined ? b.lv : b.hi); minLv = Math.min(minLv, b.lv !== undefined ? b.lv : b.lo); });
+  const M = 8, ox = M - minX, oy = M - minY, W = maxX - minX + 1 + 2 * M, H = maxY - minY + 1 + 2 * M;
+  const m = pkM.make(W, H, PK_VOID); pkM.border(m, maxLv + 8);
+  rects.forEach(r => pkM.rect(m, r.x0 + ox, r.y0 + oy, r.x1 + ox, r.y1 + oy, r.lv));
+  ramps.forEach(r => pkM.ramp(m, r.x0 + ox, r.y0 + oy, r.x1 + ox, r.y1 + oy, r.dir, r.lo, r.hi));
+  const sh = p => Object.assign({}, p, { x: p.x + ox, y: p.y + oy });
+  const cps = cpL.map(sh), pads = padL.map(sh), fin = sh(finL), st = sh(startL);
+  const ldef = pkRegisterMap(key, m, { sky: spec.sky, diff: spec.diff || 3, spawn: { x: st.x, y: st.y, angle: st.a }, flags: { pkOnly: true },
+    pk: { cps, finish: { x: fin.x, y: fin.y, r: fin.r }, killZ: (minLv - 7) * HEIGHT_UNIT, pads, haz: [], par: spec.par || 90, park: spec.park || 'course' } });
+  ldef.pkWalk = walk.map(sh);   // pontos de passagem (usados só em testes automáticos)
+  return ldef;
+}
+
+// ---------- pkSurfSteps: descida íngreme (velocidade) → vale → pad launch → vão → pouso mais baixo ----------
+// secoes: [{ drop: níveis da descida, floor: comprimento do vale, gap: vão em tiles, gd: níveis que o pouso fica abaixo, pad: v extra opcional }]
+function pkSurfSteps(secs, lv0){
+  const W = 10, steps = [{ p: 8, w: W, cp: false }];
+  let lv = lv0;
+  secs.forEach((s, i) => {
+    const len = Math.max(4, Math.round(s.drop / 4.8));
+    steps.push({ r: len, w: W, to: lv - s.drop }); lv -= s.drop;
+    const padT = (s.floor - 1.6) / s.floor, v = s.v || pkLaunchSpeed(1.6 + s.gap + 1.0, s.gd);
+    const pads = [];
+    [-4, -2, 0, 2, 4].forEach(lat => { pads.push({ k: 'launch', t: padT, lat, v, vz: PK_AIR.jump, r: 1.2 }); });
+    [-3, 0, 3].forEach(lat => { pads.push({ k: 'boost', t: 0.18, lat, v: 9, r: 1.4 }); });
+    steps.push({ p: s.floor, w: W, banks: 5, cp: true, pads });
+    steps.push({ g: s.gap });
+    steps.push({ p: 8, w: W, dl: -s.gd }); lv -= s.gd;
+  });
+  steps.push({ p: 10, w: W, cp: false, fin: true });
+  return steps;
+}
+
+function pkSurfTotal(secs){ return secs.reduce((a, s) => a + s.drop + s.gd, 0) + 10; }   // nível inicial = soma das descidas + folga
+// ---------- 84 · SURF_INICIANTE: toboggan (ganha velocidade) + vales; velocidade + pads cobrem os vãos ----------
+(function(){
+  const S = [{ drop: 36, floor: 18, gap: 5, gd: 6 }, { drop: 24, floor: 18, gap: 6, gd: 8 }, { drop: 24, floor: 18, gap: 6, gd: 8 }];
+  pkCourse('lvl84', { sky: 2, diff: 2, par: 75, park: 'surf', lv: pkSurfTotal(S), steps: pkSurfSteps(S, pkSurfTotal(S)) });
 })();
 
-// ---------- 86 · TORRE_PARKOUR: espiral de plataformas que sobe em volta de uma torre ----------
+// ---------- 85 · BHOP_BLOCOS: blocos com vãos de 1 a 3 tiles (bunnyhop, strafe e precisão de borda) ----------
 (function(){
-  const W = 56, H = 56, cx = 28, cy = 28, m = pkM.make(W, H, PK_VOID);
-  pkM.border(m, 140);
-  const cps = [], plats = [];
-  const N = 54;
-  for(let i = 0; i <= N; i++){
-    const a = i * 0.46, r = 22 - i * 0.2;
-    plats.push({ x: Math.round(cx + Math.cos(a) * r), y: Math.round(cy + Math.sin(a) * r), lv: 12 + i * 2.3 });
-  }
-  plats.forEach((p, i) => {
-    const big = (i % 9 === 0), s = big ? 2 : 1;   // raio do bloco: 1 => 3x3 · 2 => 5x5 (descanso)
-    pkM.rect(m, p.x - s, p.y - s, p.x + s, p.y + s, Math.round(p.lv));
-    if(big && i > 0 && i < N) cps.push({ x: p.x + 0.5, y: p.y + 0.5, r: 1.5, a: 0 });
+  const rest = { p: 6, w: 6, cp: true }, B = (n, len, gap, dl, w, offs) => {
+    const a = [];
+    for(let i = 0; i < n; i++){ a.push({ g: gap }); a.push({ p: len, w: w || len, dl: dl || 0, off: offs ? offs[i % offs.length] : 0 }); }
+    return a;
+  };
+  pkCourse('lvl85', { sky: 0, diff: 3, par: 100, park: 'bhop', lv: 20, steps: [].concat(
+    [{ p: 6, w: 6 }],
+    B(5, 3, 1, 0), [{ g: 1 }, rest],                       // 1: aquecimento: blocos 3×3, vão 1
+    B(6, 3, 2, 0), [{ g: 2 }, rest],                       // 2: vão 2
+    [{ t: '+y' }], B(6, 3, 2, 1), [{ g: 2 }, rest],        // 3: sobe 1 nível por bloco
+    [{ t: '+x' }], B(6, 3, 2, 0, 3, [0, 1, -1, 1, -1, 0]), [{ g: 2 }, rest],   // 4: zigue-zague (strafe)
+    [{ t: '+y' }], B(6, 3, 3, -1), [{ g: 2 }, rest],       // 5: vão 3 (pule da ponta da borda), descendo
+    [{ t: '-x' }], B(7, 2, 2, 0, 2, [0, 1, 0, -1, 0, 1, 0]), [{ g: 2 }, rest],   // 6: blocos 2×2 em fila alternada
+    [{ t: '+y' }], B(8, 3, 3, -1, 3, [0, 2, 0, -2]), [{ g: 2 }, { p: 8, w: 8, fin: true }]   // 7: final: vão 3 + zigue-zague
+  ) });
+})();
+
+// ---------- 86 · TORRE_PARKOUR: espiral quadrada que sobe (cada volta mais para dentro) ----------
+(function(){
+  const sides = [9, 9, 7, 7, 5, 5, 3, 3, 1, 1], steps = [{ p: 5, w: 5, cp: true }], dirs = ['+x', '+y', '-x', '-y'];
+  sides.forEach((n, i) => {
+    steps.push({ t: dirs[i % 4] });
+    for(let k = 0; k < n; k++){ steps.push({ g: 2 }); steps.push({ p: 3, w: 3, dl: 1 }); }
+    steps.push({ g: 2 }); steps.push({ p: 5, w: 5, dl: 1, cp: i % 2 === 1 });
   });
-  const top = plats[N], first = plats[0];
-  pkM.rect(m, top.x - 3, top.y - 3, top.x + 3, top.y + 3, Math.round(top.lv));
-  pkM.rect(m, first.x - 3, first.y - 3, first.x + 3, first.y + 3, 12);
-  pkRegisterMap('lvl86', m, { sky: 3, diff: 3, spawn: { x: first.x + 0.5, y: first.y + 0.5, angle: Math.PI / 2 }, flags: { pkOnly: true },
-    pk: { cps, finish: { x: top.x + 0.5, y: top.y + 0.5, r: 2.2 }, killZ: 0, pads: [], haz: [], par: 140, park: 'tower' } });
+  steps.push({ t: dirs[sides.length % 4] }); steps.push({ g: 2 }); steps.push({ p: 7, w: 7, dl: 1, fin: true });
+  pkCourse('lvl86', { sky: 3, diff: 3, par: 150, park: 'tower', lv: 12, steps });
 })();
 
 // ---------- DEATH RACE: pista com armadilhas + 5 rivais ----------
-// spec.path = pontos do eixo do corredor (alinhados a eixos); hazards entram por posição (índice do segmento + fração)
+// spec.path = pontos do eixo do corredor (alinhados a eixos); hazards entram por posição (índice do segmento + fração).
+// PIT: vão de n tiles. n ≤ 2 → pulo normal. n ≥ 3 → o mapa coloca sozinho uma fileira de pads 'launch' antes do vão (a velocidade cobre).
 function drBuild(key, spec){
   const lv = 20, m = pkM.make(spec.w, spec.h, PK_VOID), hw = spec.hw;
   pkM.border(m, lv + 6);
@@ -9394,11 +9481,16 @@ function drBuild(key, spec){
   spec.items.forEach(it => {
     const q = at(it.seg, it.t), cxT = Math.floor(q.x), cyT = Math.floor(q.y);
     if(it.k === 'pit'){            // vão de n tiles cortando o corredor (precisa pular)
-      const n = it.n || 3;
+      const n = it.n || 2;
       let c;
       if(q.vert){ const lo = cyT - Math.floor(n / 2); pkM.rect(m, cxT - hw - 1, lo, cxT + hw + 1, lo + n - 1, PK_VOID); c = { x: q.x + 0.5, y: lo + n / 2 }; }
       else { const lo = cxT - Math.floor(n / 2); pkM.rect(m, lo, cyT - hw - 1, lo + n - 1, cyT + hw + 1, PK_VOID); c = { x: lo + n / 2, y: q.y + 0.5 }; }
       danger.push({ x: c.x, y: c.y, p: 0.16, jump: true, seg: it.seg, t: it.t, n, c });
+      if(n >= 3){   // pads 'launch' na entrada do vão: velocidade = (distância + folga) ÷ tempo de voo
+        const A = P[it.seg], B = P[it.seg + 1], dx = Math.sign(B[0] - A[0]), dy = Math.sign(B[1] - A[1]), back = n / 2 + 1.5;
+        const v = pkLaunchSpeed(1.5 + n + 1.0, 0);
+        for(let k = -hw; k <= hw; k += 2) pads.push({ x: c.x - dx * back - dy * k, y: c.y - dy * back + dx * k, r: 1.15, k: 'launch', dx, dy, v, vz: PK_AIR.jump });
+      }
     } else if(it.k === 'gate'){    // portão que fecha (vira parede) em ciclos
       const cells = [];
       for(let k = -hw; k <= hw; k++) cells.push(q.vert ? [cxT + k, cyT] : [cxT, cyT + k]);
@@ -9410,12 +9502,12 @@ function drBuild(key, spec){
       haz.push({ t: 'saw', x0: a.x, y0: a.y, x1: b.x, y1: b.y, per: it.per || 2.6, ph: it.ph || 0, r: 0.42 });
       danger.push({ x: q.x, y: q.y, p: 0.2 });
     } else if(it.k === 'spikes'){  // faixa de espetos de n tiles (pular por cima)
-      const n = it.n || 3;
+      const n = it.n || 2;
       const r = q.vert ? { x0: cxT - hw, y0: cyT, x1: cxT + hw, y1: cyT + n - 1 } : { x0: cxT, y0: cyT - hw, x1: cxT + n - 1, y1: cyT + hw };
       haz.push(Object.assign({ t: 'spikes' }, r));
       danger.push({ x: q.x, y: q.y, p: 0.18 });
     } else if(it.k === 'boost' || it.k === 'jump'){
-      pads.push({ x: q.x + 0.5, y: q.y + 0.5, r: 1.0, k: it.k, dx: it.dx, dy: it.dy, v: it.k === 'jump' ? 7.2 : 9 });
+      pads.push({ x: q.x + 0.5, y: q.y + 0.5, r: 1.0, k: it.k, dx: it.dx, dy: it.dy, v: it.k === 'jump' ? 7.2 : 9, vz: 7.2 });
     }
   });
   const cps = spec.cps.map(c => { const q = at(c.seg, c.t), A = P[c.seg + 1], B = P[c.seg + 2] || P[c.seg + 1], C0 = P[c.seg]; const a = B === A ? Math.atan2(A[1] - C0[1], A[0] - C0[0]) : Math.atan2(B[1] - A[1], B[0] - A[0]); return { x: q.x + 0.5, y: q.y + 0.5, r: hw + 0.8, a }; });
@@ -9436,37 +9528,61 @@ function drBuild(key, spec){
     here.forEach(d => { full.push(d.pa); full.push(d.pb); });
   }
   const s0 = spec.path[0];
-  return pkRegisterMap(key, m, { sky: spec.sky, diff: 4, spawn: { x: s0[0] + 0.5, y: s0[1] + 0.5, angle: spec.angle || 0 }, flags: { drOnly: true },
+  return pkRegisterMap(key, m, { sky: spec.sky, diff: 4, spawn: { x: s0[0] + 0.5, y: s0[1] + 0.5, angle: spec.angle || 0 }, flags: { pkOnly: true, drOnly: true },
     pk: { cps, finish: { x: f[0] + 0.5, y: f[1] + 0.5, r: hw + 1 }, killZ: 0, pads, haz, path: full, danger, par: spec.par, race: true } });
 }
 
-// 87 · ARENA_DA_MORTE: serpentina larga com portões, serras e espetos
+// 87 · ARENA_DA_MORTE: serpentina larga com portões, serras e espetos (vãos 2 = pulo normal · 4 = pads launch)
 drBuild('lvl87', { w: 78, h: 58, hw: 2, sky: 1, par: 120,
   path: [[6, 6], [66, 6], [66, 20], [10, 20], [10, 34], [66, 34], [66, 50], [40, 50]],
   items: [
-    { k: 'gate', seg: 0, t: 0.22, per: 3.4, closed: 1.2 }, { k: 'spikes', seg: 0, t: 0.5, n: 3 }, { k: 'saw', seg: 0, t: 0.66, per: 2.4 },
-    { k: 'boost', seg: 0, t: 0.8, dx: 1, dy: 0 }, { k: 'pit', seg: 0, t: 0.86, n: 3 },
+    { k: 'gate', seg: 0, t: 0.22, per: 3.4, closed: 1.2 }, { k: 'spikes', seg: 0, t: 0.5, n: 2 }, { k: 'saw', seg: 0, t: 0.66, per: 2.4 },
+    { k: 'pit', seg: 0, t: 0.86, n: 2 },
     { k: 'gate', seg: 1, t: 0.4, per: 3.2, closed: 1.3 }, { k: 'saw', seg: 1, t: 0.72, per: 2.2, ph: 0.5 },
-    { k: 'spikes', seg: 2, t: 0.2, n: 3 }, { k: 'pit', seg: 2, t: 0.45, n: 3 }, { k: 'gate', seg: 2, t: 0.62, per: 3, closed: 1.2, ph: 1 }, { k: 'saw', seg: 2, t: 0.84, per: 2.6 },
+    { k: 'spikes', seg: 2, t: 0.2, n: 2 }, { k: 'pit', seg: 2, t: 0.45, n: 2 }, { k: 'gate', seg: 2, t: 0.62, per: 3, closed: 1.2, ph: 1 }, { k: 'saw', seg: 2, t: 0.84, per: 2.6 },
     { k: 'saw', seg: 3, t: 0.2, per: 2.2 }, { k: 'gate', seg: 3, t: 0.5, per: 3.4, closed: 1.2 }, { k: 'spikes', seg: 3, t: 0.76, n: 2 },
-    { k: 'boost', seg: 4, t: 0.12, dx: 1, dy: 0 }, { k: 'pit', seg: 4, t: 0.3, n: 4 }, { k: 'gate', seg: 4, t: 0.52, per: 3, closed: 1.2 }, { k: 'gate', seg: 4, t: 0.6, per: 3, closed: 1.2, ph: 1.5 }, { k: 'saw', seg: 4, t: 0.82, per: 2 },
-    { k: 'spikes', seg: 5, t: 0.22, n: 3 }, { k: 'pit', seg: 5, t: 0.5, n: 3 }, { k: 'saw', seg: 5, t: 0.74, per: 2.2 },
+    { k: 'pit', seg: 4, t: 0.3, n: 4 }, { k: 'gate', seg: 4, t: 0.58, per: 3, closed: 1.2 }, { k: 'saw', seg: 4, t: 0.82, per: 2 },
+    { k: 'spikes', seg: 5, t: 0.22, n: 2 }, { k: 'pit', seg: 5, t: 0.5, n: 2 }, { k: 'saw', seg: 5, t: 0.74, per: 2.2 },
     { k: 'saw', seg: 6, t: 0.3, per: 2.4 }, { k: 'gate', seg: 6, t: 0.6, per: 2.8, closed: 1.3 }
   ],
   cps: [{ seg: 0, t: 0.97 }, { seg: 1, t: 0.97 }, { seg: 2, t: 0.97, a: Math.PI }, { seg: 3, t: 0.97, a: Math.PI / 2 }, { seg: 4, t: 0.97 }, { seg: 5, t: 0.97, a: Math.PI / 2 }]
 });
-// 88 · PONTES_DA_MORTE: ponte estreita sobre o abismo, com pulos longos e plataformas de impulso
+// 88 · PONTES_DA_MORTE: ponte estreita sobre o abismo (vãos 2 = pulo normal · 3 a 6 = pads launch automáticos)
 drBuild('lvl88', { w: 70, h: 52, hw: 1, sky: 3, par: 105,
   path: [[6, 8], [56, 8], [56, 24], [12, 24], [12, 40], [58, 40]],
   items: [
-    { k: 'saw', seg: 0, t: 0.15, per: 2 }, { k: 'pit', seg: 0, t: 0.3, n: 3 }, { k: 'gate', seg: 0, t: 0.45, per: 2.8, closed: 1.1 }, { k: 'spikes', seg: 0, t: 0.6, n: 2 }, { k: 'boost', seg: 0, t: 0.72, dx: 1, dy: 0 }, { k: 'pit', seg: 0, t: 0.8, n: 4 },
+    { k: 'saw', seg: 0, t: 0.15, per: 2 }, { k: 'pit', seg: 0, t: 0.3, n: 2 }, { k: 'gate', seg: 0, t: 0.45, per: 2.8, closed: 1.1 }, { k: 'spikes', seg: 0, t: 0.6, n: 2 }, { k: 'pit', seg: 0, t: 0.8, n: 4 },
     { k: 'gate', seg: 1, t: 0.3, per: 2.8, closed: 1.1, ph: 0.8 }, { k: 'saw', seg: 1, t: 0.6, per: 1.9 },
-    { k: 'pit', seg: 2, t: 0.15, n: 3 }, { k: 'spikes', seg: 2, t: 0.33, n: 3 }, { k: 'gate', seg: 2, t: 0.5, per: 2.6, closed: 1.1 }, { k: 'saw', seg: 2, t: 0.66, per: 2 }, { k: 'pit', seg: 2, t: 0.82, n: 4 },
-    { k: 'saw', seg: 3, t: 0.2, per: 2 }, { k: 'pit', seg: 3, t: 0.4, n: 3 }, { k: 'gate', seg: 3, t: 0.65, per: 2.6, closed: 1.1, ph: 1.2 },
-    { k: 'spikes', seg: 4, t: 0.15, n: 3 }, { k: 'saw', seg: 4, t: 0.35, per: 1.8 }, { k: 'pit', seg: 4, t: 0.55, n: 4 }, { k: 'gate', seg: 4, t: 0.75, per: 2.4, closed: 1.1 }
+    { k: 'pit', seg: 2, t: 0.15, n: 2 }, { k: 'spikes', seg: 2, t: 0.33, n: 2 }, { k: 'gate', seg: 2, t: 0.5, per: 2.6, closed: 1.1 }, { k: 'saw', seg: 2, t: 0.66, per: 2 }, { k: 'pit', seg: 2, t: 0.82, n: 5 },
+    { k: 'saw', seg: 3, t: 0.2, per: 2 }, { k: 'pit', seg: 3, t: 0.4, n: 2 }, { k: 'gate', seg: 3, t: 0.65, per: 2.6, closed: 1.1, ph: 1.2 },
+    { k: 'spikes', seg: 4, t: 0.15, n: 2 }, { k: 'saw', seg: 4, t: 0.35, per: 1.8 }, { k: 'pit', seg: 4, t: 0.55, n: 6 }, { k: 'gate', seg: 4, t: 0.8, per: 2.4, closed: 1.1 }
   ],
   cps: [{ seg: 0, t: 0.97 }, { seg: 1, t: 0.97 }, { seg: 2, t: 0.97, a: Math.PI }, { seg: 3, t: 0.97, a: Math.PI / 2 }]
 });
+
+// ---------- 89 · SURF_VELOCIDADE: descidas longas e vãos grandes (a velocidade decide) ----------
+(function(){
+  const S = [{ drop: 40, floor: 14, gap: 8, gd: 8 }, { drop: 26, floor: 12, gap: 9, gd: 10 }, { drop: 30, floor: 12, gap: 9, gd: 10 }, { drop: 26, floor: 12, gap: 10, gd: 12 }];
+  pkCourse('lvl89', { sky: 1, diff: 4, par: 90, park: 'surf', lv: pkSurfTotal(S), steps: pkSurfSteps(S, pkSurfTotal(S)) });
+})();
+
+// ---------- 90 · ILHAS_NO_CEU: ilhas ligadas por rampas, pads de lançamento e blocos ----------
+(function(){
+  const W = 6;
+  pkCourse('lvl90', { sky: 2, diff: 4, par: 95, park: 'islands', lv: 30, steps: [
+    { p: 8, w: 8 },
+    { g: 2 }, { p: 3, w: 3 }, { g: 2 }, { p: 3, w: 3, dl: 1 }, { g: 2 }, { p: 3, w: 3, dl: 1 }, { g: 2 }, { p: 8, w: 8, cp: true },
+    { r: 6, w: 4, to: 42 },                                                           // rampa de subida (anda)
+    { p: 6, w: 6, pads: [{ k: 'launch', t: 0.75, lat: 0, v: pkLaunchSpeed(2.2 + 6 + 1, 3), r: 1.4 }] },
+    { g: 6 }, { p: 8, w: 8, dl: -3, cp: true },                                       // vão de 6 com pad launch
+    { t: '+y' }, { g: 2 }, { p: 3, w: 3, off: 0 }, { g: 2 }, { p: 3, w: 3, off: 2 }, { g: 2 }, { p: 3, w: 3, off: -2 }, { g: 2 }, { p: 3, w: 3, off: 2 }, { g: 2 }, { p: 8, w: 8, cp: true },
+    { t: '-x' }, { r: 8, w: 6, to: 20 },                                              // descida suave
+    { p: 6, w: 6, pads: [{ k: 'boost', t: 0.3, lat: 0, v: 9 }, { k: 'launch', t: 0.8, lat: 0, v: pkLaunchSpeed(1.6 + 7 + 1, 4), r: 1.4 }] },
+    { g: 7 }, { p: 8, w: 8, dl: -4, cp: true },
+    { g: 2 }, { p: 3, w: 3, dl: 1 }, { g: 2 }, { p: 3, w: 3, dl: 1 }, { g: 2 }, { p: 3, w: 3, dl: 1 }, { g: 2 }, { p: 3, w: 3, dl: 1 }, { g: 2 }, { p: 9, w: 9, fin: true }
+  ] });
+})();
+
 
 
 // ===== MAPAS EM ASCII (estilo Counter-Strike / Call of Duty) — arenas 18–37 refeitas com o terreno novo =====
@@ -14138,6 +14254,7 @@ window.addEventListener('auxclick', e => { if(e.button >= 3 && (bindListen || st
 function bindPress(k, e){
   const play = started && !gameOver, menuOff = settingsModal.style.display !== 'flex';
   if(bm('reload', k) && player.weapon !== 'gravgun' && !(e && e.repeat && charOn())) reloadWeapon();   // recarregar (agarrar/soltar da Gravity Gun fica só no botão "aim")
+  if(pk && play && menuOff && (k === 'x' || k === 'backspace')) pkManualRespawn();   // Parkour/Death Race: X volta ao checkpoint (no Sonic/Mario o R é do spin/giro)
   if(bm('shop', k) && play) shopToggle();
   if(bm('firemode', k) && play && menuOff) cycleFireMode();
   if(bm('scope', k) && play && menuOff) toggleScope();
@@ -16064,10 +16181,10 @@ function isGunBotsSelected(){ return document.getElementById('gameModeSelect').v
 function isNoSideModeSelected(){ const m = document.getElementById('gameModeSelect').value; return m === 'waves' || m === 'fnaf' || m === 'soccer' || m === 'parkour' || m === 'deathrace' || (m === 'gungame' && document.getElementById('gunFoeSelect').value === 'zombies'); }
 function isDmModeSelected(){ const m = document.getElementById('gameModeSelect').value; return m === 'deathmatch' || m === 'ffa' || m === 'ctf' || m === 'hostage' || isGunBotsSelected(); }  // modos de equipe usam os mapas/opções do Deathmatch
 // Cada modo tem sua própria lista de mapas: normais (Zombie Survival/Gun Game), DM (Deathmatch/CTF) e HR (Hostage Rescue).
-function levelKind(d){ return d && d.pkOnly ? 'parkour' : d && d.drOnly ? 'deathrace' : d && d.soccerOnly ? 'soccer' : d && d.fnafOnly ? 'fnaf' : (d && d.hrOnly ? 'hr' : (d && d.dmOnly ? 'dm' : 'normal')); }
+function levelKind(d){ return d && d.pkOnly ? 'parkour' : d && d.drOnly ? 'parkour' : d && d.soccerOnly ? 'soccer' : d && d.fnafOnly ? 'fnaf' : (d && d.hrOnly ? 'hr' : (d && d.dmOnly ? 'dm' : 'normal')); }
 function mapKind(){
   const m = document.getElementById('gameModeSelect').value;
-  return m === 'parkour' ? 'parkour' : m === 'deathrace' ? 'deathrace' : m === 'soccer' ? 'soccer' : m === 'fnaf' ? 'fnaf' : m === 'hostage' ? 'hr' : ((m === 'deathmatch' || m === 'ffa' || m === 'ctf' || isGunBotsSelected()) ? 'dm' : 'normal');
+  return (m === 'parkour' || m === 'deathrace') ? 'parkour' : m === 'soccer' ? 'soccer' : m === 'fnaf' ? 'fnaf' : m === 'hostage' ? 'hr' : ((m === 'deathmatch' || m === 'ffa' || m === 'ctf' || isGunBotsSelected()) ? 'dm' : 'normal');
 }
 // Mapas ocultados da lista/sorteio (layout fraco ou muito parecido com outro). Os índices continuam existindo, só não aparecem.
 const REMOVED_MAPS = new Set([11, 12, 16, 18, 20, 25, 29, 30, 31, 32, 34, 36]);
@@ -17843,7 +17960,20 @@ function updatePlayer(dt){
   }
   updateViewmodelBob();
 
-  if(pk){ player.z = player.targetZ = PKP.z; socJump.z = 0; socJump.v = 0; socJump.applied = 0; WATER.applied = 0; }
+  if(pk && !charOn()){ player.z = player.targetZ = PKP.z; socJump.z = 0; socJump.v = 0; socJump.applied = 0; WATER.applied = 0; }
+  else if(pk){   // Mario/Sonic no Parkour/Death Race: o pulo deles (socJump) é relativo ao piso; aqui mantemos a altura de MUNDO (vãos, quedas no vazio, plataformas mais altas)
+    const prevT = player.targetZ, newT = pkFloorZ(player.x, player.y);
+    player.targetZ = newT;
+    if(prevT - newT > (MAX_CLIMB_LEVELS + 0.05) * HEIGHT_UNIT) socJump.z += prevT - newT;                      // saiu da borda: queda livre mantendo a altura
+    else if(newT > prevT && socJump.z > 0) socJump.z = Math.max(0, socJump.z - (newT - prevT));               // no ar sobe numa quina: continua na mesma altura de mundo
+    if(socJump.applied){ player.z -= socJump.applied; socJump.applied = 0; }
+    WATER.applied = 0;
+    player.z = newT;
+    socStepJump(dt); player.z += socJump.z; socJump.applied = socJump.z;
+    const cv = sonicOn() ? SN : MR;
+    PKP.z = player.z; PKP.vz = socJump.v; PKP.ground = socJump.z < 0.03 && socJump.v <= 0.2;
+    PKP.vx = cv.vx || 0; PKP.vy = cv.vy || 0; PKP.spd = Math.hypot(PKP.vx, PKP.vy); if(PKP.spd > PKP.maxSpd) PKP.maxSpd = PKP.spd;
+  }
   else {
   // Sistema de elevação: interpola suavemente a altura do jogador até a altura
   // do tile em que ele está parado (efeito de subir escadas / descer declives).
@@ -18927,6 +19057,7 @@ function sonicSfx(kind, a){
 // dano usando as mesmas regras de abate do tiro (pontos, modos de equipe, Gun Game, ondas)
 function sonicHit(en, dmg){
   if(!en || !en.alive || en.ally || en.remote) return;
+  if(en.rival && pk){ pkRivalHit(en); return; }   // Death Race: rival atingido = atrasado/eliminado
   if(en.fnaf){ fnafAnimatronicHit(en, dmg); return; }
   en.health -= dmg;
   if(en.health <= 0){
@@ -19713,9 +19844,11 @@ function gameStep(now){
 // Death Race: mesma física, numa pista de armadilhas (portões, serras, espetos, abismos) contra 5 rivais; tiros atrasam os rivais.
 // `var` (e não let) para não haver zona morta caso algum código antigo consulte `pk` antes desta linha.
 var pk = null;
-var PKP = { vx: 0, vy: 0, vz: 0, z: 0, ground: true, jumpBuf: 0, jumpHold: false, surfT: 0, spd: 0, maxSpd: 0 };
-const PKC = { ground: 4.4, accel: 11, friction: 5.2, stop: 1.4, airCap: 0.62, airAcc: 60, surfAcc: 90, gravity: 12.6, jump: 4.1,
-  step: 0.21, snap: 0.22, surfNZ: 0.8, vmax: 24, ups: 58 };
+var PKP = { vx: 0, vy: 0, vz: 0, z: 0, ground: true, jumpBuf: 0, jumpHold: false, surfT: 0, spd: 0, maxSpd: 0, coy: 0 };
+// gravidade/pulo/corrida vêm de PK_AIR (usado também pelos construtores de mapa). mantle = altura máxima da quina que o jogador "agarra" no ar
+// (acaba com a barreira invisível nas bordas das plataformas); coyote = tempo extra para pular depois de sair da borda.
+const PKC = { ground: PK_AIR.run, accel: 11, friction: 5.2, stop: 1.4, airCap: 0.62, airAcc: 60, surfAcc: 90, gravity: PK_AIR.g, jump: PK_AIR.jump,
+  step: 0.21, mantle: 0.56, coyote: 0.09, snap: 0.22, surfNZ: 0.8, vmax: 24, ups: 58 };
 const PK_UP = { nx: 0, ny: 0, nz: 1 };
 const PK_RIVAL_NAMES = ['VIPER', 'NOVA', 'RAPTOR', 'BLAZE', 'GHOST'];
 
@@ -19735,10 +19868,10 @@ function pkSlopeNormal(x, y){
   }
   return PK_UP;
 }
-function pkBlocked(x, y, z){
+function pkBlocked(x, y, z, stepH){
   if(debugOptions.noClip) return false;
   if(boxHitsWall(x, y, player.radius)) return true;
-  return pkFloorZ(x, y) - z > PKC.step;
+  return pkFloorZ(x, y) - z > (stepH || PKC.step);
 }
 function pkSfx(n, a, b){ try{ if(SFX[n]) SFX[n](a, b); }catch(e){} }
 
@@ -19748,7 +19881,8 @@ function pkStep(h, wx, wy, wish){
   const fl0 = pkFloorZ(x, y), n0 = pkSlopeNormal(x, y), touching = z <= fl0 + 0.03;
   let ground = touching && vz <= 0.25 && n0.nz >= C.surfNZ;
   if(touching && n0.nz < C.surfNZ) PKP.surfT = 0.12; else PKP.surfT = Math.max(0, PKP.surfT - h);
-  if(ground && (PKP.jumpBuf > 0 || PKP.jumpHold)){ vz = C.jump; ground = false; PKP.jumpBuf = 0; if(!PKP.stepSnd || performance.now() - PKP.stepSnd > 180){ PKP.stepSnd = performance.now(); pkSfx('footstep'); } }
+  const canJump = ground || (PKP.coy > 0 && vz <= 0.25 && PKP.surfT <= 0);   // coyote: ainda pula logo depois de sair da borda
+  if(canJump && (PKP.jumpBuf > 0 || PKP.jumpHold)){ vz = C.jump; ground = false; PKP.jumpBuf = 0; PKP.coy = 0; if(!PKP.stepSnd || performance.now() - PKP.stepSnd > 180){ PKP.stepSnd = performance.now(); pkSfx('footstep'); } }
   if(ground){
     const sp = Math.hypot(vx, vy);
     if(sp > 0.0001){ const ns = Math.max(0, sp - Math.max(sp, C.stop) * C.friction * h) / sp; vx *= ns; vy *= ns; }
@@ -19757,12 +19891,16 @@ function pkStep(h, wx, wy, wish){
     if(wish > 0.001){
       const add = Math.min(wish, C.airCap) - (vx * wx + vy * wy);
       if(add > 0){ const ac = Math.min(add, (PKP.surfT > 0 ? C.surfAcc : C.airAcc) * h * wish); vx += wx * ac; vy += wy * ac; }
+      // controle no ar em baixa velocidade: dá para alcançar a velocidade de corrida (nunca passa dela; o ganho acima disso é só por strafe)
+      const cur = vx * wx + vy * wy, tgt = Math.min(wish, C.ground);
+      if(cur < tgt && PKP.surfT <= 0){ const ad = Math.min(tgt - cur, 16 * h); vx += wx * ad; vy += wy * ad; }
     }
     vz = Math.max(-30, vz - C.gravity * h);
   }
   const sp2 = Math.hypot(vx, vy); if(sp2 > C.vmax){ vx *= C.vmax / sp2; vy *= C.vmax / sp2; }
-  const nx = x + vx * h;  if(!pkBlocked(nx, y, z)) x = nx; else vx = 0;
-  const ny = y + vy * h;  if(!pkBlocked(x, ny, z)) y = ny; else vy = 0;
+  const sH = ground ? C.step : C.mantle;   // no ar o jogador sobe em quinas de até ~3 níveis (em vez de bater numa parede invisível)
+  const nx = x + vx * h;  if(!pkBlocked(nx, y, z, sH)) x = nx; else vx = 0;
+  const ny = y + vy * h;  if(!pkBlocked(x, ny, z, sH)) y = ny; else vy = 0;
   z += vz * h;
   const fl = pkFloorZ(x, y), nr = pkSlopeNormal(x, y);
   if(z <= fl){
@@ -19771,6 +19909,7 @@ function pkStep(h, wx, wy, wish){
   } else if(ground && vz <= 0 && z - fl <= C.snap && nr.nz >= C.surfNZ){ z = fl; vz = 0; }
   PKP.vx = vx; PKP.vy = vy; PKP.vz = vz; PKP.z = z; player.x = x; player.y = y;
   PKP.ground = z <= fl + 0.03 && nr.nz >= C.surfNZ && vz <= 0.25;
+  PKP.coy = PKP.ground ? C.coyote : Math.max(0, PKP.coy - h);
 }
 function pkMove(dt, moveF, strafe, mag){
   const a = player.angle, c = Math.cos(a), s = Math.sin(a);
@@ -19860,22 +19999,22 @@ function pkPlaceNow(){
 
 // ---------- início / reinício ----------
 function pkInit(ldef){
-  const race = currentGameMode === 'deathrace', cfg = ldef.pk;
+  const cfg = ldef.pk, race = !!cfg.race;   // Parkour e Death Race são o mesmo modo: o mapa decide se é corrida
   pk = { race, ldef, cfg, idx: currentLevelIndex, t: 0, deaths: 0, cp: -1, finished: false, inv: 0, clock: 0, msgUntil: 0, pS: 0,
     spawn: { x: ldef.spawn.x, y: ldef.spawn.y, a: ldef.spawn.angle }, cps: cfg.cps.map(c => Object.assign({}, c)),
     pads: cfg.pads.map(p => Object.assign({ cd: 0 }, p)), haz: (cfg.haz || []).map(h => Object.assign({}, h)), rivals: [], finOrder: [], best: 0, place: 1 };
   pk.best = pkLoadBest();
   pk.haz.forEach(h => { if(h.t === 'gate'){ h.on = false; h.cells.forEach(([x, y]) => { if(MAP[y]) MAP[y][x] = 0; }); } });
-  PKP.vx = PKP.vy = PKP.vz = 0; PKP.jumpBuf = 0; PKP.surfT = 0; PKP.maxSpd = 0; PKP.spd = 0;
-  PKP.z = pkFloorZ(player.x, player.y); player.z = player.targetZ = PKP.z; PKP.ground = true;
+  PKP.vx = PKP.vy = PKP.vz = 0; PKP.jumpBuf = 0; PKP.surfT = 0; PKP.maxSpd = 0; PKP.spd = 0; PKP.coy = 0; pk.padCd = 0;
+  PKP.z = pkFloorZ(player.x, player.y); player.z = player.targetZ = PKP.z; PKP.ground = true; pkCharReset();
   if(race){ pkPathBuild(); pk.cpS = pk.cps.map(c => pkProject(c.x, c.y)); pk.dangerS = (cfg.danger || []).map(d => ({ s: pkProject(d.x, d.y), p: d.p })); }
   player.unlockedWeapons = race ? { pistol: true } : { pistol2: true };
   player.weapon = race ? 'pistol' : 'pistol2';
   document.body.classList.toggle('pk-park', !race); document.body.classList.toggle('pk-race', race);
   if(race) pkRivalsInit();
   pkHudLast = ''; pkHudShow(true);
-  setTimeout(() => { if(pk && started && !gameOver) pkMsg(race ? LT('R = CHECKPOINT · CLIQUE = ATIRAR NOS RIVAIS', 'R = CHECKPOINT · CLICK = SHOOT RIVALS') :
-    LT('ESPAÇO = BUNNYHOP · R = CHECKPOINT', 'SPACE = BUNNYHOP · R = CHECKPOINT'), '#ffe26a', 4200); }, 600);
+  setTimeout(() => { if(pk && started && !gameOver) pkMsg(race ? LT('R / X = CHECKPOINT · CLIQUE = ATIRAR NOS RIVAIS', 'R / X = CHECKPOINT · CLICK = SHOOT RIVALS') :
+    LT('ESPAÇO = BUNNYHOP · R / X = CHECKPOINT', 'SPACE = BUNNYHOP · R / X = CHECKPOINT'), '#ffe26a', 4200); }, 600);
 }
 function pkClear(){
   if(pk){ pk.haz.forEach(h => { if(h.t === 'gate'){ h.cells.forEach(([x, y]) => { if(MAP[y]) MAP[y][x] = 0; }); } }); }
@@ -19885,13 +20024,21 @@ function pkRespawn(kill, why){
   if(!pk || pk.finished) return;
   const c = pk.cp >= 0 ? pk.cps[pk.cp] : pk.spawn;
   player.x = c.x; player.y = c.y; player.angle = c.a !== undefined ? c.a : (c.a = 0); camPitch = 0;
-  PKP.vx = PKP.vy = PKP.vz = 0; PKP.z = pkFloorZ(c.x, c.y) + 0.02; PKP.ground = true; PKP.jumpBuf = 0; player.z = player.targetZ = PKP.z;
+  PKP.vx = PKP.vy = PKP.vz = 0; PKP.z = pkFloorZ(c.x, c.y) + 0.02; PKP.ground = true; PKP.jumpBuf = 0; PKP.coy = 0; player.z = player.targetZ = PKP.z; pkCharReset();
   pk.inv = 0.7;
   if(kill){
     pk.deaths++;
     pkMsg(why || LT('VOCÊ CAIU!', 'YOU FELL!'), '#ff7a7a', 1100);
     if(pk.race){ try{ triggerDamageFlash(); }catch(e){} pkSfx('hurt'); }
   }
+}
+// Mario e Sonic no Parkour/Death Race: zera o estado de pulo/velocidade deles (as habilidades continuam as mesmas)
+function pkCharReset(){
+  socJump.z = 0; socJump.v = 0; socJump.applied = 0;
+  try{
+    if(typeof SN !== 'undefined' && SN){ SN.vx = SN.vy = 0; SN.dash = null; SN.stomping = false; SN.ball = false; SN.rolling = false; SN.chargeT = 0; SN.charge = 0; SN.boosting = false; }
+    if(typeof MR !== 'undefined' && MR){ MR.vx = MR.vy = 0; MR.long = null; MR.gp = 0; MR.gpT = 0; MR.spinT = 0; }
+  }catch(e){}
 }
 function pkManualRespawn(){ if(pk && started && !gameOver && !countdownActive) pkRespawn(false); }
 
@@ -19971,6 +20118,12 @@ function pkLos(x0, y0, x1, y1){
   for(let i = 1; i < n; i++){ const t = i / n, ix = Math.floor(x0 + (x1 - x0) * t), iy = Math.floor(y0 + (y1 - y0) * t); if(MAP[iy] && MAP[iy][ix] === 1) return false; }
   return true;
 }
+function pkRivalHit(r){   // Mario/Sonic acertando um rival: mesmo efeito do tiro (atrasa; acumulando, elimina)
+  const R = r.pk; if(!R || !r.alive || R.fin) return;
+  r.health -= 34; pkSfx('hit');
+  R.stun = Math.max(R.stun, 1.1); R.s = Math.max(R.cpS, R.s - 1.6);
+  if(r.health <= 0) pkRivalDie(r, true);
+}
 function pkRaceShoot(){
   pkSfx('shoot', player.weapon);
   const vm = document.getElementById('viewmodel'); if(vm){ vm.classList.remove('anim-shoot'); void vm.offsetWidth; vm.classList.add('anim-shoot'); }
@@ -20010,13 +20163,30 @@ function pkHazards(dt){
   });
   if(killWhy) pkRespawn(true, killWhy);
 }
+// Mario/Sonic recebem os pads com as habilidades que já têm (Mario: pulo longo · Sonic: corrida/impulso) — nada novo na habilidade
+function pkCharKick(p, vz){
+  socJump.v = vz * Math.sqrt(9 / PKC.gravity);   // a gravidade deles é 9: mesma altura de pulo
+  if(p.k !== 'launch') return;
+  if(sonicOn()){ SN.vx = p.dx * p.v; SN.vy = p.dy * p.v; SN.ball = true; }
+  else if(marioOn()){ MR.long = { vx: p.dx * p.v, vy: p.dy * p.v }; MR.hd = Math.atan2(p.dy, p.dx); MR.jkind = 4; MR.jt = 0; }
+}
 function pkPads(dt){
+  const ch = charOn();
+  if(pk.padCd > 0) pk.padCd -= dt;
   pk.pads.forEach(p => {
     if(p.cd > 0) p.cd -= dt;
-    const d = Math.hypot(player.x - p.x, player.y - p.y);
-    if(d > p.r || PKP.z - pkFloorZ(p.x, p.y) > 0.8) return;
-    if(p.k === 'jump'){ if(p.cd <= 0){ PKP.vz = p.v; PKP.ground = false; p.cd = 0.5; pkSfx('footstep'); } }
-    else { const cur = PKP.vx * p.dx + PKP.vy * p.dy; if(cur < p.v){ const add = Math.min(p.v - cur, 26 * dt); PKP.vx += p.dx * add; PKP.vy += p.dy * add; } }
+    const d = Math.hypot(player.x - p.x, player.y - p.y), zz = ch ? player.z : PKP.z;
+    if(d > p.r || zz - pkFloorZ(p.x, p.y) > 0.8) return;
+    if(p.k === 'jump' || p.k === 'launch'){
+      if(pk.padCd > 0) return;   // uma fileira de pads dispara um lançamento só
+      pk.padCd = 0.55; p.cd = 0.55; pkSfx('footstep');
+      const vz = p.vz || p.v;
+      if(ch) pkCharKick(p, vz);
+      else { PKP.vz = vz; PKP.ground = false; PKP.coy = 0; if(p.k === 'launch'){ PKP.vx = p.dx * p.v; PKP.vy = p.dy * p.v; } }
+    } else if(ch){
+      const cv = sonicOn() ? SN : MR, cur = cv.vx * p.dx + cv.vy * p.dy;
+      if(cur < p.v){ const add = Math.min(p.v - cur, 26 * dt); cv.vx += p.dx * add; cv.vy += p.dy * add; }
+    } else { const cur = PKP.vx * p.dx + PKP.vy * p.dy; if(cur < p.v){ const add = Math.min(p.v - cur, 26 * dt); PKP.vx += p.dx * add; PKP.vy += p.dy * add; } }
   });
 }
 function pkUpdate(dt, now){
@@ -34672,14 +34842,14 @@ function readAcc(g, bin, i){
 
 /* ---------- configuração por personagem ---------- */
 var DEF = {};
-DEF.sonic = { head: /^Head_M/, feet: [/^Ankle_L/, /^Ankle_R/], toes: [/^Toes_L/, /^Toes_R/], H: 1.2, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'idle_breathe', loopLen: { idle_breathe: 1.33333, jog: 0.46667 }, yaw0: 0, ballGroup: 'ball', maxTex: 512, lockRoot: null,
+DEF.sonic = { swim: { fwd: 'swim_fwd', idle: 'swim_idle' }, head: /^Head_M/, feet: [/^Ankle_L/, /^Ankle_R/], toes: [/^Toes_L/, /^Toes_R/], H: 1.2, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'idle_breathe', loopLen: { idle_breathe: 1.33333, jog: 0.46667 }, yaw0: 0, ballGroup: 'ball', maxTex: 512, lockRoot: null,
   /* Correção de "inclinado": nas animações do Sonic o corpo fica girado (~23°) em relação à linha dos pés da pose parada, então ele aparecia meio de lado ao andar reto.
      Valores medidos no esqueleto (giro do quadril+ombros por clipe, em graus); clipes que não estão aqui (bola, derrapagem) ficam como estão. */
   clipYaw: { idle_breathe: 12.9, idle_look_around_01: -13.9, walk: 22.6, jog: 22.7, run: 23.9, sprint: 22.9, boost_loop: 22.5, falling: 21.6, crouching_01: 4.7, land_from_fall_standing: 17.5 },
   /* Piscar: o modelo do Sonic não tem clipe 'Blink'. Na pose de repouso do esqueleto os olhos estão FECHADOS (as animações é que abrem),
      então a piscada leva as pálpebras + o osso pai das pálpebras de cima (BrowPIvot) de volta ao repouso e solta, a cada 2-5 s. */
   blink: { rest: /EyeLid|BrowPIvot/, dur: 0.2, min: 2.0, max: 5.0 } };
-DEF.mario = { fingers: true, cutBridges: true, head: /^Head$/, feet: [/^FootL$/, /^FootR$/], toes: [/^ToeL$/, /^ToeR$/], H: 1.12, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'Wait', yaw0: 0, lockRoot: null, blink: { clip: 'Blink', min: 2.0, max: 5.0 } };
+DEF.mario = { swim: { fwd: 'SwimFwd', idle: 'SwimIdle' }, fingers: true, cutBridges: true, head: /^Head$/, feet: [/^FootL$/, /^FootR$/], toes: [/^ToeL$/, /^ToeR$/], H: 1.12, cam: { eye: [0, 0.84, -3.3], at: [0, 0.62, 0], fov: 0.8 }, idle: 'Wait', yaw0: 0, lockRoot: null, blink: { clip: 'Blink', min: 2.0, max: 5.0 } };
 
 function load(key, url){
   var C = CH[key]; if (!C) C = CH[key] = { def: DEF[key], loaded: false, failed: false, loading: null };
@@ -35026,6 +35196,13 @@ function render(key, px, P){
   if (cv.width !== px) { cv.width = cv.height = px; }
   var an = C.an, ctl = CTRL[key](P), now = P.t || 0, dt = an.last == null ? 0.016 : clamp(now - an.last, 0, 0.1);
   an.last = now;
+  /* NADO com animação de verdade (Universal Animation Library, CC0, retargetada p/ o esqueleto de cada personagem, dedos incluídos):
+     'swim' = nado de bruços (corpo já vem deitado no clipe, por isso o 'pitch' antigo é zerado), 'tread' = boiando de pé (pernada + braços).
+     Se o .glb for o antigo (sem esses clipes), continua o comportamento anterior. */
+  if (C.def.swim && C.clips[C.def.swim.fwd] && C.clips[C.def.swim.idle]) {
+    if (P.st === 'swim') { ctl = { id: 'swim', clip: C.def.swim.fwd, loop: true, rate: clamp(0.85 + (P.spd || 0) * 0.06, 0.9, 1.45), fade: 0.3 }; P.pitch = 0; }
+    else if (P.st === 'tread') ctl = { id: 'tread', clip: C.def.swim.idle, loop: true, rate: 1, fade: 0.35 };
+  }
   if (P.clipOverride) ctl = { id: 'ov' + P.clipOverride, clip: P.clipOverride, loop: P.clipLoop !== false, fade: 0.05, rate: 1, ball: !!P.ball };
   if (ctl.id !== an.id) {
     var nc = C.clips[ctl.clip];
@@ -35056,7 +35233,7 @@ function render(key, px, P){
       if (bk.t >= 0) { if (bclip) sampleClip(C, bclip, bk.t, C.T, C.R, C.S); else blinkRest(C, bdef, bk.t / bdur); }
     }
   }
-  if (C.def.fingers) {
+  if (C.def.fingers && !(ctl.clip && /^Swim/.test(ctl.clip))) {   // (nos clipes Swim* os dedos já vêm animados)
     if (!C.fg) C.fg = fgSetup(C);
     fgDo(C, C.fg, ctl.clip, (an.clip && an.clip.dur > 0) ? an.t / an.clip.dur : 0, now, dt);
   }
