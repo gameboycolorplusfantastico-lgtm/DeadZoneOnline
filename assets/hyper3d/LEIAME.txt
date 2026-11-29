@@ -1,0 +1,5 @@
+Hyper 3D - pacote de modelos
+hyper3d_pack.bin = braços/luvas 3D (esqueleto + poses de mão) + 31 armas (Quaternius, CC0), em JSON comprimido (deflate-raw).
+Deve ficar em:  assets/hyper3d/hyper3d_pack.bin  (ao lado do index.html). O jogo o carrega sozinho ao ligar o modo.
+As animações (tiro, recarga, troca) são feitas pelo código do index.html a partir do esqueleto dos braços.
+Precisa de servidor HTTP (GitHub Pages serve); abrir o index direto por file:// não carrega o pacote.
