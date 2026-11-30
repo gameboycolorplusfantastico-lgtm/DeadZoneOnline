@@ -1472,6 +1472,8 @@ body.fx-crt #crtOverlay{opacity:.6;}
 .set-sec.dbg-acc::after{content:'\25BE';font-size:14px;opacity:.8;}
 .set-sec.dbg-acc.closed::after{content:'\25B8';}
 .dbg-body.closed{display:none;}
+#debugSection .dbg-body input,#debugSection .dbg-body select,#debugSection .dbg-body button{scroll-margin-top:110px;}
+.set-sec.dbg-acc:focus-visible{outline:2px solid #39ff14;outline-offset:-2px;}
 .set-sec.dbg-acc{scroll-margin-top:96px;}
 .dbg-hide{display:none!important;}
 .set-hint{margin-top:6px;font-size:11px;line-height:1.4;letter-spacing:.3px;color:#8f8f8f;}
@@ -2776,6 +2778,19 @@ html[data-hud="lime"]{--cs-hud:#c6ff1a;--cs-hud-glow:rgba(170,230,0,.6);--cs-hud
           <label class="checkbox-label"><input type="checkbox" id="dbgMapBots"><span data-i18n="dbgMapBots">Com bots / inimigos (desmarcado = sem bots)</span></label>
           <button type="button" id="dbgGoMapBtn" class="btn btn-secondary" style="width:100%;margin-top:6px;border-color:#39ff14;color:#39ff14;" data-i18n="dbgGoMap">ENTRAR NO MAPA SELECIONADO</button>
           <button id="dbgTestLevelBtn" class="btn btn-secondary" style="width:100%;margin-top:6px;border-color:#39ff14;color:#39ff14;" data-i18n="dbgTestLevel">ENTRAR NO MAPA DE TESTES</button>
+        </div>
+
+        <div class="set-sec">MAPAS EXCLUSIVOS (MARIO / SONIC)</div>
+        <div class="set-hint">Mapas feitos a partir dos modelos 3D (só existem no DEBUG). Entram com a mecânica normal do Dead Zone; se o MODO SONIC ou MODO MARIO estiver ligado (caixa JOGADOR + APLICAR), você joga com ele. Usa o MODO DE JOGO e a opção de bots da caixa acima.</div>
+        <div class="setting-group">
+          <label for="dbgXMapSelect" style="color:#39ff14;">MAPA:</label>
+          <select id="dbgXMapSelect" style="width:100%;padding:8px;background:#000;color:#39ff14;border:1px solid #39ff14;font-family:inherit;">
+            <option value="mario_a">MARIO 3D LAND 1-1 · STEP A</option>
+            <option value="mario_b">MARIO 3D LAND 1-1 · STEP B</option>
+            <option value="mario_c">MARIO 3D LAND 1-1 · STEP C</option>
+            <option value="sonic_city">SONIC ADVENTURE 2 · CITY ESCAPE</option>
+          </select>
+          <button type="button" id="dbgXMapBtn" class="btn btn-secondary" style="width:100%;margin-top:6px;border-color:#39ff14;color:#39ff14;">ENTRAR NO MAPA EXCLUSIVO</button>
         </div>
 
         <div class="set-sec" data-i18n="dbgSecTeleport">TELEPORTE (MAPA DE TESTES)</div>
@@ -14961,7 +14976,7 @@ let gpMenuRoot = null;      // tela de menu atualmente ativa
 let gpMenuEl = null;        // elemento com o foco do controle
 let gpMenuActive = false;   // true enquanto o jogador está usando o controle nos menus
 let gpNavKey = '', gpNavNext = 0;
-const GP_FOCUS_SEL = 'button, select, input[type="range"], input[type="checkbox"], input[type="text"]';
+const GP_FOCUS_SEL = 'button, select, input[type="range"], input[type="checkbox"], input[type="text"], .set-sec.dbg-acc';   // .dbg-acc = cabeçalhos das caixas do menu DEBUG (antes o controle não conseguia focar nem abrir)
 
 (function(){
   const hints = document.createElement('div');
@@ -15919,6 +15934,73 @@ document.getElementById('playSelectedLevelBtn').addEventListener('click', ()=>{
   });
 })();
 
+/* ===================== MAPAS EXCLUSIVOS DO DEBUG (Mario 3D Land 1-1 e Sonic Adventure 2 City Escape) =====================
+   Os modelos 3D foram convertidos em mapas de tiles (altura por tile, paredes e textura de cada tile) em assets/maps/<id>.json.
+   Texturas em assets/maps/tex/ (cores originais, sem a normalização de brilho dos outros mapas). Registrados sob demanda, antes do mapa de testes. */
+const DZ_XMAP_BASES = ['assets/maps/', 'maps/'];
+const dzXMap = { ldef: {}, idx: {}, tex: { floor: {}, wall: {} }, base: null };
+function dzXFetchJson(id){
+  const tryB = i => i >= DZ_XMAP_BASES.length ? Promise.reject(new Error('mapa não encontrado: ' + id))
+    : fetch(DZ_XMAP_BASES[i] + id + '.json').then(r => { if(!r.ok) throw 0; dzXMap.base = DZ_XMAP_BASES[i]; return r.json(); }).catch(() => tryB(i + 1));
+  return tryB(0);
+}
+function dzXTexIndex(set, ent){
+  if(ent.b !== undefined) return Promise.resolve(ent.b);
+  const k = ent.f, C = dzXMap.tex[set];
+  if(!C[k]) C[k] = new Promise(res => {
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => { try{ const m = buildMips(img, 0); const i = texMips[set].length; texMips[set].push(m); texSets[set].push(m[0]); res(i); }catch(e){ res(0); } };
+    img.onerror = () => res(0);
+    img.src = dzXMap.base + 'tex/' + k;
+  });
+  return C[k];
+}
+function dzXB64(s){ const b = atob(s), a = new Uint8Array(b.length); for(let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+async function dzXEnsure(id){
+  if(dzXMap.idx[id] !== undefined) return dzXMap.idx[id];
+  const d = await dzXFetchJson(id);
+  const fmap = await Promise.all(d.texFloor.map(e => dzXTexIndex('floor', e)));
+  const wmap = await Promise.all(d.texWall.map(e => dzXTexIndex('wall', e)));
+  const W = d.w, H = d.h, N = W * H, g8 = dzXB64(d.grid), h8 = dzXB64(d.heights), f8 = dzXB64(d.floor), w8 = dzXB64(d.wall);
+  const grid = [], heights = [];
+  for(let y = 0; y < H; y++){ grid.push(Array.from(g8.subarray(y * W, (y + 1) * W))); heights.push(Array.from(h8.subarray(y * W, (y + 1) * W))); }
+  const floor = new Uint8Array(N), wall = new Uint8Array(N), ceil = new Uint8Array(N).fill(3);
+  for(let i = 0; i < N; i++){ floor[i] = fmap[f8[i]] || 0; wall[i] = wmap[w8[i]] || 0; }
+  const key = 'lvlX_' + id;
+  const ldef = { keyName: key, w: W, h: H, grid, heights, slopes: [], water: null, noCeiling: true, sky: d.sky, spawn: d.spawn, xMap: true,
+    layout: { floor, wall, ceil, door: new Int8Array(N).fill(-1), win: new Uint8Array(N), thin: new Uint8Array(N), ceilOn: new Uint8Array(N), roofs: [] } };
+  Object.keys(I18N).forEach(l => { try{ I18N[l][key] = d.name; I18N[l][key + 'Desc'] = d.name; }catch(e){} });
+  LEVEL_DEFINITIONS.splice(LEVEL_DEFINITIONS.length - 1, 0, ldef);
+  const idx = LEVEL_DEFINITIONS.length - 2;
+  LEVEL_THEMES[idx] = STYLES.PARK;
+  LEVEL_DIFFICULTY.splice(LEVEL_DIFFICULTY.length - 1, 0, 3);
+  dzXMap.idx[id] = idx; return idx;
+}
+(function dbgXMapBtn(){
+  const btn = document.getElementById('dbgXMapBtn'), sel = document.getElementById('dbgXMapSelect');
+  if(!btn || !sel) return;
+  btn.addEventListener('click', async () => {
+    if(btn.dataset.busy) return; btn.dataset.busy = '1'; const old = btn.textContent; btn.textContent = 'CARREGANDO...';
+    let idx;
+    try{ idx = await dzXEnsure(sel.value); }
+    catch(e){ try{ uiToast(LT('NÃO ACHEI O MAPA (assets/maps)', 'MAP NOT FOUND (assets/maps)'), 'err'); }catch(_){} btn.textContent = old; delete btn.dataset.busy; return; }
+    btn.textContent = old; delete btn.dataset.busy;
+    const pick = document.getElementById('dbgModeSelect').value;
+    const mode = pick === 'gungame' ? 'gungame' : 'waves';   // nos mapas exclusivos: Zombie Survival (padrão) ou Gun Game
+    SFX.menuAccept(); netLeave();
+    debugOptions.freeRoam = true; debugOptions.freeBots = document.getElementById('dbgMapBots').checked;
+    currentGameMode = mode;
+    matchEndLoadFromUI(mode);
+    dmPlayerTeam = 'CT';
+    if (isTeamMode()) dmResolveLoadout();
+    settingsModal.style.display = 'none'; mainMenu.style.display = 'none';
+    SFX.stopMenuMusic(); started = true;
+    resetGame(idx);
+    startMatchAudio();
+    if (!usingTouch) requestPointerLockSafe();
+  });
+})();
+
 dbgTestLevelBtn.addEventListener('click', ()=>{
   debugOptions.freeRoam = false;
   SFX.menuAccept(); netLeave();
@@ -16159,6 +16241,8 @@ function dbgSyncUI(){
     let n = h.nextElementSibling;
     while(n && !n.classList.contains('set-sec')){ const nx = n.nextElementSibling; body.appendChild(n); n = nx; }
     h.after(body); bodies.set(h, body); h.classList.add('dbg-acc');
+    h.setAttribute('tabindex', '0'); h.setAttribute('role', 'button');
+    h.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); h.click(); } });
     const k = keyOf(h); state[k] = saved && k in saved ? !!saved[k] : i === 0;
     setOpen(h, state[k], false);
     h.addEventListener('click', () => { setOpen(h, h.classList.contains('closed')); });
